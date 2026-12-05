@@ -10,3 +10,13 @@ HTML recreation of the SNITCH Figma design. A single static file with no build s
 | Find a snitch | `index.html#find` |
 
 Prototype only: the map is a drawn preview, and nothing is uploaded or stored.
+
+## Google map
+
+Without a key the page shows the drawn map. To use Google Maps:
+
+1. In Google Cloud, enable the **Maps JavaScript API** (billing must be set up) and create an API key.
+2. Restrict the key to that API and to the web addresses you serve the page from.
+3. Paste it into `config.js` (copy `config.example.js` if it is missing).
+
+The heat spots are illustrative, not live data.
