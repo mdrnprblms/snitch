@@ -1,0 +1,41 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the site with the Maps key
+        env:
+          GOOGLE_MAPS_KEY: ${{ secrets.GOOGLE_MAPS_KEY }}
+        run: |
+          if [ -z "$GOOGLE_MAPS_KEY" ]; then
+            echo "::error::Add a repository secret named GOOGLE_MAPS_KEY, then run this workflow again."
+            exit 1
+          fi
+          mkdir _site
+          cp index.html _site/
+          node -e 'process.stdout.write("window.SNITCH_MAPS_KEY = " + JSON.stringify(process.env.GOOGLE_MAPS_KEY.trim()) + ";\n")' > _site/config.js
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v5

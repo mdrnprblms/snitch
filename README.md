@@ -20,3 +20,14 @@ Without a key the page shows the drawn map. To use Google Maps:
 3. Paste it into `config.js` (copy `config.example.js` if it is missing).
 
 The heat spots are illustrative, not live data.
+
+## Hosting on GitHub Pages
+
+`.github/workflows/pages.yml` publishes the page on every push to `main`.
+
+1. **Settings → Secrets and variables → Actions:** add a repository secret named `GOOGLE_MAPS_KEY`.
+2. **Settings → Pages → Source:** choose **GitHub Actions**.
+3. **Actions → Deploy to GitHub Pages → Run workflow.**
+4. In Google Cloud, add `https://mdrnprblms.github.io/*` to the key's website restrictions.
+
+The site is public, and visitors can read the key in it, so keep the key restricted.
