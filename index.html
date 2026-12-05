@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SNITCH</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#29123f;--paper:#fffcf9;--pink:#ec4f9d;--plum:#8e2f6c;--grey:#777084;--line:#e3dce8;--blush:#fdeef4}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:#16091f;color:var(--ink);min-height:100vh;display:grid;place-items:center;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit;border:0;background:none}
+button,label{cursor:pointer}
+:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+#phone{width:390px;height:844px;background:var(--paper);position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;display:none}
+.screen.on{display:block}
+.abs{position:absolute}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+.logo{position:absolute;left:22px;top:30px;font-size:42px;line-height:48px;font-weight:700;letter-spacing:-1.55px;font-optical-sizing:auto;background:linear-gradient(90deg,var(--ink) 41%,#c4619f 52%,var(--ink) 67%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 2px #8e2f6c66)}
+.tag{right:22px;top:39px;text-align:right;font-size:9px;line-height:14px;font-weight:700;letter-spacing:.5px}
+
+/* map */
+.map{left:0;top:100px;width:390px;height:474px;display:block}
+.map text{fill:#fff;fill-opacity:.85;font-size:10px;font-weight:500;letter-spacing:1.2px}
+.pill{left:20px;top:118px;width:188px;height:42px;border-radius:21px;background:var(--paper);display:flex;align-items:center;justify-content:center;gap:9px;font-size:13px;font-weight:600}
+.round{width:42px;height:42px;border-radius:50%;display:grid;place-items:center}
+.layers{left:328px;top:118px;background:var(--paper)}
+.badge{width:113px;height:28px;border-radius:14px;background:var(--ink);color:#fff;font-size:9px;font-weight:700;letter-spacing:.4px;display:grid;place-items:center;transition:left .2s,top .2s}
+.legend{left:20px;top:523px;width:182px;height:31px;border-radius:16px;background:var(--ink);color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center;gap:8px}
+.legend i{width:85px;height:6px;border-radius:3px;background:linear-gradient(90deg,#74307a,#ec4f9d,#f76b3c,#ffeab4)}
+
+/* timeline */
+.when{left:20px;top:598px;font-size:18px;font-weight:600;line-height:24px}
+.when span{color:var(--grey);margin:0 6px;font-size:13px}
+.live{left:310px;top:596px;width:60px;height:25px;border-radius:13px;background:#fbe6ef;color:var(--plum);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px}
+.live::before{content:"";width:5px;height:5px;border-radius:50%;background:#cc2f78}
+.bars{left:20px;top:640px;width:350px;height:29px;display:block}
+.track{left:20px;top:672px;width:350px;height:2px;background:#d9d3e1}
+.knob{top:662px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;pointer-events:none}
+.knob svg.i{width:13px;height:13px;stroke-width:2.4}
+#time{left:9px;top:638px;width:372px;height:48px;opacity:0;cursor:ew-resize;margin:0}
+#time:focus-visible~.knob{outline:2px solid var(--pink);outline-offset:2px}
+.hours{top:682px;font-size:10px;color:var(--grey)}
+.center{left:0;width:390px;text-align:center;color:var(--grey);font-size:11px}
+.fab{top:739px;width:62px;height:50px;display:grid;place-items:center;border-radius:16px}
+.fab::after{content:"";position:absolute;bottom:-6px;width:14px;height:14px}
+.find{left:20px;background:#f7dbe8;font-size:18px}
+.find::after{left:0;background:#f7dbe8;clip-path:polygon(0 0,100% 0,0 100%)}
+.add{left:308px;background:var(--ink);color:#fff}
+.add::after{right:0;background:var(--ink);clip-path:polygon(0 0,100% 0,100% 100%)}
+.add svg.i{width:26px;height:26px;stroke-width:1.5}
+.cap{top:795px;width:62px;text-align:center;font-size:9px;font-weight:700;letter-spacing:.4px}
+
+/* forms */
+.close{left:328px;top:32px;width:41px;height:41px;border:1px solid var(--line)}
+.eyebrow{left:24px;top:106px;font-size:10px;font-weight:600;letter-spacing:.8px;color:#a23a68}
+h1{left:23px;top:130px;font-size:45px;line-height:46px;letter-spacing:-2px;white-space:nowrap}
+.card{left:24px;width:342px;border:1px solid var(--line);border-radius:18px}
+.card.sel{border-color:var(--pink);background:var(--blush)}
+.t{font-size:16px;font-weight:600;line-height:20px;white-space:nowrap}
+.s{font-size:10px;color:var(--grey);line-height:14px;white-space:nowrap}
+.ico{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--paper)}
+.radio{width:20px;height:20px;border-radius:50%;border:1px solid #c9c0d1;display:grid;place-items:center;color:transparent}
+.sel .radio{background:var(--ink);border-color:var(--ink);color:#fff}
+.radio svg.i{width:12px;height:12px;stroke-width:3}
+.field{height:48px;border-radius:9px;background:var(--paper);display:flex;align-items:center;gap:8px;padding-left:12px;font-size:12px;font-weight:500}
+.field svg.i{width:17px;height:17px}
+.field input{border:0;width:100%;font-size:12px;outline:0;font-weight:500;cursor:text}
+.date{width:173px}.clock{width:121px}
+.hit{position:absolute;inset:0;width:100%;border-radius:inherit}
+.cta{left:24px;top:713px;width:342px;height:62px;border-radius:31px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 23px 0 24px;font-size:18px;font-weight:600;letter-spacing:.6px}
+.cta svg.i{width:23px;height:23px}
+#toast{left:24px;right:24px;bottom:150px;padding:12px;border-radius:12px;background:var(--ink);color:#fff;font-size:12px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:2}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m7 9 5 5 5-5"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+  <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></symbol>
+  <symbol id="drag" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></symbol>
+  <symbol id="upload" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 14v6h16v-6"/></symbol>
+  <symbol id="video" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18"/></symbol>
+  <symbol id="clk" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="cast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M8 16a6 6 0 0 1 0-8m8 0a6 6 0 0 1 0 8M5 19a10 10 0 0 1 0-14m14 0a10 10 0 0 1 0 14"/></symbol>
+</svg>
+
+<main id="phone">
+
+<!-- Explore the heat -->
+<section class="screen on" id="explore" aria-label="Explore the heat">
+  <div class="logo">SNITCH</div>
+  <div class="abs tag" id="tag">THE CITY,<br>UNFILTERED.</div>
+  <svg class="abs map" viewBox="0 100 390 474" role="img" aria-label="Heat map preview of Soho, London">
+    <defs>
+      <radialGradient id="heat">
+        <stop offset="0" stop-color="#fff6dc"/><stop offset=".13" stop-color="#ffc57c"/>
+        <stop offset=".32" stop-color="#f66b3b"/><stop offset=".53" stop-color="#d6438f"/>
+        <stop offset=".75" stop-color="#7c2874" stop-opacity=".85"/><stop offset="1" stop-color="#29123f" stop-opacity="0"/>
+      </radialGradient>
+      <pattern id="grid" width="49" height="55" patternUnits="userSpaceOnUse" patternTransform="rotate(31)">
+        <path d="M0 .5H49M.5 0V55" stroke="#fff" stroke-opacity=".22" fill="none"/>
+      </pattern>
+    </defs>
+    <rect y="100" width="390" height="474" fill="#29123f"/>
+    <g id="spots" fill="url(#heat)"><circle/><circle/><circle/><circle/></g>
+    <rect y="100" width="390" height="474" fill="url(#grid)"/>
+    <g fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="3.5">
+      <path d="M0 186 124 258 228 309 390 405"/><path d="M244 100 150 258 78 366 0 424"/><path d="M390 158 285 343 150 574"/>
+    </g>
+    <path d="M-5 559 106 481 187 440 302 453 395 500" fill="none" stroke="#29123f" stroke-opacity=".7" stroke-width="8"/>
+    <path d="M-5 559 106 481 187 440 302 453 395 500" fill="none" stroke="#fff" stroke-opacity=".15"/>
+    <text x="44" y="191">FITZROVIA</text>
+    <text x="110" y="229" style="font-size:9px">OXFORD STREET</text>
+    <text x="135" y="339" style="font-size:18px;letter-spacing:2px">SOHO</text>
+    <text x="280" y="392">COVENT</text><text x="280" y="405">GARDEN</text>
+    <text x="18" y="418">MAYFAIR</text>
+    <text x="104" y="487">PICCADILLY</text>
+    <circle cx="205" cy="368" r="18.5" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-opacity=".45"/>
+    <circle cx="205" cy="368" r="5" fill="#fff" stroke="#29123f" stroke-width="2"/>
+    <text x="306" y="552" style="font-size:9px;letter-spacing:0;fill-opacity:.55;font-weight:400">Map preview</text>
+  </svg>
+  <button class="abs pill" data-toast="More places coming soon"><svg class="i" style="width:16px"><use href="#pin"/></svg>Soho, London<svg class="i" style="width:14px"><use href="#down"/></svg></button>
+  <button class="abs round layers" aria-label="Map layers" data-toast="Map layers coming soon"><svg class="i"><use href="#layers"/></svg></button>
+  <div class="abs badge" id="badge">HIGH INTEREST</div>
+  <div class="abs legend">LOW<i></i>HIGH</div>
+  <div class="abs when">Today<span>•</span><b id="clockText" style="font-weight:600">20:30</b></div>
+  <button class="abs live" id="liveBtn">LIVE</button>
+  <svg class="abs bars" id="bars" viewBox="0 0 350 29" aria-hidden="true"></svg>
+  <div class="abs track"></div>
+  <input class="abs" id="time" type="range" min="960" max="1322" value="1230" aria-label="Time of day">
+  <div class="abs knob" id="knob"><svg class="i"><use href="#drag"/></svg></div>
+  <span class="abs hours" style="left:20px">16:00</span><span class="abs hours" style="left:128px">18:00</span><span class="abs hours" style="left:237px">20:00</span><span class="abs hours" style="right:20px">Now</span>
+  <p class="abs center" style="top:708px">Drag through time. See where it’s happening.</p>
+  <button class="abs fab find" data-go="find" aria-label="Find a snitch">?</button>
+  <p class="abs center" style="top:767px">Don’t miss the moment.</p>
+  <button class="abs fab add" data-go="submit" aria-label="Submit a snitch"><svg class="i"><use href="#plus"/></svg></button>
+  <span class="abs cap" style="left:20px">FIND</span><span class="abs cap" style="left:308px">SNITCH</span>
+</section>
+
+<!-- Submit a snitch -->
+<section class="screen" id="submit" aria-label="Submit a snitch">
+  <div class="logo">SNITCH</div>
+  <button class="abs round close" data-go="explore" aria-label="Close"><svg class="i"><use href="#x"/></svg></button>
+  <p class="abs eyebrow">01 / SHARE THE MOMENT</p>
+  <h1 class="abs">Right place.<br>Right now.</h1>
+
+  <div class="abs card sel option" style="top:260px;height:205px">
+    <button class="hit" aria-label="Submit a video"></button>
+    <div class="abs ico" style="left:19px;top:25px;pointer-events:none"><svg class="i"><use href="#upload"/></svg></div>
+    <div class="abs" style="left:71px;top:26px;pointer-events:none"><p class="t">Submit a video</p><p class="s" style="margin-top:3px">Choose from your camera roll</p></div>
+    <div class="abs radio" style="left:302px;top:35px;pointer-events:none"><svg class="i"><use href="#check"/></svg></div>
+    <div class="abs" style="left:19px;top:88px;width:303px;height:1px;background:#e9d5df"></div>
+    <p class="abs s" style="left:19px;top:106px;font-size:9px;font-weight:600;letter-spacing:.6px">WHEN WAS IT FILMED?</p>
+    <label class="abs field date" style="left:19px;top:136px"><svg class="i"><use href="#cal"/></svg><input value="05 Dec 2026" aria-label="Date filmed"></label>
+    <label class="abs field clock" style="left:202px;top:136px"><svg class="i"><use href="#clk"/></svg><input value="20:30" aria-label="Time filmed"></label>
+  </div>
+
+  <div class="abs card option" style="top:480px;height:83px">
+    <button class="hit" aria-label="Start filming"></button>
+    <div class="abs ico" style="left:18px;top:21px;background:#f3eef6;pointer-events:none"><svg class="i"><use href="#video"/></svg></div>
+    <div class="abs" style="left:71px;top:22px;pointer-events:none"><p class="t">Start filming</p><p class="s" style="margin-top:3px">Capture what’s happening now</p></div>
+    <svg class="abs i" style="left:303px;top:31px;pointer-events:none"><use href="#right"/></svg>
+  </div>
+
+  <svg class="abs i" style="left:25px;top:589px;width:16px;height:16px;color:var(--grey)"><use href="#pin"/></svg>
+  <p class="abs" style="left:48px;top:590px;font-size:11px;font-weight:500">Soho, London</p>
+  <button class="abs" style="right:24px;top:590px;font-size:11px;font-weight:600;color:var(--plum)" data-toast="More places coming soon">Change</button>
+  <p class="abs center" style="top:683px">A little context. A whole different perspective.</p>
+  <button class="abs cta" data-toast="Prototype only: nothing was uploaded">SNITCH<svg class="i"><use href="#arrow"/></svg></button>
+  <p class="abs center" style="top:792px;font-size:10px">Share the scene. Respect the people in it.</p>
+</section>
+
+<!-- Find a snitch -->
+<section class="screen" id="find" aria-label="Find a snitch">
+  <div class="logo">SNITCH</div>
+  <button class="abs round close" data-go="explore" aria-label="Close"><svg class="i"><use href="#x"/></svg></button>
+  <p class="abs eyebrow">02 / FIND THE MOMENT</p>
+  <h1 class="abs">What did<br>you miss?</h1>
+
+  <button class="abs card" style="top:260px;height:60px;border:0;background:#f3eef6;text-align:left" data-toast="More places coming soon">
+    <svg class="abs i" style="left:16px;top:20px"><use href="#pin"/></svg>
+    <span class="abs s" style="left:48px;top:13px;font-size:8px;font-weight:700;letter-spacing:.6px">LOOKING IN</span>
+    <span class="abs t" style="left:48px;top:28px;font-size:14px;line-height:18px">Soho, London</span>
+    <svg class="abs i" style="left:307px;top:20px"><use href="#right"/></svg>
+  </button>
+
+  <div class="abs card sel option" style="top:336px;height:161px">
+    <button class="hit" aria-label="Select a time and date"></button>
+    <p class="abs t" style="left:17px;top:21px;font-size:15px;pointer-events:none">Select a time and date</p>
+    <div class="abs radio" style="left:304px;top:21px;pointer-events:none"><svg class="i"><use href="#check"/></svg></div>
+    <p class="abs s" style="left:17px;top:62px;pointer-events:none">Go back to the moment you’re looking for.</p>
+    <label class="abs field date" style="left:17px;top:92px;width:175px"><svg class="i"><use href="#cal"/></svg><input value="05 Dec 2026" aria-label="Date to find"></label>
+    <label class="abs field clock" style="left:202px;top:92px;width:122px"><svg class="i"><use href="#clk"/></svg><input value="20:30" aria-label="Time to find"></label>
+  </div>
+
+  <div class="abs card option" style="top:513px;height:78px">
+    <button class="hit" aria-label="Live"></button>
+    <div class="abs ico" style="left:16px;top:18px;border-radius:50%;background:#ffebe3;pointer-events:none"><svg class="i"><use href="#cast"/></svg></div>
+    <div class="abs" style="left:68px;top:20px;pointer-events:none"><p class="t">Live</p><p class="s" style="margin-top:3px">Be there, from wherever you are.</p></div>
+    <div class="abs radio" style="left:304px;top:28px;pointer-events:none"><svg class="i"><use href="#check"/></svg></div>
+  </div>
+
+  <p class="abs center" style="top:607px">A different time. A different side of the city.</p>
+  <p class="abs center" style="top:683px">Find a perspective you haven’t seen.</p>
+  <button class="abs cta" data-toast="Prototype only: no videos to show yet">FIND A SNITCH<svg class="i"><use href="#arrow"/></svg></button>
+  <p class="abs center" style="top:792px;font-size:10px">The city has a story. Someone saw it.</p>
+</section>
+
+<div class="abs" id="toast" role="status"></div>
+</main>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+// Bar heights traced from the design
+const H = [9,11,13,15,15,14,12,10,7,6,5,6,8,11,14,17,19,20,19,17,13,10,7,5,5,7,11,16,20,23,25,24,22,18,13,10,6,5,7,11,16,20,24,26,25,23,19,14,9,6,5,7,11,15,18,20,21,21,19];
+$('#bars').innerHTML = H.map((h,i) => `<rect x="${i*5.94}" y="${29-h}" width="3" height="${h}" rx="1.5"/>`).join('');
+
+// Heat spots [x, y, radius] at the two times the design shows
+const AT_1800 = [[3,182,108],[308,266,118],[123,467,125],[390,590,95]];
+const AT_2030 = [[390,130,125],[163,330,128],[336,480,128],[-5,530,100]];
+const BADGE_1800 = [219,225], BADGE_2030 = [187,271];
+const mix = (a,b,k) => a + (b-a)*k;
+
+function render(min){
+  const k = Math.min(1, Math.max(0, (min-1080)/150));
+  $$('#spots circle').forEach((c,i) => ['cx','cy','r'].forEach((a,j) => c.setAttribute(a, mix(AT_1800[i][j], AT_2030[i][j], k))));
+  $('#badge').style.left = mix(BADGE_1800[0], BADGE_2030[0], k) + 'px';
+  $('#badge').style.top  = mix(BADGE_1800[1], BADGE_2030[1], k) + 'px';
+  const x = (min-960) * 58/60;
+  $('#knob').style.left = 20 + x + 'px';
+  $$('#bars rect').forEach(r => r.setAttribute('fill', +r.getAttribute('x') < x ? '#ec4f9d' : '#e6e0ec'));
+  const t = String(Math.floor(min/60)).padStart(2,'0') + ':' + String(min%60).padStart(2,'0');
+  $('#clockText').textContent = t;
+  $('#time').setAttribute('aria-valuetext', t);
+  $('#tag').hidden = min >= 1200;
+}
+$('#time').addEventListener('input', e => render(+e.target.value));
+$('#liveBtn').addEventListener('click', () => { $('#time').value = 1322; render(1322); });
+
+function show(){
+  const id = ['submit','find'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'explore';
+  $$('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+}
+$$('[data-go]').forEach(b => b.addEventListener('click', () => location.hash = b.dataset.go));
+addEventListener('hashchange', show);
+
+$$('.option > .hit').forEach(b => b.addEventListener('click', () => {
+  const card = b.parentElement;
+  card.parentElement.querySelectorAll('.option').forEach(c => c.classList.toggle('sel', c === card));
+}));
+
+let toastTimer;
+$$('[data-toast]').forEach(b => b.addEventListener('click', () => {
+  const t = $('#toast');
+  t.textContent = b.dataset.toast; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2200);
+}));
+
+// Scale the 390×844 frame to fit the window
+function fit(){
+  const s = Math.min(innerWidth/390, innerHeight/844);
+  $('#phone').style.zoom = innerWidth < 500 ? s : Math.min(1, s);
+}
+addEventListener('resize', fit);
+
+// ?t=18:00 opens the timeline at that time
+const q = /^(\d\d):(\d\d)$/.exec(new URLSearchParams(location.search).get('t') || '');
+if (q) $('#time').value = q[1]*60 + +q[2];
+fit(); show(); render(+$('#time').value);
+</script>
+</body>
+</html>
