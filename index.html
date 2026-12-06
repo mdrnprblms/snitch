@@ -23,28 +23,24 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .tag{right:22px;top:39px;text-align:right;font-size:9px;line-height:14px;font-weight:700;letter-spacing:.5px}
 
 /* map */
-.map{left:0;top:100px;width:390px;height:474px;display:block}
-.map text{fill:#fff;fill-opacity:.85;font-size:10px;font-weight:500;letter-spacing:1.2px}
 .pill{left:20px;top:118px;width:188px;height:42px;border-radius:21px;background:var(--surface);display:flex;align-items:center;justify-content:center;gap:9px;font-size:13px;font-weight:600}
 .round{width:42px;height:42px;border-radius:50%;display:grid;place-items:center}
 .layers{left:328px;top:118px;background:var(--surface)}
-.badge{width:113px;height:28px;border-radius:14px;background:var(--paper);color:var(--ink);font-size:9px;font-weight:700;letter-spacing:.4px;display:grid;place-items:center;transition:left .2s,top .2s}
-.legend{left:20px;top:523px;width:182px;height:31px;border-radius:16px;background:var(--paper);color:var(--ink);font-size:9px;display:flex;align-items:center;justify-content:center;gap:8px}
+.badge{width:113px;height:28px;border-radius:14px;background:var(--paper);color:var(--ink);font-size:9px;font-weight:700;letter-spacing:.4px;display:grid;place-items:center;}
+.legend{left:20px;top:508px;width:182px;height:31px;border-radius:16px;background:var(--paper);color:var(--ink);font-size:9px;display:flex;align-items:center;justify-content:center;gap:8px}
 .legend i{width:85px;height:6px;border-radius:3px;background:linear-gradient(90deg,#74307a,#ec4f9d,#f76b3c,#ffeab4)}
 
-/* question bubbles on hot areas */
-.ask{position:absolute;width:30px;height:26px;margin:-13px 0 0 -15px;border-radius:11px;background:#fffcf9;color:#29123f;font-size:14px;font-weight:700;display:grid;place-items:center;box-shadow:0 3px 10px #0007;animation:bob 2.4s ease-in-out infinite}
+/* hot areas: they fade in and out in place */
+#gmap{left:0;top:100px;width:390px;height:474px;background:#29123f}
+.nomap{left:40px;right:40px;top:310px;text-align:center;font-size:12px;color:var(--grey)}
+.heat,.ask{position:absolute;opacity:0;transition:opacity .7s}
+.heat{border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,#fff6dc,#ffc57c 13%,#f66b3b 32%,#d6438f 53%,#7c2874d9 75%,#29123f00)}
+.ask{width:26px;height:23px;margin:-12px 0 0 -13px;border-radius:10px;background:#fffcf9;color:#29123f;font-size:13px;font-weight:700;display:grid;place-items:center;box-shadow:0 3px 10px #0007;visibility:hidden;transition:opacity .7s,visibility .7s}
+.ask.on{opacity:1;visibility:visible}
 .ask::after{content:"";position:absolute;left:5px;bottom:-5px;border:solid transparent;border-width:6px 7px 0 0;border-top-color:#fffcf9}
-@keyframes bob{50%{transform:translateY(-3px)}}
-@media (prefers-reduced-motion:reduce){.ask{animation:none}}
-
-/* Google map (only when a key is set) */
-#gmap{left:0;top:100px;width:390px;height:474px;display:none}
-.google #gmap{display:block}
-.google .map{display:none}
-.google .legend{top:508px} /* keep Google's logo and credits clear */
-.heat{position:absolute;border-radius:50%;pointer-events:none;opacity:.8;background:radial-gradient(closest-side,#fff6dc,#ffc57c 13%,#f66b3b 32%,#d6438f 53%,#7c2874d9 75%,#29123f00)}
-.gm-style .badge{position:absolute;margin:-44px 0 0 -20px;white-space:nowrap}
+.badge[hidden]{display:none}
+.gm-style .badge{position:absolute;z-index:2;margin:-42px 0 0 -56px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.heat,.ask{transition:none}}
 
 /* timeline */
 .when{left:20px;top:598px;font-size:18px;font-weight:600;line-height:24px}
@@ -55,9 +51,9 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .track{left:20px;top:672px;width:350px;height:2px;background:#3b2a4b}
 .knob{top:662px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--pink);color:var(--on-pink);display:grid;place-items:center;pointer-events:none}
 .knob svg.i{width:13px;height:13px;stroke-width:2.4}
-#time{left:9px;top:638px;width:372px;height:48px;opacity:0;cursor:ew-resize;margin:0}
+#time{left:20px;top:638px;width:350px;height:48px;opacity:0;cursor:ew-resize;margin:0}
 #time:focus-visible~.knob{outline:2px solid var(--pink);outline-offset:2px}
-.hours{top:682px;font-size:10px;color:var(--grey)}
+.hours{transform:translateX(-50%);top:682px;font-size:10px;color:var(--grey)}
 .center{left:0;width:390px;text-align:center;color:var(--grey);font-size:11px}
 .fab{top:739px;width:62px;height:50px;display:grid;place-items:center;border-radius:16px}
 .fab::after{content:"";position:absolute;bottom:-6px;width:14px;height:14px}
@@ -116,48 +112,19 @@ h1{left:23px;top:130px;font-size:45px;line-height:46px;letter-spacing:-2px;white
 <section class="screen on" id="explore" aria-label="Explore the heat">
   <div class="logo">SNITCH</div>
   <div class="abs tag" id="tag">THE CITY,<br>UNFILTERED.</div>
-  <svg class="abs map" viewBox="0 100 390 474" role="img" aria-label="Heat map preview of Soho, London">
-    <defs>
-      <radialGradient id="heat">
-        <stop offset="0" stop-color="#fff6dc"/><stop offset=".13" stop-color="#ffc57c"/>
-        <stop offset=".32" stop-color="#f66b3b"/><stop offset=".53" stop-color="#d6438f"/>
-        <stop offset=".75" stop-color="#7c2874" stop-opacity=".85"/><stop offset="1" stop-color="#29123f" stop-opacity="0"/>
-      </radialGradient>
-      <pattern id="grid" width="49" height="55" patternUnits="userSpaceOnUse" patternTransform="rotate(31)">
-        <path d="M0 .5H49M.5 0V55" stroke="#fff" stroke-opacity=".22" fill="none"/>
-      </pattern>
-    </defs>
-    <rect y="100" width="390" height="474" fill="#29123f"/>
-    <g id="spots" fill="url(#heat)"><circle/><circle/><circle/><circle/></g>
-    <rect y="100" width="390" height="474" fill="url(#grid)"/>
-    <g fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="3.5">
-      <path d="M0 186 124 258 228 309 390 405"/><path d="M244 100 150 258 78 366 0 424"/><path d="M390 158 285 343 150 574"/>
-    </g>
-    <path d="M-5 559 106 481 187 440 302 453 395 500" fill="none" stroke="#29123f" stroke-opacity=".7" stroke-width="8"/>
-    <path d="M-5 559 106 481 187 440 302 453 395 500" fill="none" stroke="#fff" stroke-opacity=".15"/>
-    <text x="44" y="191">FITZROVIA</text>
-    <text x="110" y="229" style="font-size:9px">OXFORD STREET</text>
-    <text x="135" y="339" style="font-size:18px;letter-spacing:2px">SOHO</text>
-    <text x="280" y="392">COVENT</text><text x="280" y="405">GARDEN</text>
-    <text x="18" y="418">MAYFAIR</text>
-    <text x="104" y="487">PICCADILLY</text>
-    <circle cx="205" cy="368" r="18.5" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-opacity=".45"/>
-    <circle cx="205" cy="368" r="5" fill="#fff" stroke="#29123f" stroke-width="2"/>
-    <text x="306" y="552" style="font-size:9px;letter-spacing:0;fill-opacity:.55;font-weight:400">Map preview</text>
-  </svg>
-  <div class="abs" id="gmap"></div>
-  <div id="asks"></div>
+  <p class="abs nomap" id="nomap" hidden></p>
+  <div class="abs" id="gmap" role="region" aria-label="Map of London hotspots"></div>
   <button class="abs pill" data-toast="More places coming soon"><svg class="i" style="width:16px"><use href="#pin"/></svg>Soho, London<svg class="i" style="width:14px"><use href="#down"/></svg></button>
   <button class="abs round layers" aria-label="Map layers" data-toast="Map layers coming soon"><svg class="i"><use href="#layers"/></svg></button>
-  <div class="abs badge" id="badge">HIGH INTEREST</div>
+  <div class="abs badge" id="badge" hidden>HIGH INTEREST</div>
   <div class="abs legend">LOW<i></i>HIGH</div>
-  <div class="abs when">Today<span>•</span><b id="clockText" style="font-weight:600">20:30</b></div>
+  <div class="abs when">Today<span>•</span><b id="clockText" style="font-weight:600">20:00</b></div>
   <button class="abs live" id="liveBtn">LIVE</button>
   <svg class="abs bars" id="bars" viewBox="0 0 350 29" aria-hidden="true"></svg>
   <div class="abs track"></div>
-  <input class="abs" id="time" type="range" min="960" max="1322" value="1230" aria-label="Time of day">
+  <input class="abs" id="time" type="range" min="0" max="23" step="1" value="20" aria-label="Hour of day">
   <div class="abs knob" id="knob"><svg class="i"><use href="#drag"/></svg></div>
-  <span class="abs hours" style="left:20px">16:00</span><span class="abs hours" style="left:128px">18:00</span><span class="abs hours" style="left:237px">20:00</span><span class="abs hours" style="right:20px">Now</span>
+  <span class="abs hours" style="left:30px">00:00</span><span class="abs hours" style="left:115px">06:00</span><span class="abs hours" style="left:202px">12:00</span><span class="abs hours" style="left:290px">18:00</span><span class="abs hours" style="left:357px">23:00</span>
   <p class="abs center" style="top:708px">Drag through time. See where it’s happening.</p>
   <button class="abs fab find" data-go="find" aria-label="Find a snitch">?</button>
   <p class="abs center" style="top:767px">Don’t miss the moment.</p>
@@ -241,45 +208,55 @@ h1{left:23px;top:130px;font-size:45px;line-height:46px;letter-spacing:-2px;white
 <script>
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 
-// Bar heights traced from the design
-const H = [9,11,13,15,15,14,12,10,7,6,5,6,8,11,14,17,19,20,19,17,13,10,7,5,5,7,11,16,20,23,25,24,22,18,13,10,6,5,7,11,16,20,24,26,25,23,19,14,9,6,5,7,11,15,18,20,21,21,19];
-$('#bars').innerHTML = H.map((h,i) => `<rect x="${i*5.94}" y="${29-h}" width="3" height="${h}" rx="1.5"/>`).join('');
+// Illustrative model of how often petty crime happens in each hour (00 to 23). Not real data.
+const DAY   = [.22,.16,.12,.09,.07,.08,.13,.24,.40,.52,.64,.76,.88,.92,.95,1,.98,.94,.84,.70,.56,.46,.36,.28];
+const NIGHT = [.85,.70,.52,.36,.22,.13,.11,.14,.20,.25,.30,.36,.44,.46,.48,.54,.62,.72,.80,.86,.92,.96,1,.97];
+const CITY  = DAY.map((v,i) => v*.65 + NIGHT[i]*.35);
 
-// Heat spots [x, y, radius] at the two times the design shows
-const AT_1800 = [[3,182,108],[308,266,118],[123,467,125],[390,590,95]];
-const AT_2030 = [[390,130,125],[163,330,128],[336,480,128],[-5,530,100]];
-const BADGE_1800 = [219,225], BADGE_2030 = [187,271];
-const mix = (a,b,k) => a + (b-a)*k;
+const LONDON = {south:51.38, north:51.62, west:-0.35, east:0.12};
+// Busier town centres [lat, lng]; spots are a little more likely near them
+const CENTRES = [[51.513,-0.134],[51.515,-0.176],[51.539,-0.143],[51.531,-0.123],[51.517,-0.082],[51.527,-0.078],
+  [51.546,-0.055],[51.542,-0.003],[51.505,-0.019],[51.503,-0.113],[51.474,-0.069],[51.462,-0.115],[51.462,-0.168],
+  [51.492,-0.223],[51.505,-0.224],[51.509,-0.196],[51.565,-0.106],[51.582,-0.099],[51.462,-0.010],[51.422,-0.208],
+  [51.461,-0.303],[51.513,-0.304],[51.556,-0.282],[51.590,-0.017],[51.559,0.071],[51.406,0.015],[51.427,-0.128]];
 
-// The same hot areas as real places, for the Google map. Illustrative, not live data.
-const GEO_1800 = [[51.5170,-0.1385],[51.5150,-0.1285],[51.5100,-0.1345],[51.5088,-0.1260]];
-const GEO_2030 = [[51.5165,-0.1295],[51.5137,-0.1340],[51.5112,-0.1255],[51.5095,-0.1405]];
-const HIGH = 1; // spot that carries the HIGH INTEREST label at 20:30 (18:00 uses the same index)
-let blend = 1, overlay = null;
-
-const asks = [0,1,2,3].map(() => {
-  const b = document.createElement('button');
-  b.type = 'button'; b.className = 'ask'; b.textContent = '?';
-  b.setAttribute('aria-label', 'Busy area: find a snitch here');
-  b.addEventListener('click', () => location.hash = 'find');
-  $('#asks').append(b);
-  return b;
-});
-const clamp = (v,lo,hi) => Math.min(hi, Math.max(lo, v));
-
-// Drawn map: keep each bubble on screen and clear of the controls
-function placeAsks(){
-  asks.forEach((b,i) => {
-    b.style.left = clamp(mix(AT_1800[i][0], AT_2030[i][0], blend) - 45, 24, 366) + 'px';
-    b.style.top  = clamp(mix(AT_1800[i][1], AT_2030[i][1], blend), 180, 496) + 'px';
-  });
+// Seeded so the same places light up for every visitor
+let seed = 7;
+const rand = () => (seed = seed * 48271 % 2147483647) / 2147483647;
+const SPOTS = [];
+for (let lat = LONDON.south; lat < LONDON.north; lat += .003)
+  for (let lng = LONDON.west; lng < LONDON.east; lng += .0048){
+    const p = {id:SPOTS.length, lat:lat + (rand()-.5)*.0026, lng:lng + (rand()-.5)*.0042};
+    const near = Math.max(...CENTRES.map(c => Math.exp(-(((p.lat-c[0])/.009)**2 + ((p.lng-c[1])/.014)**2))));
+    p.chance = .45 + .3*near;               // how readily it becomes a hotspot
+    p.curve = rand() < .35 ? NIGHT : DAY;
+    p.size = .6 + .4*rand();
+    p.rolls = Array.from({length:24}, rand); // different places each hour
+    SPOTS.push(p);
+  }
+// 0 = quiet, otherwise how strong the spot is at that hour
+function heatAt(p, h){
+  const odds = p.chance * p.curve[h];
+  // one roll covers up to three hours, so spots linger rather than all changing at once
+  const roll = p.rolls[Math.floor((h + p.id%3) / 3)];
+  return roll < odds ? .45 + .55*(1 - roll/odds) : 0;
 }
 
+$('#bars').innerHTML = CITY.map((v,i) => `<rect x="${(i*350/24+2.8).toFixed(2)}" y="${(29-v*29).toFixed(1)}" width="9" height="${(v*29).toFixed(1)}" rx="2"/>`).join('');
+
+let hour = 20, refresh = () => {};
+
 function loadGoogleMap(key){
+  const fail = () => {
+    $('#gmap').hidden = true; $('#badge').hidden = true;
+    $('#nomap').hidden = false; $('#nomap').textContent = 'The map could not be loaded.';
+  };
+  if (!key) return fail();
   window.initMap = () => {
     const map = new google.maps.Map($('#gmap'), {
-      center:{lat:51.5130,lng:-0.1332}, zoom:15, disableDefaultUI:true, clickableIcons:false,
-      gestureHandling:'greedy', backgroundColor:'#29123f',
+      center:{lat:51.5130,lng:-0.1332}, zoom:15, minZoom:13, maxZoom:17,
+      restriction:{latLngBounds:LONDON},
+      disableDefaultUI:true, clickableIcons:false, gestureHandling:'greedy', backgroundColor:'#29123f',
       styles:[
         {elementType:'geometry',stylers:[{color:'#29123f'}]},
         {elementType:'labels.text.fill',stylers:[{color:'#d9cbe6'}]},
@@ -291,59 +268,88 @@ function loadGoogleMap(key){
         {featureType:'water',elementType:'geometry',stylers:[{color:'#170a26'}]}
       ]
     });
-    const heat = [0,1,2,3].map(() => Object.assign(document.createElement('div'), {className:'heat'}));
+    const shown = new Map(); // spot id -> its glow and bubble, only for spots near the view
     const badge = $('#badge');
-    overlay = new google.maps.OverlayView();
-    overlay.onAdd = function(){
-      const panes = this.getPanes();
-      panes.overlayLayer.append(...heat);
-      panes.floatPane.append(badge, ...asks);
-      asks.forEach(b => google.maps.OverlayView.preventMapHitsFrom(b));
+    const overlay = new google.maps.OverlayView();
+
+    const make = p => {
+      const glow = Object.assign(document.createElement('div'), {className:'heat'});
+      const ask = Object.assign(document.createElement('button'), {type:'button', className:'ask', textContent:'?'});
+      ask.setAttribute('aria-label', 'Busy area: find a snitch here');
+      ask.addEventListener('click', () => location.hash = 'find');
+      google.maps.OverlayView.preventMapHitsFrom(ask);
+      overlay.getPanes().overlayLayer.append(glow);
+      overlay.getPanes().floatPane.append(ask);
+      return {p, glow, ask};
     };
-    overlay.draw = function(){
-      const proj = this.getProjection();
-      if (!proj) return;
-      const px = (lat,lng) => proj.fromLatLngToDivPixel(new google.maps.LatLng(lat,lng));
-      heat.forEach((h,i) => {
-        const lat = mix(GEO_1800[i][0], GEO_2030[i][0], blend), lng = mix(GEO_1800[i][1], GEO_2030[i][1], blend);
-        const p = px(lat,lng), r = Math.abs(px(lat + .0028, lng).y - p.y); // about 310 m
-        Object.assign(h.style, {left:p.x-r+'px', top:p.y-r+'px', width:2*r+'px', height:2*r+'px'});
-        Object.assign(asks[i].style, {left:p.x+'px', top:p.y+'px'});
-        if (i === HIGH) Object.assign(badge.style, {left:p.x+'px', top:p.y+'px'});
+
+    const paint = () => {
+      let top = null;
+      const view = map.getBounds();
+      shown.forEach(({p,glow,ask}) => {
+        const v = heatAt(p, hour);
+        glow.style.opacity = v ? (.35 + .5*v).toFixed(2) : 0;
+        ask.classList.toggle('on', v > 0);
+        // keep the label away from the screen edges
+        if (v && view && view.contains(p)){
+          const c = view.getCenter(), d = Math.hypot(p.lat - c.lat(), (p.lng - c.lng())*.62);
+          const score = v - d*60;
+          if (!top || score > top.score) top = {p, score};
+        }
       });
+      badge.hidden = !top;
+      if (top){
+        const px = overlay.getProjection().fromLatLngToDivPixel(new google.maps.LatLng(top.p.lat, top.p.lng));
+        Object.assign(badge.style, {left:px.x+'px', top:px.y+'px'});
+      }
     };
-    overlay.onRemove = () => [...heat, ...asks, badge].forEach(e => e.remove());
+
+    overlay.draw = function(){
+      const proj = this.getProjection(), view = map.getBounds();
+      if (!proj || !view) return;
+      const sw = view.getSouthWest(), ne = view.getNorthEast(), m = .006;
+      const px = (lat,lng) => proj.fromLatLngToDivPixel(new google.maps.LatLng(lat,lng));
+      SPOTS.forEach(p => {
+        const near = p.lat > sw.lat()-m && p.lat < ne.lat()+m && p.lng > sw.lng()-m && p.lng < ne.lng()+m;
+        let item = shown.get(p.id);
+        if (!near){ if (item){ item.glow.remove(); item.ask.remove(); shown.delete(p.id); } return; }
+        if (!item){ item = make(p); shown.set(p.id, item); }
+        const c = px(p.lat, p.lng), r = Math.abs(px(p.lat + .0018*p.size, p.lng).y - c.y);
+        Object.assign(item.glow.style, {left:c.x-r+'px', top:c.y-r+'px', width:2*r+'px', height:2*r+'px'});
+        Object.assign(item.ask.style, {left:c.x+'px', top:c.y+'px'});
+      });
+      void $('#gmap').offsetWidth; // so new spots fade in
+      paint();
+    };
+    overlay.onAdd = () => overlay.getPanes().floatPane.append(badge);
+    overlay.onRemove = () => { shown.forEach(i => { i.glow.remove(); i.ask.remove(); }); shown.clear(); badge.remove(); };
     overlay.setMap(map);
-    $('#explore').classList.add('google');
+    map.addListener('idle', () => overlay.draw());
+    refresh = paint;
   };
-  // Rejected key: reload once without Google so the drawn map returns
-  window.gm_authFailure = () => { sessionStorage.setItem('mapsFailed','1'); location.reload(); };
+  window.gm_authFailure = fail;
   const tag = document.createElement('script');
   tag.src = 'https://maps.googleapis.com/maps/api/js?loading=async&callback=initMap&key=' + encodeURIComponent(key);
-  tag.onerror = () => console.warn('Google Maps did not load; showing the drawn map.');
+  tag.onerror = fail;
   document.head.append(tag);
 }
 
-function render(min){
-  const k = Math.min(1, Math.max(0, (min-1080)/150));
-  $$('#spots circle').forEach((c,i) => ['cx','cy','r'].forEach((a,j) => c.setAttribute(a, mix(AT_1800[i][j], AT_2030[i][j], k))));
-  blend = k;
-  if (overlay) overlay.draw();
-  else {
-    $('#badge').style.left = mix(BADGE_1800[0], BADGE_2030[0], k) + 'px';
-    $('#badge').style.top  = mix(BADGE_1800[1], BADGE_2030[1], k) + 'px';
-    placeAsks();
-  }
-  const x = (min-960) * 58/60;
-  $('#knob').style.left = 20 + x + 'px';
-  $$('#bars rect').forEach(r => r.setAttribute('fill', +r.getAttribute('x') < x ? '#ec4f9d' : '#3b2a4b'));
-  const t = String(Math.floor(min/60)).padStart(2,'0') + ':' + String(min%60).padStart(2,'0');
+function render(h){
+  hour = h;
+  $('#knob').style.left = 20 + (h+.5)*350/24 + 'px';
+  $$('#bars rect').forEach((r,i) => r.setAttribute('fill', i <= h ? '#ec4f9d' : '#3b2a4b'));
+  const t = String(h).padStart(2,'0') + ':00';
   $('#clockText').textContent = t;
   $('#time').setAttribute('aria-valuetext', t);
-  $('#tag').hidden = min >= 1200;
+  $('#tag').hidden = h >= 20;
+  refresh();
 }
 $('#time').addEventListener('input', e => render(+e.target.value));
-$('#liveBtn').addEventListener('click', () => { $('#time').value = 1322; render(1322); });
+// LIVE jumps to the current hour in London
+$('#liveBtn').addEventListener('click', () => {
+  const h = +new Intl.DateTimeFormat('en-GB', {hour:'2-digit', hourCycle:'h23', timeZone:'Europe/London'}).format(new Date());
+  $('#time').value = h; render(h);
+});
 
 function show(){
   const id = ['submit','find'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'explore';
@@ -371,11 +377,11 @@ function fit(){
 }
 addEventListener('resize', fit);
 
-// ?t=18:00 opens the timeline at that time
-const q = /^(\d\d):(\d\d)$/.exec(new URLSearchParams(location.search).get('t') || '');
-if (q) $('#time').value = q[1]*60 + +q[2];
+// ?t=18:00 opens the timeline at that hour
+const q = /^([01]\d|2[0-3])(:|$)/.exec(new URLSearchParams(location.search).get('t') || '');
+if (q) $('#time').value = +q[1];
 fit(); show(); render(+$('#time').value);
-if (window.SNITCH_MAPS_KEY && !sessionStorage.getItem('mapsFailed')) loadGoogleMap(window.SNITCH_MAPS_KEY);
+loadGoogleMap(window.SNITCH_MAPS_KEY);
 </script>
 </body>
 </html>

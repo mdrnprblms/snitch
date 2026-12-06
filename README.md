@@ -4,22 +4,22 @@ HTML recreation of the SNITCH Figma design. A single static file with no build s
 
 | Screen | URL |
 | --- | --- |
-| Explore the heat (20:30) | `index.html` |
+| Explore the heat (20:00) | `index.html` |
 | Explore the heat (18:00) | `index.html?t=18:00` |
 | Submit a snitch | `index.html#submit` |
 | Find a snitch | `index.html#find` |
 
-Prototype only: the map is a drawn preview, and nothing is uploaded or stored.
+Prototype only: nothing is uploaded or stored.
 
 ## Google map
 
-Without a key the page shows the drawn map. To use Google Maps:
+The map needs a Google Maps key:
 
 1. In Google Cloud, enable the **Maps JavaScript API** (billing must be set up) and create an API key.
 2. Restrict the key to that API and to the web addresses you serve the page from.
 3. Paste it into `config.js` (copy `config.example.js` if it is missing).
 
-The heat spots are illustrative, not live data.
+The hotspots cover London and change hour by hour. They come from a made-up model of petty crime frequency, not real or live data.
 
 ## Hosting on GitHub Pages
 
