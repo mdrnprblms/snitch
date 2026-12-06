@@ -157,7 +157,7 @@ h1{font-size:2.75rem;line-height:1.02;letter-spacing:-.12rem;margin-bottom:.75re
 @media (hover:hover){.round:hover,.row:hover,.place:hover,.cta:hover,.go:hover,.fab:hover,.ask:hover{filter:brightness(1.15)}}
 @media (prefers-contrast:more){:root{--grey:#d0cfd8;--line:#8a8794}#explore>.round,#explore>#sheet,#explore>#timer{background:#14131b;border-color:#fff8}}
 /* landing page */
-#welcome{z-index:5;background:var(--paper)}
+#welcome{z-index:5;background:#0a0a0c;background-size:128px 128px}
 .hero{display:flex;align-items:flex-end;padding-top:1.4rem;margin-left:-.4rem}
 .hero .f{height:92px;width:auto}
 .hero .l{width:210px;height:auto;margin-left:-.5rem;margin-bottom:-.6rem}
@@ -573,6 +573,9 @@ function heatAt(p, h){
   }
   g.putImageData(img, 0, 0);
   $('#grain').style.backgroundImage = 'url(' + c.toDataURL() + ')';
+  const c2 = document.createElement('canvas'); c2.width = c.width; c2.height = c.height;   // same grain, pre-faded, for the landing page
+  const g2 = c2.getContext('2d'); g2.globalAlpha = .1; g2.drawImage(c, 0, 0);
+  $('#welcome').style.backgroundImage = 'url(' + c2.toDataURL() + ')';
 }
 
 let hour = 23, refresh = () => {}, goTo = null, setTransport = null, transportOn = false;
