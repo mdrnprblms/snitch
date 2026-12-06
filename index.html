@@ -28,7 +28,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .me{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#3d8bff;border:2px solid #fff;box-shadow:0 0 0 6px #3d8bff44}
 .round{width:42px;height:42px;border-radius:50%;display:grid;place-items:center}
 .badge{width:113px;height:28px;border-radius:14px;background:var(--paper);color:var(--ink);font-size:9px;font-weight:700;letter-spacing:.4px;display:grid;place-items:center;}
-.legend{left:20px;bottom:221px;width:182px;height:31px;border-radius:16px;background:var(--paper);color:var(--ink);font-size:9px;display:flex;align-items:center;justify-content:center;gap:8px}
+.legend{left:20px;bottom:124px;width:182px;height:31px;border-radius:16px;background:var(--paper);color:var(--ink);font-size:9px;display:flex;align-items:center;justify-content:center;gap:8px}
 .legend i{width:85px;height:6px;border-radius:3px;background:linear-gradient(90deg,#4b2a9c,#a5289a,#e8452f,#f9a01b,#ffe94d,#fffbe6)}
 
 /* hot areas: they fade in and out in place */
@@ -36,7 +36,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #explore>:not(#gmap):not(.shade){z-index:2}
 .shade{left:0;width:100%;pointer-events:none;z-index:1}
 .shade.top{top:0;height:150px;background:linear-gradient(#0009,#0006 55%,#0000)}
-.shade.bottom{bottom:0;height:284px;background:linear-gradient(#0000,#0007 30%,#0007 85%,#0004)}
+.shade.bottom{bottom:0;height:200px;background:linear-gradient(#0000,#0007 30%,#0007 85%,#0004)}
 .nomap{left:40px;right:40px;top:310px;text-align:center;font-size:12px;color:var(--grey)}
 .heatmap{position:absolute;pointer-events:none}
 .ask{position:absolute;opacity:0}
@@ -56,7 +56,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 @media (prefers-reduced-motion:reduce){.ask{transition:none}}
 
 /* bubble details */
-#explore>#sheet#sheet{z-index:3}
+#explore>#sheet#sheet,#explore>#timer#timer{z-index:3}
 .sheet{left:12px;right:12px;bottom:12px;padding:20px;border-radius:24px;background:#14131b;border:1px solid var(--line);box-shadow:0 -8px 40px #000a;animation:rise .22s ease-out}
 .sheet[hidden]{display:none}
 @keyframes rise{from{transform:translateY(24px);opacity:0}}
@@ -71,17 +71,6 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 @media (prefers-reduced-motion:reduce){.sheet{animation:none}}
 
 /* timeline */
-.when{left:20px;bottom:116px;font-size:18px;font-weight:600;line-height:24px}
-.when span{color:var(--grey);margin:0 6px;font-size:13px}
-.live{right:20px;bottom:116px;width:60px;height:25px;border-radius:13px;background:#1b1a22;color:var(--plum);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px}
-.live::before{content:"";width:5px;height:5px;border-radius:50%;background:#d9d9d9}
-.bars{left:20px;bottom:175px;width:calc(100% - 40px);height:29px;display:block}
-.track{left:20px;bottom:170px;width:calc(100% - 40px);height:2px;background:#33313e}
-.knob{bottom:160px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--pink);color:var(--on-pink);display:grid;place-items:center;pointer-events:none}
-.knob svg.i{width:13px;height:13px;stroke-width:2.4}
-#time{left:20px;bottom:158px;width:calc(100% - 40px);height:48px;opacity:0;cursor:ew-resize;margin:0}
-#time:focus-visible~.knob{outline:2px solid var(--pink);outline-offset:2px}
-.hours{transform:translateX(-50%);bottom:148px;font-size:10px;color:var(--grey)}
 .center{left:0;width:390px;text-align:center;color:var(--grey);font-size:11px}
 .fab{bottom:55px;width:62px;height:50px;display:grid;place-items:center}
 .fab>*{grid-area:1/1;position:relative}
@@ -131,12 +120,10 @@ h1{font-size:2.75rem;line-height:1.02;letter-spacing:-.12rem;margin-bottom:.75re
 .round,.head{width:44px;height:44px}
 .badge{width:auto;padding:0 14px;font-size:11px}
 .gm-style .badge{margin-left:0;transform:translateX(-50%)}
-.legend,.hours,.cap{font-size:11px}
+.legend,.cap{font-size:11px}
 .ask{height:28px;padding:0 9px;font-size:13px;border-radius:12px}
 .ask::before{content:"";position:absolute;inset:-9px -6px}
 .ask .on-air,.onair{font-size:11px;line-height:13px}
-.live{width:70px;height:32px;border-radius:16px;font-size:11px;bottom:112px}
-.live::after{content:"";position:absolute;inset:-6px 0}
 .shut{width:44px;height:44px;right:10px;top:10px}
 .sheet{touch-action:none}
 .kind{font-size:11px}
@@ -145,15 +132,30 @@ h1{font-size:2.75rem;line-height:1.02;letter-spacing:-.12rem;margin-bottom:.75re
 .meta{font-size:13px}
 .go{font-size:17px}
 #toast{font-size:13px}
-#explore>.round,.legend,.live,#explore>#sheet{background:rgba(30,28,40,.62);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid #ffffff1f}
-#explore>#sheet{background:rgba(20,19,27,.84)}
-@media (prefers-reduced-transparency:reduce){#explore>.round,.legend,.live,#explore>#sheet{background:#1b1a22;-webkit-backdrop-filter:none;backdrop-filter:none}}
+#explore>.round,.legend,#explore>#sheet,#explore>#timer{background:rgba(30,28,40,.62);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid #ffffff1f}
+#explore>#sheet,#explore>#timer{background:rgba(20,19,27,.84)}
+@media (prefers-reduced-transparency:reduce){#explore>.round,.legend,#explore>#sheet,#explore>#timer{background:#1b1a22;-webkit-backdrop-filter:none;backdrop-filter:none}}
 .sheet:focus{outline:none}
+.clock{left:calc(50% - 28px);bottom:56px;width:56px;height:56px}
+.clock svg.i{width:26px;height:26px}
+.cap.mid{left:calc(50% - 40px);width:80px;bottom:30px}
+.cap.mid.live::before{content:"";display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:#ff4a24;vertical-align:1px}
+.timer .kind{margin-bottom:0}
+.timer h2{margin-bottom:0}
+#time{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:.4rem 0 0;background:none;cursor:ew-resize}
+#time::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--pink) var(--p,100%),#4a4858 var(--p,100%))}
+#time::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-12px;border-radius:50%;background:var(--pink);border:0;box-shadow:0 2px 8px #000a}
+#time::-moz-range-track{height:4px;border-radius:2px;background:#4a4858}
+#time::-moz-range-progress{height:4px;border-radius:2px;background:var(--pink)}
+#time::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--pink);border:0;box-shadow:0 2px 8px #000a}
+#time:focus-visible{outline:2px solid var(--pink);outline-offset:2px;border-radius:6px}
+.hrs{display:flex;justify-content:space-between;font-size:11px;color:var(--grey);margin:2px 0 4px}
+.timer .go{margin-top:12px}
 /* the main action stays on screen; short phones drop the captions around it */
 .foot:has(.cta){position:sticky;bottom:0;background:linear-gradient(#06001900,var(--paper) 1rem)}
 @media (max-height:760px){.foot:has(.cta) p{display:none}}
-@media (hover:hover){.round:hover,.live:hover,.row:hover,.place:hover,.cta:hover,.go:hover,.fab:hover,.ask:hover{filter:brightness(1.15)}}
-@media (prefers-contrast:more){:root{--grey:#d0cfd8;--line:#8a8794}#explore>.round,.legend,.live,#explore>#sheet{background:#14131b;border-color:#fff8}}
+@media (hover:hover){.round:hover,.row:hover,.place:hover,.cta:hover,.go:hover,.fab:hover,.ask:hover{filter:brightness(1.15)}}
+@media (prefers-contrast:more){:root{--grey:#d0cfd8;--line:#8a8794}#explore>.round,.legend,#explore>#sheet,#explore>#timer{background:#14131b;border-color:#fff8}}
 </style>
 </head>
 <body>
@@ -198,17 +200,20 @@ h1{font-size:2.75rem;line-height:1.02;letter-spacing:-.12rem;margin-bottom:.75re
     <p class="meta" id="sheetMeta"></p>
     <button class="go" id="sheetGo"></button>
   </div>
+  <div class="abs sheet timer" id="timer" role="dialog" aria-labelledby="timerTitle" tabindex="-1" hidden>
+    <button class="abs round shut" id="timerShut" aria-label="Close time picker"><svg class="i"><use href="#x"/></svg></button>
+    <p class="kind">TIME OF DAY</p>
+    <h2 id="timerTitle">Live now</h2>
+    <input id="time" type="range" min="0" max="23" step="1" value="23" aria-label="Hour of day">
+    <div class="hrs" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div>
+    <button class="go" id="liveBtn" hidden>Back to live</button>
+  </div>
   <div class="abs badge" id="badge" hidden>HIGH INTEREST</div>
   <div class="abs legend">LOW<i></i>HIGH</div>
-  <div class="abs when">Today<span>•</span><b id="clockText" style="font-weight:600">20:00</b></div>
-  <button class="abs live" id="liveBtn">LIVE</button>
-  <svg class="abs bars" id="bars" viewBox="0 0 350 29" preserveAspectRatio="none" aria-hidden="true"></svg>
-  <div class="abs track"></div>
-  <input class="abs" id="time" type="range" min="0" max="23" step="1" value="20" aria-label="Hour of day">
-  <div class="abs knob" id="knob"><svg class="i"><use href="#drag"/></svg></div>
-  <span class="abs hours" style="left:calc(20px + (100% - 40px) * 0.0208)">00:00</span><span class="abs hours" style="left:calc(20px + (100% - 40px) * 0.2708)">06:00</span><span class="abs hours" style="left:calc(20px + (100% - 40px) * 0.5208)">12:00</span><span class="abs hours" style="left:calc(20px + (100% - 40px) * 0.7708)">18:00</span><span class="abs hours" style="left:calc(20px + (100% - 40px) * 0.9792)">23:00</span>
   <button class="abs fab find" data-go="find" aria-label="Find a snitch"><svg class="shape" viewBox="0 0 62 57" aria-hidden="true"><path d="M16 0H46C55 0 62 7 62 16V34C62 43 55 50 46 50H16L2 56.6Q0 57.4 0 55V16C0 7 7 0 16 0Z"/></svg><span>?</span></button>
   <button class="abs fab add" data-go="submit" aria-label="Submit a snitch"><svg class="shape" viewBox="0 0 62 57" aria-hidden="true"><path transform="matrix(-1 0 0 1 62 0)" d="M16 0H46C55 0 62 7 62 16V34C62 43 55 50 46 50H16L2 56.6Q0 57.4 0 55V16C0 7 7 0 16 0Z"/></svg><svg class="i"><use href="#plus"/></svg></button>
+  <button class="abs round clock" id="clockBtn" aria-label="Choose a time" aria-haspopup="dialog" aria-expanded="false"><svg class="i"><use href="#clk"/></svg></button>
+  <span class="abs cap mid" id="clockCap">LIVE</span>
   <span class="abs cap" style="left:20px">FIND</span><span class="abs cap" style="right:20px">SNITCH</span>
 </section>
 
@@ -360,9 +365,8 @@ function heatAt(p, h){
   return roll < odds ? .45 + .55*(1 - roll/odds) : 0;
 }
 
-$('#bars').innerHTML = CITY.map((v,i) => `<rect x="${(i*350/24+2.8).toFixed(2)}" y="${(29-v*29).toFixed(1)}" width="9" height="${(v*29).toFixed(1)}" rx="2"/>`).join('');
 
-let hour = 20, refresh = () => {}, goTo = null;
+let hour = 23, refresh = () => {}, goTo = null;
 
 function toast(text){
   const t = $('#toast');
@@ -437,6 +441,7 @@ function openSheet(p){
   const time = String(hour).padStart(2,'0') + ':' + String((p.id * 17) % 60).padStart(2,'0');
   $('#sheetMeta').textContent = (p.sale ? 'Filmed ' : 'Asked ') + 'today at ' + time + ' · ' + (p.sale ? 'Price ' : 'Reward ') + '£' + p.price;
   $('#sheetGo').textContent = (p.sale ? 'Buy this snitch for £' : 'Send a snitch and earn £') + p.price;
+  closeTimer();
   opener = document.activeElement;
   $('#sheet').hidden = false;
   $('#sheet').focus({preventScroll:true});
@@ -529,7 +534,7 @@ function loadGoogleMap(key){
         ask.classList.toggle('on', p.bubble && v > 0);
         // keep the label away from the screen edges
         const y = v ? overlay.getProjection().fromLatLngToContainerPixel(new google.maps.LatLng(p.lat, p.lng)).y : 0;
-        if (v && view && view.contains(p) && y > 210 && y < $('#gmap').clientHeight - 284){
+        if (v && view && view.contains(p) && y > 210 && y < $('#gmap').clientHeight - 190){
           const c = view.getCenter(), d = Math.hypot(p.lat - c.lat(), (p.lng - c.lng())*.62);
           const score = v - d*60;
           if (!top || score > top.score) top = {p, score};
@@ -570,7 +575,7 @@ function loadGoogleMap(key){
     overlay.setMap(map);
     map.addListener('idle', () => overlay.draw());
     refresh = paint;
-    map.addListener('click', closeSheet);
+    map.addListener('click', () => { closeSheet(); closeTimer(); });
     map.addListener('dragstart', closeSheet);
     const me = Object.assign(document.createElement('div'), {className:'me'});
     let here = null;
@@ -598,17 +603,39 @@ function loadGoogleMap(key){
 function render(h){
   closeSheet();
   hour = h;
-  $('#knob').style.left = `calc(20px + (100% - 40px) * ${(h+.5)/24})`;
-  $$('#bars rect').forEach((r,i) => r.setAttribute('fill', i <= h ? '#d9d9d9' : '#33313e'));
-  const t = String(h).padStart(2,'0') + ':00';
-  $('#clockText').textContent = t;
-  $('#time').setAttribute('aria-valuetext', t);
-  $('#explore').classList.toggle('live-now', h === 23);
+  const live = h === 23, t = String(h).padStart(2,'0') + ':00';
+  $('#time').value = h;
+  $('#time').style.setProperty('--p', (h/23*100) + '%');
+  $('#time').setAttribute('aria-valuetext', live ? 'Live, ' + t : t);
+  $('#timerTitle').textContent = live ? 'Live now' : 'Today at ' + t;
+  $('#clockCap').textContent = live ? 'LIVE' : t;
+  $('#clockCap').classList.toggle('live', live);
+  $('#liveBtn').hidden = live;
+  $('#clockBtn').setAttribute('aria-label', 'Choose a time, currently ' + (live ? 'live' : t));
+  $('#explore').classList.toggle('live-now', live);
   refresh();
 }
 $('#time').addEventListener('input', e => render(+e.target.value));
-// LIVE jumps to the right-hand end of the slider
-$('#liveBtn').addEventListener('click', () => { $('#time').value = 23; render(23); });
+// Back to live jumps to the right-hand end of the slider
+$('#liveBtn').addEventListener('click', () => { render(23); $('#time').focus({preventScroll:true}); });
+
+// the time overlay: opened by the clock, closed by its X, Escape or a tap on the map
+function openTimer(){
+  closeSheet();
+  $('#timer').hidden = false;
+  $('#clockBtn').setAttribute('aria-expanded', 'true');
+  $('#time').focus({preventScroll:true});
+}
+function closeTimer(){
+  if ($('#timer').hidden) return;
+  const hadFocus = $('#timer').contains(document.activeElement);
+  $('#timer').hidden = true;
+  $('#clockBtn').setAttribute('aria-expanded', 'false');
+  if (hadFocus) $('#clockBtn').focus({preventScroll:true});
+}
+$('#clockBtn').addEventListener('click', () => $('#timer').hidden ? openTimer() : closeTimer());
+$('#timerShut').addEventListener('click', closeTimer);
+addEventListener('keydown', e => { if (e.key === 'Escape') closeTimer(); });
 
 function show(){
   const id = ['submit','find','account','wallet'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'explore';
