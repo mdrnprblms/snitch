@@ -391,6 +391,7 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
       <button type="button" data-f="ring" aria-pressed="false">Ring doorbell</button>
     </div>
     <button class="row" id="lightRow" type="button" role="switch" aria-checked="false"><span>Light map<small>A bright map instead of the dark one</small></span><span class="pill" aria-hidden="true"></span></button>
+    <button class="row" id="demoRow" type="button" role="switch" aria-checked="true"><span>Demo data<small>Made-up bubbles to preview the app. Turn off to see real posts only</small></span><span class="pill" aria-hidden="true"></span></button>
     <button class="row" id="transitRow" type="button" role="switch" aria-checked="false"><span>Public transport<small>Tube, Elizabeth line, DLR and main bus routes</small></span><span class="pill" aria-hidden="true"></span></button>
   </div>
   <div class="abs sheet" id="cities" role="dialog" aria-labelledby="citiesTitle" tabindex="-1" hidden>
@@ -518,6 +519,8 @@ const mk = (tag, cls, text) => Object.assign(document.createElement(tag), {class
 const store = {balance:24, saved:[], mine:[], buys:[], acts:[], done:[], alerts:{busy:true, replies:true, price:false}, prefs:{soft:false, noring:false}};
 try { Object.assign(store, JSON.parse(localStorage.getItem('snitchState') || '{}')); } catch (e) {}
 const persist = () => { try { localStorage.setItem('snitchState', JSON.stringify(store)); } catch (e) {} };
+// demo data (made-up bubbles and Ring streets) is on unless switched off in Map options; off shows only real posts
+const DEMO = store.prefs.demo !== false;
 const money = v => (v < 0 ? '-' : '') + '£' + Math.abs(v).toFixed(2);
 const logAct = (text, amt) => { store.acts.unshift({text, amt, at:Date.now()}); store.acts.length = Math.min(store.acts.length, 50); persist(); };
 
@@ -725,7 +728,7 @@ for (let lat = B.south; lat < B.north; lat += .012)
     }
   }
 }
-CITIES.forEach((c, i) => seedArea(c.box, i ? .8 : 1));
+if (DEMO) CITIES.forEach((c, i) => seedArea(c.box, i ? .8 : 1));
 // snitches you posted: always on, kept in this browser
 const mineSpot = m => ({id:m.id, lat:m.lat, lng:m.lng, bubble:true, mine:true, size:.6, chance:1, curve:NIGHT, rolls:Array(24).fill(0),
   sale:m.sale, free:m.free, gift:m.free, price:m.price, story:[m.title, 'Posted by you from ' + m.city + '. Demo only.']});
@@ -779,6 +782,9 @@ const syncLayers = () => $('#layersBtn').setAttribute('aria-pressed', filter !==
 $('#layersBtn').addEventListener('click', () => { const was = !$('#mapOpts').hidden; closeSheet(); closeTimer(); closeCities(); $('#mapOpts').hidden = was; if (!was) $('#mapOpts').focus({preventScroll:true}); });
 $('#layersShut').addEventListener('click', () => $('#mapOpts').hidden = true);
 addEventListener('keydown', e => { if (e.key === 'Escape') $('#mapOpts').hidden = true; });
+$('#demoRow').setAttribute('aria-checked', DEMO);
+$('#demoRow').addEventListener('click', () => { store.prefs.demo = !DEMO; persist(); location.reload(); });
+if (!DEMO) setTimeout(() => toast('No real posts yet. Turn on Demo data in Map options to preview.'), 900);
 $('#lightRow').addEventListener('click', () => { store.prefs.light = !store.prefs.light; persist(); applyLook(); });
 $('#transitRow').addEventListener('click', () => {
   if (!setTransport) return toast('The map is not ready yet');

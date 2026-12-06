@@ -26,8 +26,8 @@ Standing gate for every review: Apple HIG basics (44px targets, 11px minimum tex
 
 ## M0 Foundations
 
-- [ ] `reviews/` folder and review template
-- [ ] Demo switch: all made-up stories and Ring streaks load only when `demo` is on
+- [x] `reviews/` folder and review template
+- [x] Demo switch: all made-up stories and Ring streaks load only when `demo` is on (Map options > Demo data)
 - [ ] Split `index.html` data from logic if it can be done without a build step
 - [ ] Decide naming for post types and categories (bike theft, hit and run, lost property, car damage, other)
 - Review gate: demo mode looks identical to today; real mode shows an empty, inviting map
