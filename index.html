@@ -157,7 +157,7 @@ h1{font-size:2.75rem;line-height:1.02;letter-spacing:-.12rem;margin-bottom:.75re
 @media (hover:hover){.round:hover,.row:hover,.place:hover,.cta:hover,.go:hover,.fab:hover,.ask:hover{filter:brightness(1.15)}}
 @media (prefers-contrast:more){:root{--grey:#d0cfd8;--line:#8a8794}#explore>.round,#explore>#sheet,#explore>#timer{background:#14131b;border-color:#fff8}}
 /* landing page */
-#welcome{z-index:5;background:#0a0a0c;background-size:128px 128px}
+#welcome{z-index:5;background:#0a0a0c;background-image:radial-gradient(circle 200px at 118% 190px,#ffd24a 0,#ff9a2a 51px,#d8453f 92px,#7a2bb0 150px,rgba(60,10,110,.35) 196px,transparent 230px),radial-gradient(circle 170px at -12% 560px,#ffd24a 0,#ff9a2a 44px,#d8453f 80px,#7a2bb0 130px,rgba(60,10,110,.35) 170px,transparent 200px),var(--grain);background-repeat:no-repeat,no-repeat,repeat;background-size:auto,auto,128px 128px}
 .hero{display:flex;align-items:flex-end;padding-top:1.4rem;margin-left:-.4rem}
 .hero .f{height:92px;width:auto}
 .hero .l{width:210px;height:auto;margin-left:-.5rem;margin-bottom:-.6rem}
@@ -575,7 +575,7 @@ function heatAt(p, h){
   $('#grain').style.backgroundImage = 'url(' + c.toDataURL() + ')';
   const c2 = document.createElement('canvas'); c2.width = c.width; c2.height = c.height;   // same grain, pre-faded, for the landing page
   const g2 = c2.getContext('2d'); g2.globalAlpha = .1; g2.drawImage(c, 0, 0);
-  $('#welcome').style.backgroundImage = 'url(' + c2.toDataURL() + ')';
+  $('#welcome').style.setProperty('--grain', 'url(' + c2.toDataURL() + ')');
 }
 
 let hour = 23, refresh = () => {}, goTo = null, setTransport = null, transportOn = false;
