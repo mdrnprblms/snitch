@@ -28,11 +28,15 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .round{width:42px;height:42px;border-radius:50%;display:grid;place-items:center}
 .layers{left:328px;top:118px;background:var(--surface)}
 .badge{width:113px;height:28px;border-radius:14px;background:var(--paper);color:var(--ink);font-size:9px;font-weight:700;letter-spacing:.4px;display:grid;place-items:center;}
-.legend{left:20px;top:508px;width:182px;height:31px;border-radius:16px;background:var(--paper);color:var(--ink);font-size:9px;display:flex;align-items:center;justify-content:center;gap:8px}
+.legend{left:20px;top:592px;width:182px;height:31px;border-radius:16px;background:var(--paper);color:var(--ink);font-size:9px;display:flex;align-items:center;justify-content:center;gap:8px}
 .legend i{width:85px;height:6px;border-radius:3px;background:linear-gradient(90deg,#4b2a9c,#a5289a,#e8452f,#f9a01b,#ffe94d,#fffbe6)}
 
 /* hot areas: they fade in and out in place */
-#gmap{left:0;top:100px;width:390px;height:474px;background:#08080a}
+#gmap{left:0;top:0;width:390px;height:844px;background:#08080a;z-index:0}
+#explore>:not(#gmap):not(.shade){z-index:2}
+.shade{left:0;width:390px;pointer-events:none;z-index:1}
+.shade.top{top:0;height:150px;background:linear-gradient(#0009,#0006 55%,#0000)}
+.shade.bottom{top:560px;height:284px;background:linear-gradient(#0000,#0007 30%,#0007 85%,#0004)}
 .nomap{left:40px;right:40px;top:310px;text-align:center;font-size:12px;color:var(--grey)}
 .heatmap{position:absolute;pointer-events:none}
 .ask{position:absolute;opacity:0}
@@ -48,9 +52,9 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 @media (prefers-reduced-motion:reduce){.ask{transition:none}}
 
 /* timeline */
-.when{left:20px;top:598px;font-size:18px;font-weight:600;line-height:24px}
+.when{left:20px;top:704px;font-size:18px;font-weight:600;line-height:24px}
 .when span{color:var(--grey);margin:0 6px;font-size:13px}
-.live{left:310px;top:596px;width:60px;height:25px;border-radius:13px;background:#1b1a22;color:var(--plum);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px}
+.live{left:310px;top:703px;width:60px;height:25px;border-radius:13px;background:#1b1a22;color:var(--plum);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px}
 .live::before{content:"";width:5px;height:5px;border-radius:50%;background:#d9d9d9}
 .bars{left:20px;top:640px;width:350px;height:29px;display:block}
 .track{left:20px;top:672px;width:350px;height:2px;background:#33313e}
@@ -67,7 +71,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .find span{color:var(--ink)}
 .add{left:308px;color:var(--pink)}
 .fab svg.i{color:var(--on-pink);width:26px;height:26px;stroke-width:1.5}
-.figure{left:159px;top:722px;width:72px;height:auto;pointer-events:none}
+.figure{left:164px;top:718px;width:62px;height:auto;pointer-events:none}
 .cap{top:799px;width:62px;text-align:center;font-size:9px;font-weight:700;letter-spacing:.4px}
 
 /* account and wallet */
@@ -130,6 +134,8 @@ h1{left:23px;top:130px;font-size:45px;line-height:46px;letter-spacing:-2px;white
   <button class="abs round head" style="left:328px" data-go="wallet" aria-label="Wallet"><svg class="i"><use href="#wallet"/></svg></button>
   <p class="abs nomap" id="nomap" hidden></p>
   <div class="abs" id="gmap" role="region" aria-label="Map of London hotspots"></div>
+  <div class="abs shade top"></div>
+  <div class="abs shade bottom"></div>
   <button class="abs round locate" id="locate" aria-label="Use my location"><svg class="i"><use href="#locate"/></svg></button>
   <button class="abs round layers" aria-label="Map layers" data-toast="Map layers coming soon"><svg class="i"><use href="#layers"/></svg></button>
   <div class="abs badge" id="badge" hidden>HIGH INTEREST</div>
@@ -141,7 +147,6 @@ h1{left:23px;top:130px;font-size:45px;line-height:46px;letter-spacing:-2px;white
   <input class="abs" id="time" type="range" min="0" max="23" step="1" value="20" aria-label="Hour of day">
   <div class="abs knob" id="knob"><svg class="i"><use href="#drag"/></svg></div>
   <span class="abs hours" style="left:30px">00:00</span><span class="abs hours" style="left:115px">06:00</span><span class="abs hours" style="left:202px">12:00</span><span class="abs hours" style="left:290px">18:00</span><span class="abs hours" style="left:357px">23:00</span>
-  <p class="abs center" style="top:708px">Drag through time. See where it’s happening.</p>
   <button class="abs fab find" data-go="find" aria-label="Find a snitch"><svg class="shape" viewBox="0 0 62 57" aria-hidden="true"><path d="M16 0H46C55 0 62 7 62 16V34C62 43 55 50 46 50H16L2 56.6Q0 57.4 0 55V16C0 7 7 0 16 0Z"/></svg><span>?</span></button>
   <img class="abs figure" src="figure.webp" alt="">
   <button class="abs fab add" data-go="submit" aria-label="Submit a snitch"><svg class="shape" viewBox="0 0 62 57" aria-hidden="true"><path transform="matrix(-1 0 0 1 62 0)" d="M16 0H46C55 0 62 7 62 16V34C62 43 55 50 46 50H16L2 56.6Q0 57.4 0 55V16C0 7 7 0 16 0Z"/></svg><svg class="i"><use href="#plus"/></svg></button>
@@ -417,7 +422,8 @@ function loadGoogleMap(key){
         item.target = v;
         ask.classList.toggle('on', p.bubble && v > 0);
         // keep the label away from the screen edges
-        if (v && view && view.contains(p)){
+        const y = v ? overlay.getProjection().fromLatLngToContainerPixel(new google.maps.LatLng(p.lat, p.lng)).y : 0;
+        if (v && view && view.contains(p) && y > 210 && y < 560){
           const c = view.getCenter(), d = Math.hypot(p.lat - c.lat(), (p.lng - c.lng())*.62);
           const score = v - d*60;
           if (!top || score > top.score) top = {p, score};
