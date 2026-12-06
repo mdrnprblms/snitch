@@ -7,11 +7,12 @@ const stub = `<script>window.SNITCH_MAPS_KEY='stub';
 const ap=document.head.append.bind(document.head);
 document.head.append=n=>{if(!String(n.src).includes('maps.googleapis'))return ap(n);setTimeout(initMap,50)};
 class LL{constructor(a,b){this.a=a;this.b=b}lat(){return this.a}lng(){return this.b}}
-const Q=new URLSearchParams(location.search), CLAT=+Q.get("lat")||51.513, CLNG=+Q.get("lng")||-0.1332; // ?lat=&lng= recentres the stand-in map
+const Q=new URLSearchParams(location.search);
+let CLAT=+Q.get("lat")||51.513, CLNG=+Q.get("lng")||-0.1332; // ?lat=&lng= recentres the stand-in map
 let el;const W=()=>el.clientWidth,H=()=>el.clientHeight;
 const B=()=>({s:CLAT-H()*.000027/2,n:CLAT+H()*.000027/2,w:CLNG-W()*.000043/2,e:CLNG+W()*.000043/2});
 const px=p=>({x:(p.b-B().w)/.000043,y:(B().n-p.a)/.000027});
-window.google={maps:{LatLng:LL,Map:class{constructor(e){el=e;e.classList.add('gm-style')}addListener(){}setOptions(){}getBounds(){const b=B();return{getSouthWest:()=>new LL(b.s,b.w),getNorthEast:()=>new LL(b.n,b.e),getCenter:()=>new LL(CLAT,CLNG),contains:p=>p.lat>b.s&&p.lat<b.n&&p.lng>b.w&&p.lng<b.e}}},
+window.google={maps:{LatLng:LL,Map:class{constructor(e){el=e;e.classList.add('gm-style');this.L=[]}addListener(n,f){if(n==="idle")this.L.push(f)}setZoom(){}getCenter(){return new LL(CLAT,CLNG)}setCenter(c){CLAT=c.lat;CLNG=c.lng;setTimeout(()=>this.L.forEach(f=>f()),30)}setOptions(){}getBounds(){const b=B();return{getSouthWest:()=>new LL(b.s,b.w),getNorthEast:()=>new LL(b.n,b.e),getCenter:()=>new LL(CLAT,CLNG),contains:p=>p.lat>b.s&&p.lat<b.n&&p.lng>b.w&&p.lng<b.e}}},
 TransitLayer:class{setMap(){}},Polyline:class{setMap(){}},OverlayView:class{static preventMapHitsFrom(){}getPanes(){return{overlayLayer:el,floatPane:el}}getProjection(){return{fromLatLngToDivPixel:px,fromLatLngToContainerPixel:px}}setMap(){this.onAdd();this.draw()}}}};</script>`;
 http.createServer((q, r) => {
   const path = q.url.split('?')[0];

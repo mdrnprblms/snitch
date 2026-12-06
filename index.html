@@ -116,6 +116,41 @@ h1{font-size:2.75rem;line-height:1.02;letter-spacing:-.12rem;margin-bottom:.75re
 #toast{left:24px;right:24px;bottom:150px;padding:12px;border-radius:12px;background:var(--pink);color:var(--on-pink);font-size:12px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:2}
 #toast.on{opacity:1}
 
+/* filters, city picker, forms, lists */
+#explore>#cityBtn{top:274px}
+#filters{left:0;right:0;bottom:118px;display:flex;gap:8px;padding:0 20px;overflow-x:auto;scrollbar-width:none}
+#filters::-webkit-scrollbar{display:none}
+.chip{flex:none;position:relative;min-height:36px;padding:0 14px;border-radius:18px;background:rgba(30,28,40,.62);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid #ffffff1f;font-size:13px;font-weight:600}
+.chip::before{content:"";position:absolute;inset:-4px 0}
+.chip[aria-pressed="true"]{background:var(--pink);color:var(--on-pink);border-color:var(--pink)}
+.duo{display:flex;gap:10px;margin-top:10px}
+.ghost{flex:1;min-height:44px;border-radius:22px;border:1px solid #ffffff2a;font-size:15px;font-weight:600}
+.ghost[aria-pressed="true"]{background:#ffffff1c}
+.go:disabled{opacity:.5;cursor:default}
+#explore>#cities#cities{z-index:3;touch-action:pan-y}
+.cl{list-style:none;max-height:min(34vh,260px);overflow-y:auto;margin-top:8px;display:grid;gap:6px}
+.cl .row{padding:.6rem .9rem}
+.cl .s{padding:.6rem 0}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;min-height:44px;padding:0 12px;border-radius:12px;background:var(--surface);font-size:.875rem;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--pink);color:var(--on-pink)}
+.card .seg+.fields{margin-top:.8rem}
+.field.wide{flex:2 1 12rem}
+.banner{border:1px solid var(--pink);background:var(--blush);border-radius:16px;padding:.9rem 1rem;font-size:.9375rem;font-weight:600}
+.banner[hidden]{display:none}
+.banner small{display:block;font-size:.8125rem;font-weight:400;color:var(--grey);margin-top:.2rem}
+.pill{width:46px;height:28px;border-radius:14px;background:#4a4858;position:relative;flex:none;margin-left:1rem}
+.pill::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+[aria-checked="true"]>.pill{background:var(--pink)}
+[aria-checked="true"]>.pill::after{background:var(--on-pink);transform:translateX(18px)}
+.row>span:first-child{min-width:0}
+.amt{font-variant-numeric:tabular-nums;font-weight:700}
+.stack{display:grid;gap:.6rem}
+.stack>.s{padding:.4rem 0}
+#explore>#cities{background:rgba(20,19,27,.84)}
+#explore>#cities{-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid #ffffff1f}
+@media (prefers-reduced-transparency:reduce){#explore>#cities,.chip{background:#1b1a22;-webkit-backdrop-filter:none;backdrop-filter:none}}
+
 /* Apple HIG pass: nothing under 11px, targets at least 44px, glass only on floating controls */
 .round,.head{width:44px;height:44px}
 .badge{width:auto;padding:0 14px;font-size:11px}
@@ -153,7 +188,7 @@ h1{font-size:2.75rem;line-height:1.02;letter-spacing:-.12rem;margin-bottom:.75re
 .timer .go{margin-top:12px}
 /* the main action stays on screen; short phones drop the captions around it */
 .foot:has(.cta){position:sticky;bottom:0;background:linear-gradient(#06001900,var(--paper) 1rem)}
-@media (max-height:760px){.foot:has(.cta) p{display:none}}
+@media (max-height:880px){.foot:has(.cta) p{display:none}}
 @media (hover:hover){.round:hover,.row:hover,.place:hover,.cta:hover,.go:hover,.fab:hover,.ask:hover{filter:brightness(1.15)}}
 @media (prefers-contrast:more){:root{--grey:#d0cfd8;--line:#8a8794}#explore>.round,#explore>#sheet,#explore>#timer{background:#14131b;border-color:#fff8}}
 /* landing page */
@@ -212,6 +247,7 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
+  <symbol id="city" viewBox="0 0 24 24"><path d="M4 21V9l6-3v15M10 21V4l10 4v13M2 21h20"/><path d="M14 11h2m-2 4h2" stroke-width="2"/></symbol>
   <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5h.01" stroke-width="3"/></symbol>
   <symbol id="train" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 21l2-4m4 4-2-4"/><path d="M9 14h.01M15 14h.01" stroke-width="3"/></symbol>
   <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
@@ -237,13 +273,13 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
 <!-- Landing: the key and where you can film -->
 <section class="screen page" id="welcome" aria-label="Welcome to SNITCH">
   <div class="hero"><img class="f" src="figure.webp" alt=""><img class="l" src="logo.webp" alt="SNITCH"></div>
-  <p class="eyebrow">LONDON, LIVE</p>
+  <p class="eyebrow">LONDON + 15 UK CITIES, LIVE</p>
   <h1 class="sm">See what’s happening, right now.</h1>
   <p class="s lead">Hotspots show where people are asking for, selling or giving away a snitch: a quick video or photo of a place, right now.</p>
 
   <h2 class="part">How to read the map</h2>
   <div class="card key">
-    <div class="keyrow"><span class="swatch"><i class="heatbar"></i></span><span class="s"><b class="t">Heat</b>Brighter means more is happening. A big soft blob means the exact place isn’t known. Drag the clock to see other hours.</span></div>
+    <div class="keyrow"><span class="swatch"><i class="heatbar"></i></span><span class="s"><b class="t">Heat</b>Brighter means more is happening. A big soft blob means the exact place isn’t known. Use the buttons on the left to jump between cities, and the chips at the bottom to filter. Drag the clock to see other hours.</span></div>
     <div class="keyrow"><span class="swatch"><span class="ask">? <span>£9</span></span></span><span class="s"><b class="t">Wanted</b>Someone will pay you for a snitch of this place.</span></div>
     <div class="keyrow"><span class="swatch"><span class="ask sale"><svg viewBox="0 0 12 10" aria-hidden="true"><rect y="1" width="8" height="8" rx="1.5"/><path d="M9 4l3-2v6L9 6Z"/></svg> <span>£27</span></span></span><span class="s"><b class="t">For sale</b>Footage someone already has. You can buy it.</span></div>
     <div class="keyrow"><span class="swatch"><span class="ask free"><svg viewBox="0 0 12 10" aria-hidden="true"><path d="M6 9.3C1 6 .4 3.5 2 2.1 3.3 1 5 1.5 6 3 7 1.5 8.7 1 10 2.1c1.6 1.4 1 3.9-4 7.2Z"/></svg> <span>FREE</span></span></span><span class="s"><b class="t">Free</b>A favour, a giveaway or a meet-cute. Always free.</span></div>
@@ -278,12 +314,20 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
   <button class="abs round head" style="right:73px" data-go="account" aria-label="Account"><svg class="i"><use href="#user"/></svg></button>
   <button class="abs round head" style="right:21px" data-go="wallet" aria-label="Wallet"><svg class="i"><use href="#wallet"/></svg></button>
   <p class="abs nomap" id="nomap" role="status">Loading map…</p>
-  <div class="abs" id="gmap" role="region" aria-label="Map of London hotspots"></div>
+  <div class="abs" id="gmap" role="region" aria-label="Map of UK hotspots"></div>
   <div class="abs shade top"></div>
   <div class="abs shade bottom"></div>
   <div class="abs shade grain" id="grain" aria-hidden="true"></div>
   <button class="abs round locate info" data-go="welcome" aria-label="Map key and filming rules"><svg class="i" aria-hidden="true"><use href="#info"/></svg></button>
   <button class="abs round locate transit" id="transitBtn" aria-pressed="false" aria-label="Public transport mode"><svg class="i" aria-hidden="true"><use href="#train"/></svg></button>
+  <button class="abs round locate" id="cityBtn" aria-haspopup="dialog" aria-label="Choose a city"><svg class="i" aria-hidden="true"><use href="#city"/></svg></button>
+  <div class="abs" id="filters" role="group" aria-label="Show on the map">
+    <button class="chip" data-f="all" aria-pressed="true">All</button>
+    <button class="chip" data-f="wanted" aria-pressed="false">Wanted</button>
+    <button class="chip" data-f="sale" aria-pressed="false">For sale</button>
+    <button class="chip" data-f="free" aria-pressed="false">Free</button>
+    <button class="chip" data-f="ring" aria-pressed="false">Ring doorbell</button>
+  </div>
   <button class="abs round locate" id="locate" aria-label="Use my location"><svg class="i"><use href="#locate"/></svg></button>
   <div class="abs sheet" id="sheet" role="dialog" aria-labelledby="sheetTitle" tabindex="-1" hidden>
     <button class="abs round shut" id="shut" aria-label="Close details"><svg class="i"><use href="#x"/></svg></button>
@@ -292,6 +336,14 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
     <p class="about" id="sheetText"></p>
     <p class="meta" id="sheetMeta"></p>
     <button class="go" id="sheetGo"></button>
+    <div class="duo"><button class="ghost" id="sheetSave" aria-pressed="false">Save</button><button class="ghost" id="sheetShare">Share link</button></div>
+  </div>
+  <div class="abs sheet" id="cities" role="dialog" aria-labelledby="citiesTitle" tabindex="-1" hidden>
+    <button class="abs round shut" id="citiesShut" aria-label="Close city list"><svg class="i"><use href="#x"/></svg></button>
+    <p class="kind">WHERE TO</p>
+    <h2 id="citiesTitle">Choose a city</h2>
+    <label class="field">Search cities<input id="cityQ" type="search" autocomplete="off" aria-label="Search cities"></label>
+    <ul class="cl" id="cityList"></ul>
   </div>
   <div class="abs sheet timer" id="timer" role="dialog" aria-labelledby="timerTitle" tabindex="-1" hidden>
     <button class="abs round shut" id="timerShut" aria-label="Close time picker"><svg class="i"><use href="#x"/></svg></button>
@@ -326,10 +378,22 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
     <button class="hit" aria-label="Start filming" aria-pressed="false"></button>
     <div class="line"><span class="ico"><svg class="i" aria-hidden="true"><use href="#video"/></svg></span><span><b class="t">Start filming</b><span class="s">Capture what’s happening now</span></span><span class="radio"><svg class="i" aria-hidden="true"><use href="#check"/></svg></span></div>
   </div>
-  <button class="card place" data-toast="More places coming soon"><svg class="i" aria-hidden="true"><use href="#pin"/></svg><span class="grow"><span class="s">Filmed in</span><b class="t">Soho, London</b></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
+  <p class="banner" id="replyBanner" hidden></p>
+  <div class="card" id="postCard">
+    <div class="seg" role="group" aria-label="Type of snitch">
+      <button type="button" data-kind="sale" aria-pressed="true">I have footage</button>
+      <button type="button" data-kind="ask" aria-pressed="false">I want footage</button>
+      <button type="button" data-kind="free" aria-pressed="false">Free</button>
+    </div>
+    <div class="fields">
+      <label class="field wide">Title<input id="postTitle" maxlength="60" placeholder="What happened, or what do you need?"></label>
+      <label class="field" id="priceField">Price (£)<input id="postPrice" type="number" min="1" max="500" value="10" inputmode="numeric"></label>
+    </div>
+  </div>
+  <button class="card place" data-cities><svg class="i" aria-hidden="true"><use href="#pin"/></svg><span class="grow"><span class="s">Pinned where the map is centred</span><b class="t areaName">London</b></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <div class="foot">
     <p>A little context. A whole different perspective.</p>
-    <button class="cta" data-toast="Prototype only: nothing was uploaded">SHARE SNITCH<svg class="i" aria-hidden="true"><use href="#arrow"/></svg></button>
+    <button class="cta" id="shareBtn">SHARE SNITCH<svg class="i" aria-hidden="true"><use href="#arrow"/></svg></button>
     <p>Share the scene. Respect the people in it.</p>
   </div>
 </section>
@@ -339,7 +403,7 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
   <header class="bar"><img src="logo.webp" alt="SNITCH"><button class="round close" data-go="explore" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#x"/></svg></button></header>
   <p class="eyebrow">FIND THE MOMENT</p>
   <h1>What did<br>you miss?</h1>
-  <button class="card place" data-toast="More places coming soon"><svg class="i" aria-hidden="true"><use href="#pin"/></svg><span class="grow"><span class="s">Looking in</span><b class="t">Soho, London</b></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
+  <button class="card place" data-cities><svg class="i" aria-hidden="true"><use href="#pin"/></svg><span class="grow"><span class="s">Looking in</span><b class="t areaName">London</b></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <div class="card sel option">
     <button class="hit" aria-label="Select a time and date" aria-pressed="true"></button>
     <div class="line"><span class="ico"><svg class="i" aria-hidden="true"><use href="#cal"/></svg></span><span><b class="t">Select a time and date</b><span class="s">Go back to the moment you’re looking for.</span></span><span class="radio"><svg class="i" aria-hidden="true"><use href="#check"/></svg></span></div>
@@ -354,7 +418,7 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
   </div>
   <div class="foot">
     <p>Find a perspective you haven’t seen.</p>
-    <button class="cta" data-toast="Prototype only: no videos to show yet">FIND A SNITCH<svg class="i" aria-hidden="true"><use href="#arrow"/></svg></button>
+    <button class="cta" id="findBtn">FIND A SNITCH<svg class="i" aria-hidden="true"><use href="#arrow"/></svg></button>
     <p>The city has a story. Someone saw it.</p>
   </div>
 </section>
@@ -363,20 +427,27 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
   <header class="bar"><img src="logo.webp" alt="SNITCH"><button class="round close" data-go="explore" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#x"/></svg></button></header>
   <h1>Account</h1>
   <div class="who"><span class="ico"><svg class="i" aria-hidden="true"><use href="#user"/></svg></span><span>Demo user<small>Not signed in</small></span></div>
-  <button class="row" data-toast="My snitches: not built yet"><span>My snitches<small>Videos you have shared</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
-  <button class="row" data-toast="Purchases: not built yet"><span>Purchases<small>Videos you have unlocked</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
-  <button class="row" data-toast="Notifications: not built yet"><span>Notifications<small>Alerts for busy areas</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
-  <button class="row" data-toast="Settings: not built yet"><span>Settings<small>Privacy and preferences</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
+  <button class="row" data-go="saved"><span>Saved<small id="acSaved">Bubbles you have bookmarked</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
+  <button class="row" data-go="mine"><span>My snitches<small id="acMine">Videos you have shared</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
+  <button class="row" data-go="buys"><span>Purchases<small id="acBuys">Videos you have unlocked</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
+  <button class="row" data-go="alerts"><span>Notifications<small>Alerts for busy areas</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
+  <button class="row" data-go="settings"><span>Settings<small>Map and demo preferences</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
 </section>
 
 <section class="screen page" id="wallet" aria-label="Wallet">
   <header class="bar"><img src="logo.webp" alt="SNITCH"><button class="round close" data-go="explore" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#x"/></svg></button></header>
   <h1>Wallet</h1>
-  <div class="card"><span class="s">Balance (sample)</span><p class="balance">£24.00</p></div>
-  <button class="row" data-toast="Add funds: not built yet"><span>Add funds<small>Top up your balance</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
-  <button class="row" data-toast="Withdraw: not built yet"><span>Withdraw<small>Send earnings to your bank</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
-  <button class="row" data-toast="Activity: not built yet"><span>Activity<small>Sales and purchases</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
+  <div class="card"><span class="s">Balance (sample)</span><p class="balance" id="walletBal">£24.00</p></div>
+  <div class="seg" role="group" aria-label="Add funds"><button type="button" data-add="5">Add £5</button><button type="button" data-add="10">Add £10</button><button type="button" data-add="20">Add £20</button></div>
+  <button class="row" id="withdraw"><span>Withdraw<small id="wdSub">Send earnings to your bank</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
+  <button class="row" data-go="activity"><span>Activity<small>Sales and purchases</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <div class="foot"><p>Demo only: no real money is held or moved.</p></div>
+</section>
+
+<section class="screen page" id="sub" aria-label="Details">
+  <header class="bar"><img src="logo.webp" alt="SNITCH"><button class="round close" id="subClose" data-go="account" aria-label="Back"><svg class="i" aria-hidden="true"><use href="#x"/></svg></button></header>
+  <h1 id="subTitle"></h1>
+  <div class="stack" id="subBody"></div>
 </section>
 
 <div class="abs" id="toast" role="status"></div>
@@ -385,6 +456,13 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
 <script src="config.js"></script>
 <script>
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const mk = (tag, cls, text) => Object.assign(document.createElement(tag), {className:cls || '', textContent:text || ''});
+// everything you do in the demo (balance, saved bubbles, your own snitches) lives in this browser only
+const store = {balance:24, saved:[], mine:[], buys:[], acts:[], done:[], alerts:{busy:true, replies:true, price:false}, prefs:{soft:false, noring:false}};
+try { Object.assign(store, JSON.parse(localStorage.getItem('snitchState') || '{}')); } catch (e) {}
+const persist = () => { try { localStorage.setItem('snitchState', JSON.stringify(store)); } catch (e) {} };
+const money = v => (v < 0 ? '-' : '') + '£' + Math.abs(v).toFixed(2);
+const logAct = (text, amt) => { store.acts.unshift({text, amt, at:Date.now()}); store.acts.length = Math.min(store.acts.length, 50); persist(); };
 
 // Illustrative model of how often petty crime happens in each hour (00 to 23). Not real data.
 const DAY   = [.22,.16,.12,.09,.07,.08,.13,.24,.40,.52,.64,.76,.88,.92,.95,1,.98,.94,.84,.70,.56,.46,.36,.28];
@@ -392,11 +470,29 @@ const NIGHT = [.85,.70,.52,.36,.22,.13,.11,.14,.20,.25,.30,.36,.44,.46,.48,.54,.
 const CITY  = DAY.map((v,i) => v*.65 + NIGHT[i]*.35);
 
 const LONDON = {south:51.38, north:51.62, west:-0.35, east:0.12};
+const UK = {south:49.9, north:60.9, west:-8.3, east:1.9};
+// London plus the UK's other big cities: each gets its own patch of hotspots (all made up)
+const CITIES = [
+  {name:'London', lat:51.513, lng:-0.134, box:LONDON},
+  {name:'Manchester', lat:53.481, lng:-2.243}, {name:'Birmingham', lat:52.480, lng:-1.898}, {name:'Edinburgh', lat:55.953, lng:-3.189},
+  {name:'Glasgow', lat:55.861, lng:-4.251}, {name:'Liverpool', lat:53.408, lng:-2.991}, {name:'Leeds', lat:53.800, lng:-1.549},
+  {name:'Bristol', lat:51.454, lng:-2.588}, {name:'Newcastle', lat:54.978, lng:-1.617}, {name:'Sheffield', lat:53.381, lng:-1.470},
+  {name:'Cardiff', lat:51.481, lng:-3.179}, {name:'Nottingham', lat:52.954, lng:-1.150}, {name:'Brighton', lat:50.822, lng:-0.137},
+  {name:'Belfast', lat:54.597, lng:-5.930}, {name:'Oxford', lat:51.752, lng:-1.258}, {name:'Cambridge', lat:52.205, lng:0.119}
+];
+CITIES.forEach(c => { c.box ||= {south:c.lat-.04, north:c.lat+.04, west:c.lng-.065, east:c.lng+.065}; });
+const inUK = (lat, lng) => lat > UK.south && lat < UK.north && lng > UK.west && lng < UK.east;
+const cityAt = (lat, lng) => CITIES.reduce((best, c) => {
+  const d = Math.hypot(lat - c.lat, (lng - c.lng)*.62);
+  return d < best.d ? {c, d} : best;
+}, {c:CITIES[0], d:1e9}).c;
 // Busier town centres [lat, lng]; spots are a little more likely near them
 const CENTRES = [[51.513,-0.134],[51.515,-0.176],[51.539,-0.143],[51.531,-0.123],[51.517,-0.082],[51.527,-0.078],
   [51.546,-0.055],[51.542,-0.003],[51.505,-0.019],[51.503,-0.113],[51.474,-0.069],[51.462,-0.115],[51.462,-0.168],
   [51.492,-0.223],[51.505,-0.224],[51.509,-0.196],[51.565,-0.106],[51.582,-0.099],[51.462,-0.010],[51.422,-0.208],
   [51.461,-0.303],[51.513,-0.304],[51.556,-0.282],[51.590,-0.017],[51.559,0.071],[51.406,0.015],[51.427,-0.128]];
+
+CITIES.slice(1).forEach(c => CENTRES.push([c.lat, c.lng], [c.lat + .004, c.lng + .008], [c.lat - .006, c.lng - .007]));
 
 // Made-up bubble stories for the demo: [headline, detail]
 const REQUESTS = [
@@ -513,10 +609,11 @@ function describe(p, ring, broad){
 // Seeded so the same places light up for every visitor
 const SPOTS = [];
 let n = 0;
-for (let lat = LONDON.south; lat < LONDON.north; lat += .003)
-  for (let lng = LONDON.west; lng < LONDON.east; lng += .0048){
+function seedArea(B, scale){
+for (let lat = B.south; lat < B.north; lat += .003)
+  for (let lng = B.west; lng < B.east; lng += .0048){
     n++;
-    if ((n * .6180339887) % 1 >= .35) continue;   // a hotspot only exists where there is a bubble
+    if ((n * .6180339887) % 1 >= .35*scale) continue;   // a hotspot only exists where there is a bubble
     const p = {id:SPOTS.length, lat:lat + (rand()-.5)*.0026, lng:lng + (rand()-.5)*.0042, bubble:true};
     p.chance = .22 + .16*nearness(p.lat, p.lng);     // how readily it becomes a hotspot
     p.curve = rand() < .35 ? NIGHT : DAY;
@@ -529,8 +626,8 @@ for (let lat = LONDON.south; lat < LONDON.north; lat += .003)
   }
 
 // Ring streets: a streak of heat along a street (some long), or a patch across an area, with one bubble in the middle
-for (let lat = LONDON.south; lat < LONDON.north; lat += .012)
-  for (let lng = LONDON.west; lng < LONDON.east; lng += .016){
+for (let lat = B.south; lat < B.north; lat += .012)
+  for (let lng = B.west; lng < B.east; lng += .016){
     if (rand() > .55) continue;
     const roll = rand(), area = roll < .15, wide = !area && roll < .4;
     const a = [0, 90, 35, 125, 60, 150][Math.floor(rand()*6)] * Math.PI/180;
@@ -553,6 +650,21 @@ for (let lat = LONDON.south; lat < LONDON.north; lat += .012)
         if (j) follower(Math.sin(a)*step*j, Math.cos(a)*step*j, wide ? .5 : .42, 1 - .45*Math.abs(j)/(half + 1));
     }
   }
+}
+CITIES.forEach((c, i) => seedArea(c.box, i ? .8 : 1));
+// snitches you posted: always on, kept in this browser
+const mineSpot = m => ({id:m.id, lat:m.lat, lng:m.lng, bubble:true, mine:true, size:.6, chance:1, curve:NIGHT, rolls:Array(24).fill(0),
+  sale:m.sale, free:m.free, gift:m.free, price:m.price, story:[m.title, 'Posted by you from ' + m.city + '. Demo only.']});
+store.mine.forEach(m => SPOTS.push(mineSpot(m)));
+const spotById = id => SPOTS.find(p => p.id === id);
+const kindOf = p => p.ring ? 'Ring doorbell' : p.meet ? 'Meet cute' : p.free ? (p.sale ? 'Free footage' : 'Free favour') : p.sale ? 'For sale' : 'Wanted';
+// which bubbles the filter chips and settings let through
+let filter = 'all';
+const visible = p => {
+  const q = p.sid != null ? SPOTS[p.sid] : p;
+  if (store.prefs.noring && q.ring) return false;
+  return filter === 'all' || (filter === 'ring' ? !!q.ring : filter === 'free' ? !!q.free : filter === 'sale' ? q.sale && !q.free : !q.sale && !q.free);
+};
 // 0 = quiet, otherwise how strong the spot is at that hour
 function heatAt(p, h){
   const odds = p.chance * p.curve[h];
@@ -579,6 +691,9 @@ function heatAt(p, h){
 }
 
 let hour = 23, refresh = () => {}, goTo = null, setTransport = null, transportOn = false;
+let pendingFly = null, flyTo = (lat, lng, z) => { pendingFly = [lat, lng, z]; }, mapCentre = () => ({lat:CITIES[0].lat, lng:CITIES[0].lng}), redraw = () => {}, applyLook = () => {};
+let area = CITIES[0], replyTo = null;
+const setArea = c => { area = c; $$('.areaName').forEach(e => e.textContent = c.name); };
 
 function toast(text){
   const t = $('#toast');
@@ -663,7 +778,12 @@ function openSheet(p){
   $('#sheetMeta').textContent = p.meet ? 'Posted today at ' + time + ' · Free to reply' : p.free ? (p.sale ? 'Filmed ' : 'Asked ') + 'today at ' + time + ' · Free' : (p.sale ? 'Filmed ' : 'Asked ') + 'today at ' + time + ' · ' + (p.sale ? 'Price ' : 'Reward ') + '£' + p.price;
   if (p.broad) $('#sheetMeta').textContent += ' · Location approximate';
   $('#sheetGo').textContent = p.meet ? 'Reply with a selfie' : p.free ? (p.sale ? 'Get this snitch for free' : 'Send a snitch, no reward') : (p.sale ? (p.ring ? 'Buy this footage for £' : 'Buy this snitch for £') : (p.ring ? 'Send Ring footage and earn £' : 'Send a snitch and earn £')) + p.price;
-  closeTimer();
+  const done = store.done.includes(p.id);
+  $('#sheetGo').disabled = done;
+  if (done) $('#sheetGo').textContent = 'Done: see Activity';
+  $('#sheetSave').textContent = store.saved.includes(p.id) ? 'Saved' : 'Save';
+  $('#sheetSave').setAttribute('aria-pressed', store.saved.includes(p.id));
+  closeTimer(); closeCities();
   opener = document.activeElement;
   $('#sheet').hidden = false;
   $('#sheet').focus({preventScroll:true});
@@ -679,12 +799,201 @@ $('#sheet').addEventListener('pointerdown', e => swipeFrom = e.clientY);
 $('#sheet').addEventListener('pointerup', e => { if (swipeFrom !== null && e.clientY - swipeFrom > 60) closeSheet(); swipeFrom = null; });
 addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 $('#sheetGo').addEventListener('click', () => {
-  const spot = openSpot, sale = spot && spot.sale;
-  closeSheet();
-  if (spot && spot.meet) toast('Demo only: no message was sent');
-  else if (spot && spot.free && sale) toast('Demo only: nothing was downloaded');
-  else if (sale) toast('Demo only: nothing was bought');
-  else location.hash = 'submit';
+  const spot = openSpot;
+  if (!spot) return;
+  const title = spot.story[0];
+  if (spot.meet){
+    store.done.push(spot.id); logAct('Replied with a selfie: ' + title, 0);
+    closeSheet(); return toast('Demo only: your reply was sent');
+  }
+  if (spot.sale){
+    if (spot.price > store.balance){ return toast('Not enough balance: add funds in your wallet'); }
+    store.balance -= spot.price; store.done.push(spot.id); store.buys.unshift({id:spot.id, price:spot.price, at:Date.now()});
+    logAct((spot.price ? 'Bought: ' : 'Got for free: ') + title, -spot.price);
+    closeSheet(); return toast(spot.price ? 'Bought for ' + money(spot.price) + ': see Purchases in your account' : 'Added to Purchases, free');
+  }
+  closeSheet(); replyTo = spot; location.hash = 'submit';
+});
+$('#sheetSave').addEventListener('click', () => {
+  const p = openSpot; if (!p) return;
+  const i = store.saved.indexOf(p.id);
+  if (i < 0) store.saved.push(p.id); else store.saved.splice(i, 1);
+  persist();
+  $('#sheetSave').textContent = i < 0 ? 'Saved' : 'Save';
+  $('#sheetSave').setAttribute('aria-pressed', i < 0);
+  toast(i < 0 ? 'Saved to your account' : 'Removed from saved');
+});
+$('#sheetShare').addEventListener('click', async () => {
+  const p = openSpot; if (!p) return;
+  const url = location.origin + location.pathname + '?spot=' + p.id + '#explore';
+  try {
+    if (navigator.share) await navigator.share({title:p.story[0], url});
+    else { await navigator.clipboard.writeText(url); toast('Link copied'); }
+  } catch (e) { if (e.name !== 'AbortError') toast('Could not copy the link'); }
+});
+
+// city picker
+const cityLive = () => {
+  const out = new Map(CITIES.map(c => [c, 0]));
+  SPOTS.forEach(p => { if (p.bubble && !p.mine && visible(p) && heatAt(p, hour) > 0) { p.city ||= cityAt(p.lat, p.lng); out.set(p.city, out.get(p.city) + 1); } });
+  return out;
+};
+function renderCities(){
+  const q = $('#cityQ').value.trim().toLowerCase(), live = cityLive(), ul = $('#cityList');
+  ul.replaceChildren();
+  CITIES.filter(c => c.name.toLowerCase().includes(q)).forEach(c => {
+    const b = mk('button', 'row'); b.type = 'button';
+    const text = mk('span', '', c.name); text.append(mk('small', '', live.get(c) + ' live now'));
+    b.append(text, ...[(() => { const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('class', 'i'); sv.setAttribute('aria-hidden', 'true'); sv.innerHTML = '<use href="#right"/>'; return sv; })()]);
+    b.addEventListener('click', () => { closeCities(); flyTo(c.lat, c.lng, 14); });
+    const li = mk('li'); li.append(b); ul.append(li);
+  });
+  if (!ul.children.length) ul.append(mk('li', 's', 'No city matches that'));
+}
+function openCities(){
+  closeSheet(); closeTimer();
+  $('#cityQ').value = ''; renderCities();
+  $('#cities').hidden = false;
+  $('#cities').focus({preventScroll:true});
+}
+function closeCities(){ $('#cities').hidden = true; }
+$('#cityBtn').addEventListener('click', () => $('#cities').hidden ? openCities() : closeCities());
+$('#citiesShut').addEventListener('click', closeCities);
+$('#cityQ').addEventListener('input', renderCities);
+addEventListener('keydown', e => { if (e.key === 'Escape') closeCities(); });
+$$('[data-cities]').forEach(b => b.addEventListener('click', () => { location.hash = 'explore'; setTimeout(openCities, 0); }));
+
+// filter chips
+$$('#filters .chip').forEach(b => b.addEventListener('click', () => {
+  filter = b.dataset.f;
+  $$('#filters .chip').forEach(c => c.setAttribute('aria-pressed', c === b));
+  closeSheet(); refresh();
+}));
+
+// jump to a bubble on the map from any list
+function openSpotOnMap(p, hr){
+  location.hash = 'explore';
+  if (hr != null) render(hr);
+  flyTo(p.lat, p.lng, 16);
+  setTimeout(() => openSheet(p), 300);
+}
+
+// the lists behind Account, Wallet and Find
+function spotRow(p, note, hr){
+  const b = mk('button', 'row'); b.type = 'button';
+  const t = mk('span', '', p.story[0]);
+  t.append(mk('small', '', kindOf(p) + ' · ' + (p.free ? 'Free' : '£' + p.price) + (note ? ' · ' + note : '')));
+  const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('class', 'i'); sv.setAttribute('aria-hidden', 'true'); sv.innerHTML = '<use href="#right"/>';
+  b.append(t, sv);
+  b.addEventListener('click', () => openSpotOnMap(p, hr));
+  return b;
+}
+function renderSub(kind){
+  const body = $('#subBody'); body.replaceChildren();
+  const titles = {saved:'Saved', mine:'My snitches', buys:'Purchases', alerts:'Notifications', settings:'Settings', results:'Results', activity:'Activity'};
+  $('#subTitle').textContent = titles[kind];
+  $('#subClose').dataset.go = kind === 'activity' ? 'wallet' : kind === 'results' ? 'find' : 'account';
+  const note = t => body.append(mk('p', 's', t));
+  const toggle = (label, sub, get, set) => {
+    const b = mk('button', 'row'); b.type = 'button'; b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', get());
+    const t = mk('span', '', label); t.append(mk('small', '', sub));
+    b.append(t, mk('span', 'pill')); b.lastChild.setAttribute('aria-hidden', 'true');
+    b.addEventListener('click', () => { set(!get()); b.setAttribute('aria-checked', get()); persist(); });
+    body.append(b);
+  };
+  if (kind === 'saved'){
+    const l = store.saved.map(spotById).filter(Boolean);
+    if (l.length) l.forEach(p => body.append(spotRow(p))); else note('Nothing saved yet. Open a bubble on the map and tap Save.');
+  } else if (kind === 'mine'){
+    const l = store.mine.map(m => spotById(m.id)).filter(Boolean);
+    if (l.length) l.forEach(p => body.append(spotRow(p))); else note('You have not shared anything yet. Tap the plus button on the map.');
+  } else if (kind === 'buys'){
+    const l = store.buys.map(b => [spotById(b.id), b]).filter(x => x[0]);
+    if (l.length) l.forEach(([p, b]) => body.append(spotRow(p, b.price ? 'paid ' + money(b.price) : 'free'))); else note('No purchases yet. Open a for-sale bubble to buy a snitch.');
+  } else if (kind === 'activity'){
+    if (!store.acts.length) note('No activity yet.');
+    store.acts.forEach(a => {
+      const r = mk('div', 'row'); const t = mk('span', '', a.text);
+      t.append(mk('small', '', new Date(a.at).toLocaleString([], {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})));
+      r.append(t, mk('span', 'amt', a.amt ? (a.amt > 0 ? '+' : '') + money(a.amt) : 'Free'));
+      body.append(r);
+    });
+  } else if (kind === 'results'){
+    const h = renderSub.hour ?? 23, B = area.box, found = SPOTS.filter(p => p.bubble && p.lat > B.south && p.lat < B.north && p.lng > B.west && p.lng < B.east && visible(p))
+      .map(p => [p, heatAt(p, h)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 15);
+    note(found.length ? 'The busiest ' + found.length + ' in ' + area.name + (h === 23 ? ' right now.' : ' at ' + String(h).padStart(2, '0') + ':00.') : 'Nothing was happening in ' + area.name + ' then. Try another time.');
+    found.forEach(([p]) => body.append(spotRow(p, null, h)));
+  } else if (kind === 'alerts'){
+    toggle('Busy area alerts', 'Tell me when heat rises near me', () => store.alerts.busy, v => store.alerts.busy = v);
+    toggle('Replies to my snitches', 'When someone answers or buys', () => store.alerts.replies, v => store.alerts.replies = v);
+    toggle('Price drops', 'When a saved bubble gets cheaper', () => store.alerts.price, v => store.alerts.price = v);
+    const t = mk('button', 'row'); t.type = 'button'; t.append(mk('span', '', 'Send me a test alert'));
+    t.addEventListener('click', () => toast('Busy area alert: ' + area.name + ' is heating up'));
+    body.append(t);
+  } else if (kind === 'settings'){
+    toggle('Softer heat', 'Draw the heat map fainter', () => store.prefs.soft, v => { store.prefs.soft = v; applyLook(); });
+    toggle('Hide Ring doorbell', 'Take street streaks off the map', () => store.prefs.noring, v => { store.prefs.noring = v; refresh(); });
+    const r = mk('button', 'row'); r.type = 'button'; const t = mk('span', '', 'Reset demo data'); t.append(mk('small', '', 'Clears your balance, saved bubbles and snitches'));
+    r.append(t);
+    r.addEventListener('click', () => { try { localStorage.removeItem('snitchState'); } catch (e) {} location.hash = 'account'; location.reload(); });
+    body.append(r);
+  }
+}
+function renderAccount(){
+  $('#acSaved').textContent = store.saved.length ? store.saved.length + ' bookmarked' : 'Bubbles you have bookmarked';
+  $('#acMine').textContent = store.mine.length ? store.mine.length + ' shared' : 'Videos you have shared';
+  $('#acBuys').textContent = store.buys.length ? store.buys.length + ' unlocked' : 'Videos you have unlocked';
+}
+function renderWallet(){
+  $('#walletBal').textContent = money(store.balance);
+  $('#wdSub').textContent = store.balance > 0 ? 'Send ' + money(store.balance) + ' to your bank' : 'Nothing to withdraw yet';
+}
+$$('[data-add]').forEach(b => b.addEventListener('click', () => {
+  const v = +b.dataset.add; store.balance += v; logAct('Added funds', v); renderWallet(); toast(money(v) + ' added (demo money)');
+}));
+$('#withdraw').addEventListener('click', () => {
+  if (store.balance <= 0) return toast('Nothing to withdraw yet');
+  const v = store.balance; store.balance = 0; logAct('Withdrew to bank', -v); renderWallet(); toast(money(v) + ' on its way (demo only)');
+});
+
+// submit: post your own bubble, or answer someone else's
+let postKind = 'sale';
+$$('#postCard [data-kind]').forEach(b => b.addEventListener('click', () => {
+  postKind = b.dataset.kind;
+  $$('#postCard [data-kind]').forEach(c => c.setAttribute('aria-pressed', c === b));
+  $('#priceField').hidden = postKind === 'free';
+}));
+function renderSubmit(){
+  $('#postCard').hidden = !!replyTo;
+  $('#replyBanner').hidden = !replyTo;
+  if (replyTo){
+    $('#replyBanner').textContent = 'Answering: ' + replyTo.story[0];
+    $('#replyBanner').append(mk('small', '', replyTo.price ? 'Reward ' + money(replyTo.price) + ', paid when you share' : 'No reward, a free favour'));
+  }
+}
+$('#shareBtn').addEventListener('click', () => {
+  if (replyTo){
+    const p = replyTo; replyTo = null;
+    store.balance += p.price; store.done.push(p.id);
+    logAct('Sent a snitch: ' + p.story[0], p.price);
+    toast(p.price ? money(p.price) + ' added to your wallet (demo money)' : 'Sent. Thank you');
+    location.hash = 'explore'; return;
+  }
+  const title = $('#postTitle').value.trim();
+  if (!title){ toast('Add a short title first'); $('#postTitle').focus(); return; }
+  const free = postKind === 'free', price = free ? 0 : Math.min(500, Math.max(1, Math.round(+$('#postPrice').value) || 10));
+  const c = mapCentre(), jitter = (store.mine.length % 7) * .0004;
+  const m = {id:100000 + store.mine.length, lat:c.lat + jitter, lng:c.lng - jitter, sale:postKind === 'sale', free, price, title, city:cityAt(c.lat, c.lng).name};
+  store.mine.push(m); logAct('Posted: ' + title, 0); persist();
+  const p = mineSpot(m); SPOTS.push(p);
+  $('#postTitle').value = '';
+  redraw();
+  openSpotOnMap(p, hour);
+});
+$('#findBtn').addEventListener('click', () => {
+  const live = $('#find .option.sel .hit').getAttribute('aria-label') === 'Live';
+  renderSub.hour = live ? 23 : (+$('#find input[type=time]').value.slice(0, 2) || 23);
+  location.hash = 'results';
 });
 
 function loadGoogleMap(key){
@@ -714,7 +1023,7 @@ function loadGoogleMap(key){
     ]);
     const map = new google.maps.Map($('#gmap'), {
       center:{lat:51.5130,lng:-0.1332}, zoom:15, minZoom:13, maxZoom:17,
-      restriction:{latLngBounds:LONDON},
+      restriction:{latLngBounds:UK, strictBounds:false},
       disableDefaultUI:true, keyboardShortcuts:false, clickableIcons:false, gestureHandling:'greedy', backgroundColor:'#08080a',
       styles:STYLES
     });
@@ -778,7 +1087,7 @@ function loadGoogleMap(key){
       let top = null;
       const view = map.getBounds();
       shown.forEach(item => {
-        const {p, ask} = item, v = heatAt(p, hour);
+        const {p, ask} = item, v = visible(p) ? heatAt(p, hour) : 0;
         item.target = v;
         if (ask) ask.classList.toggle('on', v > 0);
         // keep the label away from the screen edges
@@ -826,11 +1135,18 @@ function loadGoogleMap(key){
     refresh = paint;
     setTransport = on => {
       map.setOptions({styles:on ? TRANSPORT_STYLES : STYLES});
-      canvas.style.opacity = on ? .35 : '';
+      applyLook();
       if (on) loadLines().then(all => { if (!all.length) toast('Could not load the lines. Check your connection.'); all.forEach(l => l.setMap(transportOn ? map : null)); });
       else if (drawn) drawn.then(all => all.forEach(l => l.setMap(null)));
     };
-    map.addListener('click', () => { closeSheet(); closeTimer(); });
+    map.addListener('click', () => { closeSheet(); closeTimer(); closeCities(); });
+    flyTo = (lat, lng, z) => { map.setZoom(z || 15); map.setCenter({lat, lng}); };
+    mapCentre = () => { const c = map.getCenter(); return {lat:c.lat(), lng:c.lng()}; };
+    redraw = () => overlay.draw();
+    applyLook = () => { canvas.style.opacity = transportOn ? .35 : store.prefs.soft ? .55 : ''; };
+    map.addListener('idle', () => { const c = map.getCenter(); setArea(cityAt(c.lat(), c.lng())); });
+    applyLook();
+    if (pendingFly){ flyTo(...pendingFly); pendingFly = null; }
     map.addListener('dragstart', closeSheet);
     const me = Object.assign(document.createElement('div'), {className:'me'});
     let here = null;
@@ -842,8 +1158,8 @@ function loadGoogleMap(key){
     };
     map.addListener('idle', placeMe);
     goTo = (lat, lng) => {
-      if (lat < LONDON.south || lat > LONDON.north || lng < LONDON.west || lng > LONDON.east)
-        return toast('SNITCH only covers London for now');
+      if (!inUK(lat, lng))
+        return toast('SNITCH only covers the UK for now');
       here = {lat, lng};
       map.panTo(here); placeMe();
     };
@@ -895,11 +1211,16 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closeTimer(); });
 function show(){
   const h = location.hash.slice(1);
   let seen = false; try { seen = !!sessionStorage.getItem('snitchSeen'); } catch (e) {}
-  const id = ['welcome','explore','submit','find','account','wallet'].includes(h) ? h : seen ? 'explore' : 'welcome';
+  const SUBS = ['saved','mine','buys','alerts','settings','results','activity'];
+  const id = SUBS.includes(h) ? 'sub' : ['welcome','explore','submit','find','account','wallet'].includes(h) ? h : seen ? 'explore' : 'welcome';
   // the landing page is a cover over the map, so the map still loads behind it
   $$('.screen').forEach(s => s.classList.toggle('on', s.id === id || (s.id === 'explore' && id === 'welcome')));
   $('#accept').checked = seen;
   if (id === 'welcome') $('#welcome').scrollTop = 0;
+  if (id === 'sub') renderSub(h);
+  if (id === 'account') renderAccount();
+  if (id === 'wallet') renderWallet();
+  if (id === 'submit') renderSubmit(); else replyTo = null;
 }
 $('#accept').addEventListener('change', () => {
   $('#accept').removeAttribute('aria-invalid');
@@ -935,6 +1256,10 @@ $$('[data-toast]').forEach(b => b.addEventListener('click', () => toast(b.datase
 const q = /^([01]\d|2[0-3])(:|$)/.exec(new URLSearchParams(location.search).get('t') || '');
 if (q) $('#time').value = +q[1];
 show(); render(+$('#time').value);
+{
+  const dlId = new URLSearchParams(location.search).get('spot'), dl = dlId ? spotById(+dlId) : null;
+  if (dl){ flyTo(dl.lat, dl.lng, 16); setTimeout(() => openSheet(dl), 400); }
+}
 loadGoogleMap(window.SNITCH_MAPS_KEY);
 </script>
 </body>

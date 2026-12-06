@@ -33,6 +33,7 @@ Handy URLs: `?t=15` starts at 15:00 (otherwise it starts on live); `#explore`, `
 
 ## Where things are in `index.html`
 
+- **Cities:** `CITIES` (London plus 15 UK cities, each with a box of made-up spots), `seedArea()`, the city picker, filter chips. State (balance, saved, purchases, your own snitches) is the `store` object, saved to localStorage.
 - **Data model:** `SPOTS` (grid hotspots, Ring streets and area patches), `describe()` (what a bubble is), `heatAt()` (strength by hour), story lists (`REQUESTS`, `SALES`, `MEETS`, `RINGS_*`, `BROAD_*`).
 - **Map:** `loadGoogleMap()`: styles, the custom canvas heat overlay (`drawHeat`, `lobes`), bubbles (`make`, `paint`, `overlay.draw`), public transport mode (`setTransport`, TfL lines).
 - **Screens:** `#welcome` landing page (key, filming rules, accept tickbox), `#explore` map, `#submit`, `#find`, `#account`, `#wallet`, routed by `show()` and the URL hash.
