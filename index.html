@@ -177,6 +177,12 @@ h1.sm{font-size:2rem;line-height:1.1;letter-spacing:-.06rem;margin-bottom:.1rem}
 .tag.no{color:#ff9a8a;border-color:#ff9a8a}
 .fine{line-height:1.45}
 #explore>.info{top:170px}
+#explore>.transit{top:222px}
+#explore>.transit[aria-pressed="true"]{background:var(--pink);color:var(--on-pink)}
+.heatmap{transition:opacity .3s}
+.gm-style .badge{margin-top:-52px}
+.live-now .gm-style .badge{margin-top:-74px}
+.rk{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface)}
 .check{display:flex;gap:.9rem;align-items:flex-start;min-height:44px;margin-top:.4rem;font-size:.9375rem;line-height:1.4;font-weight:500;cursor:pointer}
 .check input{-webkit-appearance:none;appearance:none;flex:none;display:grid;place-items:center;width:26px;height:26px;margin-top:-1px;border:1.5px solid #8a8794;border-radius:8px;background:none;cursor:pointer}
 .check input:checked{background:var(--pink);border-color:var(--pink)}
@@ -207,6 +213,7 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
   <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5h.01" stroke-width="3"/></symbol>
+  <symbol id="train" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 21l2-4m4 4-2-4"/><path d="M9 14h.01M15 14h.01" stroke-width="3"/></symbol>
   <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
   <symbol id="wallet" viewBox="0 0 24 24"><path d="M19 7V5H5a2 2 0 0 0 0 4h15v11H5a2 2 0 0 1-2-2V7"/><path d="M16 14.5h.01" stroke-width="3"/></symbol>
   <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
@@ -240,6 +247,8 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
     <div class="keyrow"><span class="swatch"><span class="ask">? <span>£9</span></span></span><span class="s"><b class="t">Wanted</b>Someone will pay you for a snitch of this place.</span></div>
     <div class="keyrow"><span class="swatch"><span class="ask sale"><svg viewBox="0 0 12 10" aria-hidden="true"><rect y="1" width="8" height="8" rx="1.5"/><path d="M9 4l3-2v6L9 6Z"/></svg> <span>£27</span></span></span><span class="s"><b class="t">For sale</b>Footage someone already has. You can buy it.</span></div>
     <div class="keyrow"><span class="swatch"><span class="ask free"><svg viewBox="0 0 12 10" aria-hidden="true"><path d="M6 9.3C1 6 .4 3.5 2 2.1 3.3 1 5 1.5 6 3 7 1.5 8.7 1 10 2.1c1.6 1.4 1 3.9-4 7.2Z"/></svg> <span>FREE</span></span></span><span class="s"><b class="t">Free</b>A favour, a giveaway or a meet-cute. Always free.</span></div>
+    <div class="keyrow"><span class="swatch"><span class="ask"><svg viewBox="0 0 12 10" aria-hidden="true"><path fill-rule="evenodd" d="M4.5 0h3A1.5 1.5 0 0 1 9 1.5v7A1.5 1.5 0 0 1 7.5 10h-3A1.5 1.5 0 0 1 3 8.5v-7A1.5 1.5 0 0 1 4.5 0ZM6 3.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z"/></svg> <span>£15</span></span></span><span class="s"><b class="t">Ring doorbell</b>A streak of heat along a whole street: doorbell footage wanted, or for sale.</span></div>
+    <div class="keyrow"><span class="swatch"><span class="rk"><svg class="i" aria-hidden="true"><use href="#train"/></svg></span></span><span class="s"><b class="t">Public transport</b>The train button on the map shows tube, rail and bus routes under the heat.</span></div>
   </div>
 
   <h2 class="part">Where you can film</h2>
@@ -247,6 +256,7 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
     <div class="law"><b class="tag yes">YES</b><div><b class="t">Public places</b><span class="s">Streets, parks, squares and bridges. You can film people there without asking, and buildings you can see from the pavement.</span></div></div>
     <div class="law"><b class="tag warn">ASK FIRST</b><div><b class="t">Private places open to the public</b><span class="s">Starbucks and other cafés, shops, pubs, shopping centres, museums, hospitals and university campuses. The owner makes the rules and can tell you to stop or leave.</span></div></div>
     <div class="law"><b class="tag no">NO</b><div><b class="t">Anywhere people expect privacy</b><span class="s">Toilets, changing rooms and inside homes, including through windows. Never film up or under clothing. Courts do not allow cameras inside.</span></div></div>
+    <div class="law"><b class="tag warn">CARE</b><div><b class="t">Doorbell cameras</b><span class="s">Only share footage of your own property and the street in front of it. Footage that reaches neighbours’ homes or gardens can breach their privacy.</span></div></div>
     <div class="law"><b class="tag no">NO</b><div><b class="t">Targeting one person</b><span class="s">Following, watching or repeatedly filming someone is harassment, even in public. If anyone asks you to stop, stop.</span></div></div>
   </div>
   <p class="s fine">This is the law in England and Wales; Scotland and Northern Ireland differ in places. It is general information, not legal advice. Posting or selling footage of people you can identify also brings privacy and data-protection duties.</p>
@@ -273,6 +283,7 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
   <div class="abs shade bottom"></div>
   <div class="abs shade grain" id="grain" aria-hidden="true"></div>
   <button class="abs round locate info" data-go="welcome" aria-label="Map key and filming rules"><svg class="i" aria-hidden="true"><use href="#info"/></svg></button>
+  <button class="abs round locate transit" id="transitBtn" aria-pressed="false" aria-label="Public transport mode"><svg class="i" aria-hidden="true"><use href="#train"/></svg></button>
   <button class="abs round locate" id="locate" aria-label="Use my location"><svg class="i"><use href="#locate"/></svg></button>
   <div class="abs sheet" id="sheet" role="dialog" aria-labelledby="sheetTitle" tabindex="-1" hidden>
     <button class="abs round shut" id="shut" aria-label="Close details"><svg class="i"><use href="#x"/></svg></button>
@@ -434,34 +445,89 @@ const SALES = [
 // Seeded so the same places light up for every visitor
 let seed = 7;
 const rand = () => (seed = seed * 48271 % 2147483647) / 2147483647;
+const RINGS_ASK = [
+  ['Ring footage of the street, 01:00 to 03:00', 'Someone tried my car door last night. Any doorbell camera facing the road would help.'],
+  ['Parcel stolen from a porch', 'Looking for doorbell footage along the whole street around 14:00 yesterday.'],
+  ['Hit and run on the corner', 'Wing mirror and a lot of swearing. Any camera that caught the car, please.'],
+  ['Who keeps leaving the bins in the road?', 'A neighbourhood mystery. Doorbell footage from Tuesday night welcome.'],
+  ['Fox or burglar? Need footage', 'Something knocked over the recycling at 03:15. Ring owners, help.'],
+  ['Lost cat: any Ring sightings?', 'Ginger, answers to nothing. Last seen heading down this street.'],
+  ['Delivery says delivered, I say no', 'Need doorbell footage of my doorstep, 11:00 to 13:00.'],
+  ['Bike stolen from a front garden', 'Any doorbell camera pointing at the road on Saturday evening.'],
+  ['Who parked across my drive?', 'Neighbours with Ring cameras, I would owe you a coffee.'],
+  ['Alleged ghost on the porch', 'Footage from last night at 03:33 needed. For research.'],
+  ['Skip left in the road, who put it there?', 'The council is asking. Footage from Friday would settle it.'],
+  ['Same parcel thief, different street?', 'Looking for the same hoodie on this street between 09:00 and 12:00.']
+];
+const RINGS_SALE = [
+  ['Ring: car break-in caught on camera', 'Two people, a hoodie, 90 seconds. Good for a police report.'],
+  ['Ring: catalytic converter theft', 'Clear footage of the van and the thieves. Reference number ready.'],
+  ['Ring: wing mirror hit and run', 'Number plate visible. Yours if it was your car.'],
+  ['Ring: parcel thief at 14:12', 'Walks up, takes it, strolls off. Whistling.'],
+  ['Ring: fox robs a pizza box', 'Full heist. No pizza survived.'],
+  ['Ring: bike stolen from the front garden', 'Clear footage of the bike and a partial face.'],
+  ['Ring: a van scrapes the wall', 'Slow, painful and completely on camera.'],
+  ['Ring: someone tried every car door', 'Walks the whole street, seven cars, 02:40. Useful for insurance.'],
+  ['Ring: the 03:33 ghost, explained', 'It was a moth. Brilliant footage though.'],
+  ['Ring: delivery driver does a flip', 'Unharmed and unbothered. Please be kind.'],
+  ['Ring: Amazon van reverses into a bin', 'Bin lost. Dignity lost. Footage kept.'],
+  ['Ring: the whole street, Friday night', 'Eleven doorbells, one long evening. Available as a bundle.']
+];
+
+// how busy the area is: a little higher near town centres
+const nearness = (lat, lng) => Math.max(...CENTRES.map(c => Math.exp(-(((lat-c[0])/.009)**2 + ((lng-c[1])/.014)**2))));
+
+// what a bubble is: wanted or for sale, paid or free, ordinary or Ring
+function describe(p, ring){
+  const mixed = Math.abs(Math.sin((p.id + 1) * 12.9898) * 43758.5453) % 1;
+  p.meet = !ring && Math.abs(Math.sin((p.id + 1) * 78.233) * 12543.5453) % 1 < .2;                 // free meet-cutes
+  p.gift = !p.meet && Math.abs(Math.sin((p.id + 1) * 39.346) * 24634.6345) % 1 < (ring ? .15 : .25); // free footage and free favours
+  p.free = p.meet || p.gift;
+  p.sale = mixed < .5;
+  p.price = p.free ? 0 : 5 + (p.id * 37) % 56;       // made-up price, £5 to £60
+  const list = ring ? (p.sale ? RINGS_SALE : RINGS_ASK) : p.meet ? MEETS : p.sale ? SALES : REQUESTS;
+  p.story = list[Math.floor(mixed * 9973) % list.length];
+}
+
+// Seeded so the same places light up for every visitor
 const SPOTS = [];
+let n = 0;
 for (let lat = LONDON.south; lat < LONDON.north; lat += .003)
   for (let lng = LONDON.west; lng < LONDON.east; lng += .0048){
-    const p = {id:SPOTS.length, lat:lat + (rand()-.5)*.0026, lng:lng + (rand()-.5)*.0042};
-    const near = Math.max(...CENTRES.map(c => Math.exp(-(((p.lat-c[0])/.009)**2 + ((p.lng-c[1])/.014)**2))));
-    p.chance = .22 + .16*near;               // how readily it becomes a hotspot
+    n++;
+    if ((n * .6180339887) % 1 >= .35) continue;   // a hotspot only exists where there is a bubble
+    const p = {id:SPOTS.length, lat:lat + (rand()-.5)*.0026, lng:lng + (rand()-.5)*.0042, bubble:true};
+    p.chance = .22 + .16*nearness(p.lat, p.lng);     // how readily it becomes a hotspot
     p.curve = rand() < .35 ? NIGHT : DAY;
     p.size = .48 + .32*rand();
-    p.rolls = Array.from({length:24}, rand); // different places each hour
-    p.price = 5 + (p.id * 37) % 56;         // made-up price, £5 to £60
-    p.bubble = (p.id * .6180339887) % 1 < .25; // one hotspot in four gets a bubble
-    // half the bubbles ask for a snitch (white), half sell one (grey)
-    const mixed = Math.abs(Math.sin((p.id + 1) * 12.9898) * 43758.5453) % 1; // unrelated to the bubble pick
-    p.meet = Math.abs(Math.sin((p.id + 1) * 78.233) * 12543.5453) % 1 < .2;   // free meet-cutes
-    p.gift = !p.meet && Math.abs(Math.sin((p.id + 1) * 39.346) * 24634.6345) % 1 < .25; // free footage and free favours
-    p.free = p.meet || p.gift;
-    p.sale = mixed < .5;
-    if (p.free) p.price = 0;
-    const list = p.meet ? MEETS : p.sale ? SALES : REQUESTS;
-    p.story = list[Math.floor(mixed * 9973) % list.length];
+    p.rolls = Array.from({length:24}, rand);         // different places each hour
+    describe(p, false);
     SPOTS.push(p);
+  }
+
+// Ring streets: a streak of heat along a street, with one bubble in the middle
+for (let lat = LONDON.south; lat < LONDON.north; lat += .012)
+  for (let lng = LONDON.west; lng < LONDON.east; lng += .016){
+    if (rand() > .55) continue;
+    const a = [0, 90, 35, 125, 60, 150][Math.floor(rand()*6)] * Math.PI/180, half = 2 + Math.floor(rand()*2);
+    const lead = {id:SPOTS.length, lat:lat + rand()*.012, lng:lng + rand()*.016, ring:true, bubble:true, size:.5};
+    lead.chance = .45 + .2*nearness(lead.lat, lead.lng);
+    lead.curve = rand() < .7 ? NIGHT : DAY;       // most break-ins happen after dark
+    lead.rolls = Array.from({length:24}, rand);
+    describe(lead, true);
+    SPOTS.push(lead);
+    for (let j = -half; j <= half; j++){
+      if (!j) continue;
+      SPOTS.push({id:SPOTS.length, lat:lead.lat + Math.sin(a)*.0009*j, lng:lead.lng + Math.cos(a)*.0009*j/.62, ring:true, bubble:false,
+        size:.42, chance:lead.chance, curve:lead.curve, rolls:lead.rolls, sid:lead.id, fall:1 - .45*Math.abs(j)/(half + 1)});
+    }
   }
 // 0 = quiet, otherwise how strong the spot is at that hour
 function heatAt(p, h){
   const odds = p.chance * p.curve[h];
   // one roll covers up to three hours, so spots linger rather than all changing at once
-  const roll = p.rolls[Math.floor((h + p.id%3) / 3)];
-  return roll < odds ? .45 + .55*(1 - roll/odds) : 0;
+  const roll = p.rolls[Math.floor((h + (p.sid ?? p.id)%3) / 3)];
+  return roll < odds ? (.45 + .55*(1 - roll/odds)) * (p.fall || 1) : 0;   // street spots share their lead's roll
 }
 
 
@@ -478,13 +544,20 @@ function heatAt(p, h){
   $('#grain').style.backgroundImage = 'url(' + c.toDataURL() + ')';
 }
 
-let hour = 23, refresh = () => {}, goTo = null;
+let hour = 23, refresh = () => {}, goTo = null, setTransport = null, transportOn = false;
 
 function toast(text){
   const t = $('#toast');
   t.textContent = text; t.classList.add('on');
   clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('on'), 2200);
 }
+$('#transitBtn').addEventListener('click', () => {
+  if (!setTransport) return toast('The map is not ready yet');
+  transportOn = !transportOn;
+  setTransport(transportOn);
+  $('#transitBtn').setAttribute('aria-pressed', transportOn);
+  toast(transportOn ? 'Public transport on: tube, rail and bus routes' : 'Public transport off');
+});
 $('#locate').addEventListener('click', () => {
   if (!goTo || !navigator.geolocation) return toast('Location is not available in this browser');
   toast('Finding you…');
@@ -542,18 +615,19 @@ function drawHeat(canvas, blobs){
 }
 
 const HEART = new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 10"><path d="M6 9.3C1 6 .4 3.5 2 2.1 3.3 1 5 1.5 6 3 7 1.5 8.7 1 10 2.1c1.6 1.400 1 3.900-4 7.200Z"/></svg>', 'image/svg+xml').documentElement;
+const DOORBELL = new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 10"><path fill-rule="evenodd" d="M4.5 0h3A1.5 1.5 0 0 1 9 1.5v7A1.5 1.5 0 0 1 7.5 10h-3A1.5 1.5 0 0 1 3 8.5v-7A1.5 1.5 0 0 1 4.5 0ZM6 3.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z"/></svg>', 'image/svg+xml').documentElement;
 const CAMERA = new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 10"><rect y="1" width="8" height="8" rx="1.5"/><path d="M9 4l3-2v6L9 6Z"/></svg>', 'image/svg+xml').documentElement;
 
 let openSpot = null, opener = null;
 function openSheet(p){
   openSpot = p;
-  $('#sheetKind').textContent = p.meet ? 'MEET CUTE · FREE' : p.free ? (p.sale ? 'FREE FOOTAGE' : 'FREE FAVOUR') : p.sale ? 'FOR SALE' : 'SNITCH WANTED';
+  $('#sheetKind').textContent = (p.ring ? 'RING DOORBELL · ' : '') + (p.meet ? 'MEET CUTE · FREE' : p.free ? (p.sale ? 'FREE FOOTAGE' : 'FREE FAVOUR') : p.sale ? 'FOR SALE' : 'SNITCH WANTED');
   $('#sheetTitle').textContent = p.story[0];
   $('#sheetText').textContent = p.story[1];
   $('#sheetLive').hidden = hour !== 23;
   const time = String(hour).padStart(2,'0') + ':' + String((p.id * 17) % 60).padStart(2,'0');
   $('#sheetMeta').textContent = p.meet ? 'Posted today at ' + time + ' · Free to reply' : p.free ? (p.sale ? 'Filmed ' : 'Asked ') + 'today at ' + time + ' · Free' : (p.sale ? 'Filmed ' : 'Asked ') + 'today at ' + time + ' · ' + (p.sale ? 'Price ' : 'Reward ') + '£' + p.price;
-  $('#sheetGo').textContent = p.meet ? 'Reply with a selfie' : p.free ? (p.sale ? 'Get this snitch for free' : 'Send a snitch, no reward') : (p.sale ? 'Buy this snitch for £' : 'Send a snitch and earn £') + p.price;
+  $('#sheetGo').textContent = p.meet ? 'Reply with a selfie' : p.free ? (p.sale ? 'Get this snitch for free' : 'Send a snitch, no reward') : (p.sale ? (p.ring ? 'Buy this footage for £' : 'Buy this snitch for £') : (p.ring ? 'Send Ring footage and earn £' : 'Send a snitch and earn £')) + p.price;
   closeTimer();
   opener = document.activeElement;
   $('#sheet').hidden = false;
@@ -586,21 +660,30 @@ function loadGoogleMap(key){
   if (!key) return fail();
   window.initMap = () => {
     $('#nomap').hidden = true;
+    const STYLES = [
+      {elementType:'geometry',stylers:[{color:'#08080a'}]},
+      {elementType:'labels.text.fill',stylers:[{color:'#86868c'}]},
+      {elementType:'labels.text.stroke',stylers:[{color:'#08080a'}]},
+      {elementType:'labels.icon',stylers:[{visibility:'off'}]},
+      {featureType:'poi',stylers:[{visibility:'off'}]},
+      {featureType:'road',elementType:'geometry',stylers:[{color:'#25252a'}]},
+      {featureType:'transit',stylers:[{visibility:'off'}]},
+      {featureType:'water',elementType:'geometry',stylers:[{color:'#000000'}]}
+    ];
+    // public transport mode shows stations and lines, and the heat steps back
+    const TRANSPORT_STYLES = STYLES.filter(r => r.featureType !== 'transit').concat([
+      {featureType:'transit.line',elementType:'geometry',stylers:[{visibility:'on'},{color:'#8d8a9e'}]},
+      {featureType:'transit.station',stylers:[{visibility:'on'}]},
+      {featureType:'transit.station',elementType:'labels.text.fill',stylers:[{color:'#d9d9d9'}]},
+      {featureType:'transit.station',elementType:'labels.icon',stylers:[{visibility:'on'}]}
+    ]);
     const map = new google.maps.Map($('#gmap'), {
       center:{lat:51.5130,lng:-0.1332}, zoom:15, minZoom:13, maxZoom:17,
       restriction:{latLngBounds:LONDON},
       disableDefaultUI:true, keyboardShortcuts:false, clickableIcons:false, gestureHandling:'greedy', backgroundColor:'#08080a',
-      styles:[
-        {elementType:'geometry',stylers:[{color:'#08080a'}]},
-        {elementType:'labels.text.fill',stylers:[{color:'#86868c'}]},
-        {elementType:'labels.text.stroke',stylers:[{color:'#08080a'}]},
-        {elementType:'labels.icon',stylers:[{visibility:'off'}]},
-        {featureType:'poi',stylers:[{visibility:'off'}]},
-        {featureType:'road',elementType:'geometry',stylers:[{color:'#25252a'}]},
-        {featureType:'transit',stylers:[{visibility:'off'}]},
-        {featureType:'water',elementType:'geometry',stylers:[{color:'#000000'}]}
-      ]
+      styles:STYLES
     });
+    const transit = new google.maps.TransitLayer();   // tube, rail and bus lines in their own colours
     const shown = new Map(); // spot id -> its heat and bubble, only for spots near the view
     const canvas = Object.assign(document.createElement('canvas'), {className:'heatmap'});
     const SCALE = 3, MARGIN = 120; // heat is soft, so it is drawn small and stretched
@@ -627,18 +710,15 @@ function loadGoogleMap(key){
     const overlay = new google.maps.OverlayView();
 
     const make = p => {
+      if (!p.bubble) return {p, ask:null, shape:lobes(p.id), v:0, target:0, x:0, y:0, r:0};
       const ask = Object.assign(document.createElement('button'), {type:'button', className:'ask'});
       ask.innerHTML = `<span class="on-air"><svg viewBox="0 0 22 18"><circle cx="11" cy="9" r="2.6" fill="currentColor" stroke="none"/><path d="M7 5a6 6 0 0 0 0 8m8-8a6 6 0 0 1 0 8M4 2a10 10 0 0 0 0 14M18 2a10 10 0 0 1 0 14"/></svg>LIVE</span>? <span>£${p.price}</span>`;
-      if (p.free){
-        ask.classList.add('free');
-        if (p.meet) ask.childNodes[1].replaceWith(HEART.cloneNode(true), ' ');
-        else if (p.sale) ask.childNodes[1].replaceWith(CAMERA.cloneNode(true), ' ');
-        ask.lastElementChild.textContent = 'FREE';
-      } else if (p.sale){
-        ask.classList.add('sale');
-        ask.childNodes[1].replaceWith(CAMERA.cloneNode(true), ' ');
-      }
-      ask.setAttribute('aria-label', `${p.meet ? 'Free meet-cute' : p.free ? (p.sale ? 'Free footage' : 'Free favour') : p.sale ? 'For sale' : 'Wanted'}, ${p.free ? 'free' : '£' + p.price}: ${p.story[0]}`);
+      const mark = p.ring ? DOORBELL : p.meet ? HEART : p.sale ? CAMERA : null;
+      if (mark) ask.childNodes[1].replaceWith(mark.cloneNode(true), ' ');
+      if (p.free){ ask.classList.add('free'); ask.lastElementChild.textContent = 'FREE'; }
+      else if (p.sale) ask.classList.add('sale');
+      const what = p.meet ? 'Free meet-cute' : p.free ? (p.sale ? 'Free footage' : 'Free favour') : p.sale ? 'For sale' : 'Wanted';
+      ask.setAttribute('aria-label', `${p.ring ? 'Ring doorbell, ' : ''}${what}, ${p.free ? 'free' : '£' + p.price}: ${p.story[0]}`);
       ask.addEventListener('click', () => openSheet(p));
       google.maps.OverlayView.preventMapHitsFrom(ask);
       overlay.getPanes().floatPane.append(ask);
@@ -651,10 +731,10 @@ function loadGoogleMap(key){
       shown.forEach(item => {
         const {p, ask} = item, v = heatAt(p, hour);
         item.target = v;
-        ask.classList.toggle('on', p.bubble && v > 0);
+        if (ask) ask.classList.toggle('on', v > 0);
         // keep the label away from the screen edges
         const y = v ? overlay.getProjection().fromLatLngToContainerPixel(new google.maps.LatLng(p.lat, p.lng)).y : 0;
-        if (v && view && view.contains(p) && y > 210 && y < $('#gmap').clientHeight - 190){
+        if (v && p.bubble && view && view.contains(p) && y > 210 && y < $('#gmap').clientHeight - 190){
           const c = view.getCenter(), d = Math.hypot(p.lat - c.lat(), (p.lng - c.lng())*.62);
           const score = v - d*60;
           if (!top || score > top.score) top = {p, score};
@@ -681,20 +761,25 @@ function loadGoogleMap(key){
       SPOTS.forEach(p => {
         const near = p.lat > sw.lat()-m && p.lat < ne.lat()+m && p.lng > sw.lng()-m && p.lng < ne.lng()+m;
         let item = shown.get(p.id);
-        if (!near){ if (item){ item.ask.remove(); shown.delete(p.id); } return; }
+        if (!near){ if (item){ item.ask?.remove(); shown.delete(p.id); } return; }
         if (!item){ item = make(p); shown.set(p.id, item); }
         const c = px(p.lat, p.lng), r = Math.abs(px(p.lat + .0018*p.size, p.lng).y - c.y);
         Object.assign(item, {x:(c.x-origin.x)/SCALE, y:(c.y-origin.y)/SCALE, r:r/SCALE});
-        Object.assign(item.ask.style, {left:c.x+'px', top:c.y+'px'});
+        if (item.ask) Object.assign(item.ask.style, {left:c.x+'px', top:c.y+'px'});
       });
       void $('#gmap').offsetWidth; // so new bubbles fade in
       paint();
     };
     overlay.onAdd = () => { overlay.getPanes().overlayLayer.append(canvas); overlay.getPanes().floatPane.append(badge); };
-    overlay.onRemove = () => { cancelAnimationFrame(frame); shown.forEach(i => i.ask.remove()); shown.clear(); canvas.remove(); badge.remove(); };
+    overlay.onRemove = () => { cancelAnimationFrame(frame); shown.forEach(i => i.ask?.remove()); shown.clear(); canvas.remove(); badge.remove(); };
     overlay.setMap(map);
     map.addListener('idle', () => overlay.draw());
     refresh = paint;
+    setTransport = on => {
+      map.setOptions({styles:on ? TRANSPORT_STYLES : STYLES});
+      transit.setMap(on ? map : null);
+      canvas.style.opacity = on ? .35 : '';
+    };
     map.addListener('click', () => { closeSheet(); closeTimer(); });
     map.addListener('dragstart', closeSheet);
     const me = Object.assign(document.createElement('div'), {className:'me'});
