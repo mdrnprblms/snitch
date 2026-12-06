@@ -238,6 +238,41 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
 .sheet h2{line-height:1.22;letter-spacing:-.022em}
 .about{line-height:1.33;letter-spacing:-.012em}
 .row{letter-spacing:-.014em}
+
+/* Desktop: the phone frame becomes the full window, and screens that were
+   full-bleed mobile pages (landing, submit, find, account, wallet) present as
+   a centred card over a dimmed, blurred view of the live map behind them —
+   same screens, same markup, just the surface that holds them changes. */
+@media (min-width:900px){
+  body{padding:0}
+  #phone{max-width:none;max-height:none;border-radius:0}
+  .screen.page.on{
+    display:flex;align-items:center;justify-content:center;
+    padding:4vh 2rem;overflow:hidden;background:rgba(4,0,18,.74);
+    -webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);
+    animation:scrimIn .22s ease-out;
+  }
+  @keyframes scrimIn{from{opacity:0}}
+  .pagecard{
+    width:100%;max-width:33rem;max-height:100%;min-height:0;
+    overflow:hidden auto;display:flex;flex-direction:column;gap:.75rem;
+    padding:1.75rem 2.25rem 1.75rem;background:var(--paper);
+    border:1px solid var(--line);border-radius:28px;
+    box-shadow:0 48px 120px -24px #000c,0 0 0 1px #ffffff14 inset;
+    animation:cardIn .32s cubic-bezier(.16,1,.3,1);
+  }
+  .pagecard:has(.bar){padding-top:0}
+  .pagecard>.bar{position:sticky;top:0;z-index:1;background:var(--paper);padding:1.5rem 0 .7rem;margin-bottom:0}
+  .pagecard>.foot:has(.cta){position:sticky;bottom:0;margin:auto -2.25rem -1.75rem;padding:.75rem 2.25rem 1.75rem;background:linear-gradient(#06001900,var(--paper) 1rem)}
+  @media (prefers-reduced-motion:reduce){.pagecard,.screen.page.on{animation:none}}
+  @keyframes cardIn{from{opacity:0;transform:translateY(18px) scale(.97)}}
+  /* desktop pointers get a touch more corner breathing room on the map chrome */
+  .locate{left:28px}
+  #explore>.locate{top:126px}
+  #explore>.info{top:178px}
+  #explore>.transit{top:230px}
+  .head{top:38px}
+}
 </style>
 </head>
 <body>
@@ -269,7 +304,7 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
 
 <!-- Explore the heat -->
 <!-- Landing: the key and where you can film -->
-<section class="screen page" id="welcome" aria-label="Welcome to SNITCH">
+<section class="screen page" id="welcome" aria-label="Welcome to SNITCH"><div class="pagecard">
   <div class="hero"><img class="f" src="figure.webp" alt=""><img class="l" src="logo.webp" alt="SNITCH"></div>
   <p class="eyebrow">LONDON + 15 UK CITIES, LIVE</p>
   <h1 class="sm">See what’s happening, right now.</h1>
@@ -304,7 +339,7 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
     <div class="err" id="acceptErr" role="alert" hidden>Please confirm you have read and accepted the rules to continue.</div>
     <button class="cta" id="enter">I understand, show the map<svg class="i" aria-hidden="true"><use href="#arrow"/></svg></button>
   </div>
-</section>
+</div></section>
 
 <section class="screen on" id="explore" aria-label="Explore the heat">
   <img class="abs figure" src="figure.webp" alt="">
@@ -366,7 +401,7 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
 </section>
 
 <!-- Submit a snitch -->
-<section class="screen page" id="submit" aria-label="Submit a snitch">
+<section class="screen page" id="submit" aria-label="Submit a snitch"><div class="pagecard">
   <header class="bar"><img src="logo.webp" alt="SNITCH"><button class="round close" data-go="explore" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#x"/></svg></button></header>
   <p class="eyebrow">SHARE THE MOMENT</p>
   <h1>Right place.<br>Right now.</h1>
@@ -400,10 +435,10 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
     <button class="cta" id="shareBtn">SHARE SNITCH<svg class="i" aria-hidden="true"><use href="#arrow"/></svg></button>
     <p>Share the scene. Respect the people in it.</p>
   </div>
-</section>
+</div></section>
 
 <!-- Find a snitch -->
-<section class="screen page" id="find" aria-label="Find a snitch">
+<section class="screen page" id="find" aria-label="Find a snitch"><div class="pagecard">
   <header class="bar"><img src="logo.webp" alt="SNITCH"><button class="round close" data-go="explore" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#x"/></svg></button></header>
   <p class="eyebrow">FIND THE MOMENT</p>
   <h1>What did<br>you miss?</h1>
@@ -425,9 +460,9 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
     <button class="cta" id="findBtn">FIND A SNITCH<svg class="i" aria-hidden="true"><use href="#arrow"/></svg></button>
     <p>The city has a story. Someone saw it.</p>
   </div>
-</section>
+</div></section>
 
-<section class="screen page" id="account" aria-label="Account">
+<section class="screen page" id="account" aria-label="Account"><div class="pagecard">
   <header class="bar"><img src="logo.webp" alt="SNITCH"><button class="round close" data-go="explore" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#x"/></svg></button></header>
   <h1>Account</h1>
   <div class="who"><span class="ico"><svg class="i" aria-hidden="true"><use href="#user"/></svg></span><span>Demo user<small>Not signed in</small></span></div>
@@ -436,9 +471,9 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
   <button class="row" data-go="buys"><span>Purchases<small id="acBuys">Videos you have unlocked</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <button class="row" data-go="alerts"><span>Notifications<small>Alerts for busy areas</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <button class="row" data-go="settings"><span>Settings<small>Map and demo preferences</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
-</section>
+</div></section>
 
-<section class="screen page" id="wallet" aria-label="Wallet">
+<section class="screen page" id="wallet" aria-label="Wallet"><div class="pagecard">
   <header class="bar"><img src="logo.webp" alt="SNITCH"><button class="round close" data-go="explore" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#x"/></svg></button></header>
   <h1>Wallet</h1>
   <div class="card"><span class="s">Balance (sample)</span><p class="balance" id="walletBal">£24.00</p></div>
@@ -446,13 +481,13 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
   <button class="row" id="withdraw"><span>Withdraw<small id="wdSub">Send earnings to your bank</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <button class="row" data-go="activity"><span>Activity<small>Sales and purchases</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <div class="foot"><p>Demo only: no real money is held or moved.</p></div>
-</section>
+</div></section>
 
-<section class="screen page" id="sub" aria-label="Details">
+<section class="screen page" id="sub" aria-label="Details"><div class="pagecard">
   <header class="bar"><img src="logo.webp" alt="SNITCH"><button class="round close" id="subClose" data-go="account" aria-label="Back"><svg class="i" aria-hidden="true"><use href="#x"/></svg></button></header>
   <h1 id="subTitle"></h1>
   <div class="stack" id="subBody"></div>
-</section>
+</div></section>
 
 <div class="abs" id="toast" role="status"></div>
 </main>
@@ -1251,6 +1286,21 @@ $('#enter').addEventListener('click', () => {
 });
 $$('[data-go]').forEach(b => b.addEventListener('click', () => location.hash = b.dataset.go));
 addEventListener('hashchange', show);
+
+// Desktop: these pages present as a card over the dimmed map; clicking the
+// scrim outside the card, or Escape, dismisses it the same way the close
+// button does. The landing page has no scrim click because accepting the
+// rules isn't optional, and a back button already exists for the rest.
+$$('.screen.page .pagecard').forEach(card => {
+  const page = card.closest('.screen.page');
+  if (page.id === 'welcome') return;
+  page.addEventListener('pointerdown', e => { if (e.target === page) location.hash = 'explore'; });
+});
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  const open = $('.screen.page.on:not(#welcome)');
+  if (open) location.hash = 'explore';
+});
 
 $$('.option > .hit').forEach(b => b.addEventListener('click', () => {
   const card = b.parentElement;
