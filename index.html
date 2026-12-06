@@ -28,7 +28,6 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .locate{left:20px;top:118px;background:var(--surface)}
 .me{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#3d8bff;border:2px solid #fff;box-shadow:0 0 0 6px #3d8bff44}
 .round{width:42px;height:42px;border-radius:50%;display:grid;place-items:center}
-.layers{right:20px;top:118px;background:var(--surface)}
 .badge{width:113px;height:28px;border-radius:14px;background:var(--paper);color:var(--ink);font-size:9px;font-weight:700;letter-spacing:.4px;display:grid;place-items:center;}
 .legend{left:20px;bottom:221px;width:182px;height:31px;border-radius:16px;background:var(--paper);color:var(--ink);font-size:9px;display:flex;align-items:center;justify-content:center;gap:8px}
 .legend i{width:85px;height:6px;border-radius:3px;background:linear-gradient(90deg,#4b2a9c,#a5289a,#e8452f,#f9a01b,#ffe94d,#fffbe6)}
@@ -137,7 +136,6 @@ h1{left:23px;top:130px;font-size:45px;line-height:46px;letter-spacing:-2px;white
   <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
   <symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
-  <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></symbol>
   <symbol id="drag" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></symbol>
   <symbol id="upload" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 14v6h16v-6"/></symbol>
   <symbol id="video" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></symbol>
@@ -158,7 +156,6 @@ h1{left:23px;top:130px;font-size:45px;line-height:46px;letter-spacing:-2px;white
   <div class="abs shade top"></div>
   <div class="abs shade bottom"></div>
   <button class="abs round locate" id="locate" aria-label="Use my location"><svg class="i"><use href="#locate"/></svg></button>
-  <button class="abs round layers" aria-label="Map layers" data-toast="Map layers coming soon"><svg class="i"><use href="#layers"/></svg></button>
   <div class="abs sheet" id="sheet" role="dialog" aria-labelledby="sheetTitle" hidden>
     <button class="abs round shut" id="shut" aria-label="Close details"><svg class="i"><use href="#x"/></svg></button>
     <p class="kind"><span id="sheetKind"></span><span class="onair" id="sheetLive">LIVE</span></p>
@@ -337,9 +334,9 @@ for (let lat = LONDON.south; lat < LONDON.north; lat += .003)
   for (let lng = LONDON.west; lng < LONDON.east; lng += .0048){
     const p = {id:SPOTS.length, lat:lat + (rand()-.5)*.0026, lng:lng + (rand()-.5)*.0042};
     const near = Math.max(...CENTRES.map(c => Math.exp(-(((p.lat-c[0])/.009)**2 + ((p.lng-c[1])/.014)**2))));
-    p.chance = .45 + .3*near;               // how readily it becomes a hotspot
+    p.chance = .22 + .16*near;               // how readily it becomes a hotspot
     p.curve = rand() < .35 ? NIGHT : DAY;
-    p.size = .6 + .4*rand();
+    p.size = .48 + .32*rand();
     p.rolls = Array.from({length:24}, rand); // different places each hour
     p.price = 5 + (p.id * 37) % 56;         // made-up price, £5 to £60
     p.bubble = (p.id * .6180339887) % 1 < .25; // one hotspot in four gets a bubble
@@ -368,12 +365,14 @@ function toast(text){
   clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('on'), 2200);
 }
 $('#locate').addEventListener('click', () => {
-  if (!goTo || !navigator.geolocation) return toast('Location is not available');
+  if (!goTo || !navigator.geolocation) return toast('Location is not available in this browser');
   toast('Finding you…');
   navigator.geolocation.getCurrentPosition(
     ({coords}) => goTo(coords.latitude, coords.longitude),
-    () => toast('Could not get your location'),
-    {timeout:10000});
+    err => toast(err.code === 1 ? 'Location is blocked: allow it in your browser settings'
+      : err.code === 3 ? 'Finding you took too long, try again'
+      : 'Your device could not find its location'),
+    {timeout:20000, maximumAge:60000});
 });
 
 // Thermal colour ramp: [intensity 0-1, red, green, blue, alpha]
