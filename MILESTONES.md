@@ -1,0 +1,136 @@
+# SNITCH: milestones to go-live
+
+Status key: [ ] not started, [~] in progress, [x] done and review passed.
+Rule: a milestone is done only when every box is ticked **and** its review gate passes.
+
+## Decisions so far
+
+- Footage is **strictly private**: shared peer to peer, never shown on the map, never stored on our servers.
+- Livestreams are moderated the way streaming platforms do it (reports, mod tools, bans).
+- Footage of a crime needs a **crime reference number** before it is shared.
+- Naming or identifying people is bannable and is in the rules.
+- Doorbell footage must comply with the terms of the product that captured it. That is the owner's responsibility.
+- The made-up stories **stay as demo data** while building. They go behind a demo switch (M0) and are removed at M11.
+- Build as far as possible on free tiers. Paid items are held back: Apple developer account, escrow and payments, SMS verification.
+
+## The loop
+
+Builder and reviewer alternate, one milestone at a time.
+
+1. **Build.** Take the next unticked milestone. Small commits to `main`, each with the secrets check from `AGENTS.md`.
+2. **Review.** A separate pass (Hermes, or a fresh review run) checks the milestone against its checklist and the standing gate below. It writes findings to `reviews/M<n>.md`. It does not edit the build.
+3. **Fix.** The builder fixes anything marked "must fix", then asks for a re-check.
+4. **Advance.** Tick the milestone and move on. If the same finding comes back twice, stop and ask the owner.
+
+Standing gate for every review: Apple HIG basics (44px targets, 11px minimum text, labels on icon buttons, reduced motion), no colour-only meaning, no secrets in the diff, nothing stored that we say we do not store, copy matches the privacy notice, works at 375x740 and 430x932 and on desktop.
+
+## M0 Foundations
+
+- [ ] `reviews/` folder and review template
+- [ ] Demo switch: all made-up stories and Ring streaks load only when `demo` is on
+- [ ] Split `index.html` data from logic if it can be done without a build step
+- [ ] Decide naming for post types and categories (bike theft, hit and run, lost property, car damage, other)
+- Review gate: demo mode looks identical to today; real mode shows an empty, inviting map
+
+## M1 Rules and policy pages
+
+- [ ] Terms of use, privacy notice, community rules as in-app pages
+- [ ] Naming ban, police-first, doorbell terms clause, 18+ only, takedown contact
+- [ ] Data retention and deletion promises written down (they become requirements for M5 and M10)
+- Review gate: every promise in the copy has a matching feature or a ticket
+
+## M2 Accounts and backend (free tier)
+
+- [ ] Pick the free backend (Supabase is the likely choice: auth, Postgres, realtime)
+- [ ] Email magic-link sign-in (free); phone verification held back
+- [ ] Profiles, row-level security, rate limits
+- [ ] Move `store` from localStorage to the backend, with a signed-out demo path
+- Review gate: row-level security tested with two accounts; no key beyond the public anon key in the page
+
+## M3 Real posts
+
+- [ ] Create, edit, expire and delete requests, offers and free posts
+- [ ] Map shows real posts, demo posts only when demo is on
+- [ ] Crime reference validation: format check, required for crime categories
+- [ ] Locations rounded for privacy until a match is accepted
+- Review gate: a post by one account shows on another account's map; reference rule enforced on the server
+
+## M4 Replies and matching
+
+- [ ] Reply to a post, requester accepts or declines
+- [ ] In-app inbox; web push notifications
+- [ ] Block and mute
+- Review gate: no way to message someone you have blocked; no contact details leak before acceptance
+
+## M5 Private peer-to-peer footage transfer
+
+- [ ] Both people connect directly (WebRTC data channel), signalling over the backend
+- [ ] End-to-end encrypted, nothing stored server-side, link expires
+- [ ] Fallback when direct connection fails (free relay quota only; flag the limit)
+- [ ] Sender sees exactly what is being sent; receiver gets a watermark and rules reminder
+- Review gate: network trace shows no footage going through our servers; failure cases handled
+
+## M6 Moderation and safety
+
+- [ ] Report buttons on posts, replies and footage
+- [ ] Simple admin page: queue, warn, remove, ban, appeal
+- [ ] Naming and number-plate patterns flagged in post text
+- [ ] Audit log of moderator actions; rate limits and spam checks
+- Review gate: a reported post can be removed and its author banned end to end
+
+## M7 Livestreams (moderated)
+
+- [ ] Go live, watch live, with a short delay so moderators can cut it
+- [ ] Report, block, kick and end-stream controls; stream rules shown before going live
+- [ ] Hard limits: viewers, length, and who can go live (verified accounts only)
+- Review gate: moderator can end a live stream within seconds; free-tier limits documented
+
+## M8 Rewards, placeholder only
+
+- [ ] Reward amounts shown as "coming soon", no money moves
+- [ ] Wallet screens clearly labelled as a preview
+- Held back: escrow and payments, until the owner funds it
+
+## M9 App polish and accessibility
+
+- [ ] Installable web app (PWA) with offline shell
+- [ ] Clear the open items in `DESIGN_REVIEW.md`
+- [ ] Keyboard and screen reader pass; reduced motion, transparency and contrast
+- [ ] Performance: first load, map frame rate with the real data volume
+- Review gate: Lighthouse and a manual screen reader run recorded in `reviews/M9.md`
+
+## M10 Security and privacy hardening
+
+- [ ] Data export and account deletion
+- [ ] Draft data-protection impact assessment (DPIA)
+- [ ] Cookie and storage notice
+- [ ] Abuse tests: spam, scraping, fake references, attempts to read other people's data
+- [ ] Secrets scan across history; key restrictions rechecked
+- Review gate: independent security checklist pass; every finding closed or accepted in writing
+
+## M11 Closed pilot
+
+- [ ] Remove demo data from the live site
+- [ ] Invite codes for one small area
+- [ ] Analytics that respect the privacy notice: match rate within 48 hours, time to first reply
+- [ ] Feedback button and a support inbox
+- Go/no-go: match rate and safety reports reviewed with the owner
+
+## M12 Go-live checklist
+
+- [ ] Solicitor review of terms, privacy notice and the reference-number rule (needs budget)
+- [ ] ICO registration
+- [ ] Moderator on call and an escalation path to the police
+- [ ] Domain, status page, backups, monitoring
+- [ ] Decide on native app and payments (needs budget): Apple developer account, escrow provider
+- Review gate: owner sign-off on every item above
+
+## What needs money or a person
+
+| Item | When |
+|---|---|
+| Solicitor review | before M12 |
+| ICO fee | before M12 |
+| SMS verification | optional, after M2 |
+| Escrow and payments provider | after the pilot |
+| Apple developer account | after the pilot |
