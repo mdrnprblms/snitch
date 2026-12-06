@@ -463,6 +463,7 @@ function renderSub(kind){
   const body = $('#subBody'); body.replaceChildren();
   const titles = {saved:'Saved', mine:'My snitches', buys:'Purchases', alerts:'Notifications', settings:'Settings', results:'Results', activity:'Activity'};
   if (POLICY[kind]) titles[kind] = POLICY[kind].title;
+  titles.signin = BACKEND.user() ? 'Your account' : 'Sign in';
   $('#subTitle').textContent = titles[kind];
   $('#subClose').dataset.go = kind === 'activity' ? 'wallet' : kind === 'results' ? 'find' : 'account';
   const note = t => body.append(mk('p', 's', t));
@@ -473,7 +474,25 @@ function renderSub(kind){
     b.addEventListener('click', () => { set(!get()); b.setAttribute('aria-checked', get()); persist(); });
     body.append(b);
   };
-  if (POLICY[kind]){
+  if (kind === 'signin'){
+    const u = BACKEND.user();
+    if (BACKEND.mode === 'local') note('Accounts are not connected yet. In this demo everything stays in your browser.');
+    else if (u){
+      note('Signed in as ' + u.email + '.');
+      const o = mk('button', 'cta', 'SIGN OUT'); o.type = 'button';
+      o.addEventListener('click', () => BACKEND.signOut().then(() => { toast('Signed out'); renderSub('signin'); }).catch(e => toast(e.message)));
+      body.append(o);
+    } else {
+      note('Enter your email and we will send you a one-time sign-in link. No password needed. You must be 18 or over.');
+      const f = mk('label', 'field wide', 'Email'); const i = mk('input'); i.type = 'email'; i.autocomplete = 'email'; i.placeholder = 'you@example.com'; f.append(i);
+      const b = mk('button', 'cta', 'EMAIL ME A LINK'); b.type = 'button';
+      b.addEventListener('click', () => {
+        if (!i.checkValidity() || !i.value) return toast('Enter a valid email address');
+        BACKEND.signIn(i.value.trim()).then(() => toast('Check your email for the sign-in link')).catch(e => toast(e.message));
+      });
+      body.append(f, b);
+    }
+  } else if (POLICY[kind]){
     const pg = POLICY[kind]; note(pg.intro);
     body.append(mk('p', 's fine', 'Draft: not yet reviewed by a solicitor.'));
     pg.parts.forEach(([h, t]) => { body.append(mk('h2', 'part', h)); note(t); });
@@ -517,6 +536,8 @@ function renderSub(kind){
 }
 function renderAccount(){
   $('#acSaved').textContent = store.saved.length ? store.saved.length + ' bookmarked' : 'Bubbles you have bookmarked';
+  $('#acWho').textContent = BACKEND.user() ? BACKEND.user().email : 'Not signed in';
+  $('#acSignin').firstChild.textContent = BACKEND.user() ? 'Your account' : 'Sign in';
   $('#acMine').textContent = store.mine.length ? store.mine.length + ' shared' : 'Videos you have shared';
   $('#acBuys').textContent = store.buys.length ? store.buys.length + ' unlocked' : 'Videos you have unlocked';
 }
@@ -812,7 +833,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closeTimer(); });
 function show(){
   const h = location.hash.slice(1);
   let seen = false; try { seen = !!sessionStorage.getItem('snitchSeen'); } catch (e) {}
-  const SUBS = ['saved','mine','buys','alerts','settings','results','activity','rules','privacy','terms'];
+  const SUBS = ['saved','mine','buys','alerts','settings','results','activity','rules','privacy','terms','signin'];
   const id = SUBS.includes(h) ? 'sub' : ['welcome','explore','submit','find','account','wallet'].includes(h) ? h : seen ? 'explore' : 'welcome';
   // the landing page is a cover over the map, so the map still loads behind it
   $$('.screen').forEach(s => s.classList.toggle('on', s.id === id || (s.id === 'explore' && id === 'welcome')));

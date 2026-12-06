@@ -41,9 +41,9 @@ Standing gate for every review: Apple HIG basics (44px targets, 11px minimum tex
 
 ## M2 Accounts and backend (free tier)
 
-- [ ] Pick the free backend (Supabase is the likely choice: auth, Postgres, realtime)
-- [ ] Email magic-link sign-in (free); phone verification held back
-- [ ] Profiles, row-level security, rate limits
+- [~] Pick the free backend: Supabase chosen; schema in supabase/schema.sql written but not run (needs the project)
+- [~] Email magic-link sign-in: code in backend.js and Account > Sign in, untested until the project exists
+- [~] Profiles, row-level security written in schema.sql; rate limits still to do
 - [ ] Move `store` from localStorage to the backend, with a signed-out demo path
 - Review gate: row-level security tested with two accounts; no key beyond the public anon key in the page
 

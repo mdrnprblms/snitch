@@ -204,7 +204,8 @@
 <section class="screen page" id="account" aria-label="Account"><div class="pagecard">
   <header class="bar"><img src="logo.webp" alt="SNITCH"><button class="round close" data-go="explore" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#x"/></svg></button></header>
   <h1>Account</h1>
-  <div class="who"><span class="ico"><svg class="i" aria-hidden="true"><use href="#user"/></svg></span><span>Demo user<small>Not signed in</small></span></div>
+  <div class="who"><span class="ico"><svg class="i" aria-hidden="true"><use href="#user"/></svg></span><span>Demo user<small id="acWho">Not signed in</small></span></div>
+  <button class="row" data-go="signin"><span id="acSignin">Sign in<small>Accounts need the backend</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <button class="row" data-go="saved"><span>Saved<small id="acSaved">Bubbles you have bookmarked</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <button class="row" data-go="mine"><span>My snitches<small id="acMine">Videos you have shared</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <button class="row" data-go="buys"><span>Purchases<small id="acBuys">Videos you have unlocked</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
@@ -237,6 +238,7 @@
 <script src="config.js"></script>
 <script src="streets.js"></script>
 <script src="policy.js"></script>
+<script src="backend.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
