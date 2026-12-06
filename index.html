@@ -28,13 +28,12 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .me{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#3d8bff;border:2px solid #fff;box-shadow:0 0 0 6px #3d8bff44}
 .round{width:42px;height:42px;border-radius:50%;display:grid;place-items:center}
 .badge{width:113px;height:28px;border-radius:14px;background:var(--paper);color:var(--ink);font-size:9px;font-weight:700;letter-spacing:.4px;display:grid;place-items:center;}
-.legend{left:20px;bottom:124px;width:182px;height:31px;border-radius:16px;background:var(--paper);color:var(--ink);font-size:9px;display:flex;align-items:center;justify-content:center;gap:8px}
-.legend i{width:85px;height:6px;border-radius:3px;background:linear-gradient(90deg,#4b2a9c,#a5289a,#e8452f,#f9a01b,#ffe94d,#fffbe6)}
 
 /* hot areas: they fade in and out in place */
 #gmap{left:0;top:0;width:100%;height:100%;background:#08080a;z-index:0}
 #explore>:not(#gmap):not(.shade){z-index:2}
 .shade{left:0;width:100%;pointer-events:none;z-index:1}
+.shade.grain{top:0;height:100%;opacity:.1;background-size:128px 128px;mix-blend-mode:normal}
 .shade.top{top:0;height:150px;background:linear-gradient(#0009,#0006 55%,#0000)}
 .shade.bottom{bottom:0;height:200px;background:linear-gradient(#0000,#0007 30%,#0007 85%,#0004)}
 .nomap{left:40px;right:40px;top:310px;text-align:center;font-size:12px;color:var(--grey)}
@@ -50,6 +49,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .ask{border:1px solid #f2f2f2}
 .ask.sale{background:#3b3a45;color:#fff;border-color:#fff}
 .ask.sale::after{border-color:#fff}
+.ask.free{background:#ffa3c2;color:#0b0a12;border-color:#ffa3c2}
 .ask>svg{width:12px;height:10px;fill:currentColor}
 .badge[hidden]{display:none}
 .gm-style .badge{position:absolute;z-index:2;margin:-42px 0 0 -56px;white-space:nowrap}
@@ -120,7 +120,7 @@ h1{font-size:2.75rem;line-height:1.02;letter-spacing:-.12rem;margin-bottom:.75re
 .round,.head{width:44px;height:44px}
 .badge{width:auto;padding:0 14px;font-size:11px}
 .gm-style .badge{margin-left:0;transform:translateX(-50%)}
-.legend,.cap{font-size:11px}
+.cap{font-size:11px}
 .ask{height:28px;padding:0 9px;font-size:13px;border-radius:12px}
 .ask::before{content:"";position:absolute;inset:-9px -6px}
 .ask .on-air,.onair{font-size:11px;line-height:13px}
@@ -132,9 +132,9 @@ h1{font-size:2.75rem;line-height:1.02;letter-spacing:-.12rem;margin-bottom:.75re
 .meta{font-size:13px}
 .go{font-size:17px}
 #toast{font-size:13px}
-#explore>.round,.legend,#explore>#sheet,#explore>#timer{background:rgba(30,28,40,.62);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid #ffffff1f}
+#explore>.round,#explore>#sheet,#explore>#timer{background:rgba(30,28,40,.62);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid #ffffff1f}
 #explore>#sheet,#explore>#timer{background:rgba(20,19,27,.84)}
-@media (prefers-reduced-transparency:reduce){#explore>.round,.legend,#explore>#sheet,#explore>#timer{background:#1b1a22;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-transparency:reduce){#explore>.round,#explore>#sheet,#explore>#timer{background:#1b1a22;-webkit-backdrop-filter:none;backdrop-filter:none}}
 .sheet:focus{outline:none}
 .clock{left:calc(50% - 28px);bottom:56px;width:56px;height:56px}
 .clock svg.i{width:26px;height:26px}
@@ -155,13 +155,35 @@ h1{font-size:2.75rem;line-height:1.02;letter-spacing:-.12rem;margin-bottom:.75re
 .foot:has(.cta){position:sticky;bottom:0;background:linear-gradient(#06001900,var(--paper) 1rem)}
 @media (max-height:760px){.foot:has(.cta) p{display:none}}
 @media (hover:hover){.round:hover,.row:hover,.place:hover,.cta:hover,.go:hover,.fab:hover,.ask:hover{filter:brightness(1.15)}}
-@media (prefers-contrast:more){:root{--grey:#d0cfd8;--line:#8a8794}#explore>.round,.legend,#explore>#sheet,#explore>#timer{background:#14131b;border-color:#fff8}}
+@media (prefers-contrast:more){:root{--grey:#d0cfd8;--line:#8a8794}#explore>.round,#explore>#sheet,#explore>#timer{background:#14131b;border-color:#fff8}}
+/* landing page */
+#welcome{z-index:5;background:var(--paper)}
+.hero{display:flex;align-items:flex-end;padding-top:1.4rem;margin-left:-.4rem}
+.hero .f{height:92px;width:auto}
+.hero .l{width:210px;height:auto;margin-left:-.5rem;margin-bottom:-.6rem}
+h1.sm{font-size:2rem;line-height:1.1;letter-spacing:-.06rem;margin-bottom:.1rem}
+.lead{font-size:.9375rem;line-height:1.45;color:#cfced6}
+.part{font-size:1.125rem;line-height:1.3;margin-top:.8rem}
+.key,.laws{display:grid;gap:1rem}
+.keyrow,.law{display:flex;gap:.9rem;align-items:center}
+.law{align-items:flex-start}
+.swatch{flex:none;width:5.6rem;display:flex;justify-content:center}
+.key .ask{position:relative;opacity:1;visibility:visible;transform:none;display:inline-flex;pointer-events:none}
+.key .ask::after{display:none}
+.heatbar{display:block;width:100%;height:8px;border-radius:4px;background:linear-gradient(90deg,#4b2a9c,#a5289a,#e8452f,#f9a01b,#ffe94d,#fffbe6)}
+.tag{flex:none;width:5.6rem;padding:.3rem 0;border-radius:8px;text-align:center;font-size:.6875rem;letter-spacing:.04rem;border:1px solid}
+.tag.yes{color:#0b0a12;background:#8fe3a8;border-color:#8fe3a8}
+.tag.warn{color:#ffd479;border-color:#ffd479}
+.tag.no{color:#ff9a8a;border-color:#ff9a8a}
+.fine{line-height:1.45}
+#explore>.info{top:170px}
 </style>
 </head>
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5h.01" stroke-width="3"/></symbol>
   <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
   <symbol id="wallet" viewBox="0 0 24 24"><path d="M19 7V5H5a2 2 0 0 0 0 4h15v11H5a2 2 0 0 1-2-2V7"/><path d="M16 14.5h.01" stroke-width="3"/></symbol>
   <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
@@ -182,6 +204,35 @@ h1{font-size:2.75rem;line-height:1.02;letter-spacing:-.12rem;margin-bottom:.75re
 <main id="phone">
 
 <!-- Explore the heat -->
+<!-- Landing: the key and where you can film -->
+<section class="screen page" id="welcome" aria-label="Welcome to SNITCH">
+  <div class="hero"><img class="f" src="figure.webp" alt=""><img class="l" src="logo.webp" alt="SNITCH"></div>
+  <p class="eyebrow">LONDON, LIVE</p>
+  <h1 class="sm">See what’s happening, right now.</h1>
+  <p class="s lead">Hotspots show where people are asking for, selling or giving away a snitch: a quick video or photo of a place, right now.</p>
+
+  <h2 class="part">How to read the map</h2>
+  <div class="card key">
+    <div class="keyrow"><span class="swatch"><i class="heatbar"></i></span><span class="s"><b class="t">Heat</b>Brighter means more is happening. Drag the clock to see other hours.</span></div>
+    <div class="keyrow"><span class="swatch"><span class="ask">? <span>£9</span></span></span><span class="s"><b class="t">Wanted</b>Someone will pay you for a snitch of this place.</span></div>
+    <div class="keyrow"><span class="swatch"><span class="ask sale"><svg viewBox="0 0 12 10" aria-hidden="true"><rect y="1" width="8" height="8" rx="1.5"/><path d="M9 4l3-2v6L9 6Z"/></svg> <span>£27</span></span></span><span class="s"><b class="t">For sale</b>Footage someone already has. You can buy it.</span></div>
+    <div class="keyrow"><span class="swatch"><span class="ask free"><svg viewBox="0 0 12 10" aria-hidden="true"><path d="M6 9.3C1 6 .4 3.5 2 2.1 3.3 1 5 1.5 6 3 7 1.5 8.7 1 10 2.1c1.6 1.4 1 3.9-4 7.2Z"/></svg> <span>FREE</span></span></span><span class="s"><b class="t">Free</b>A favour, a giveaway or a meet-cute. Always free.</span></div>
+  </div>
+
+  <h2 class="part">Where you can film</h2>
+  <div class="card laws">
+    <div class="law"><b class="tag yes">YES</b><div><b class="t">Public places</b><span class="s">Streets, parks, squares and bridges. You can film people there without asking, and buildings you can see from the pavement.</span></div></div>
+    <div class="law"><b class="tag warn">ASK FIRST</b><div><b class="t">Private places open to the public</b><span class="s">Starbucks and other cafés, shops, pubs, shopping centres, museums, hospitals and university campuses. The owner makes the rules and can tell you to stop or leave.</span></div></div>
+    <div class="law"><b class="tag no">NO</b><div><b class="t">Anywhere people expect privacy</b><span class="s">Toilets, changing rooms and inside homes, including through windows. Never film up or under clothing. Courts do not allow cameras inside.</span></div></div>
+    <div class="law"><b class="tag no">NO</b><div><b class="t">Targeting one person</b><span class="s">Following, watching or repeatedly filming someone is harassment, even in public. If anyone asks you to stop, stop.</span></div></div>
+  </div>
+  <p class="s fine">This is the law in England and Wales; Scotland and Northern Ireland differ in places. It is general information, not legal advice. Posting or selling footage of people you can identify also brings privacy and data-protection duties.</p>
+
+  <div class="foot">
+    <button class="cta" id="enter">I understand, show the map<svg class="i" aria-hidden="true"><use href="#arrow"/></svg></button>
+  </div>
+</section>
+
 <section class="screen on" id="explore" aria-label="Explore the heat">
   <img class="abs figure" src="figure.webp" alt="">
   <img class="logo" src="logo.webp" alt="SNITCH">
@@ -191,6 +242,8 @@ h1{font-size:2.75rem;line-height:1.02;letter-spacing:-.12rem;margin-bottom:.75re
   <div class="abs" id="gmap" role="region" aria-label="Map of London hotspots"></div>
   <div class="abs shade top"></div>
   <div class="abs shade bottom"></div>
+  <div class="abs shade grain" id="grain" aria-hidden="true"></div>
+  <button class="abs round locate info" data-go="welcome" aria-label="Map key and filming rules"><svg class="i" aria-hidden="true"><use href="#info"/></svg></button>
   <button class="abs round locate" id="locate" aria-label="Use my location"><svg class="i"><use href="#locate"/></svg></button>
   <div class="abs sheet" id="sheet" role="dialog" aria-labelledby="sheetTitle" tabindex="-1" hidden>
     <button class="abs round shut" id="shut" aria-label="Close details"><svg class="i"><use href="#x"/></svg></button>
@@ -209,7 +262,6 @@ h1{font-size:2.75rem;line-height:1.02;letter-spacing:-.12rem;margin-bottom:.75re
     <button class="go" id="liveBtn" hidden>Back to live</button>
   </div>
   <div class="abs badge" id="badge" hidden>HIGH INTEREST</div>
-  <div class="abs legend">LOW<i></i>HIGH</div>
   <button class="abs fab find" data-go="find" aria-label="Find a snitch"><svg class="shape" viewBox="0 0 62 57" aria-hidden="true"><path d="M16 0H46C55 0 62 7 62 16V34C62 43 55 50 46 50H16L2 56.6Q0 57.4 0 55V16C0 7 7 0 16 0Z"/></svg><span>?</span></button>
   <button class="abs fab add" data-go="submit" aria-label="Submit a snitch"><svg class="shape" viewBox="0 0 62 57" aria-hidden="true"><path transform="matrix(-1 0 0 1 62 0)" d="M16 0H46C55 0 62 7 62 16V34C62 43 55 50 46 50H16L2 56.6Q0 57.4 0 55V16C0 7 7 0 16 0Z"/></svg><svg class="i"><use href="#plus"/></svg></button>
   <button class="abs round clock" id="clockBtn" aria-label="Choose a time" aria-haspopup="dialog" aria-expanded="false"><svg class="i"><use href="#clk"/></svg></button>
@@ -321,6 +373,20 @@ const REQUESTS = [
   ['Did the fox come back to the bins?', 'I am emotionally invested. Video if you can.'],
   ['Is the cash machine working?', 'The last three were not. Morale is low.']
 ];
+const MEETS = [
+  ['To the person with the red umbrella at Waterloo', 'We dodged the same puddle and laughed. Message me a selfie so I know it is you.'],
+  ['Blue bobble hat, Borough Market, 12:40', 'You let me have the last pastry. I owe you a coffee. Send a selfie to confirm.'],
+  ['Cyclist who waved at the bus stop', 'Yellow helmet, excellent grin. Say hi with a selfie.'],
+  ['We both reached for the last oat milk', 'Soho Tesco Metro. You said "after you". Send a selfie and I will believe you.'],
+  ['Violinist on the Northern line', 'You smiled at me during the slow part. Message me with a selfie.'],
+  ['Person who held the lift at the Barbican', 'I was carrying far too many plants. Send a selfie so I know it is you.'],
+  ['Spaniel on Hampstead Heath', 'Your dog stole my sandwich and my heart. Owner, send a selfie.'],
+  ['Open mic, clapping louder than anyone', 'I was in the green jumper. Send a selfie to confirm.'],
+  ['Brick Lane bagel queue', 'We argued about salt beef and I lost. Rematch? Selfie first.'],
+  ['Top deck of the 38 to Hackney', 'You lent me your umbrella and I still have it. Send a selfie to claim it.'],
+  ['Camden Lock, you dropped a glove', 'I kept it. Message me a selfie and describe the glove.'],
+  ['The bench by the Serpentine', 'We shared a bench and no words. Let us fix that. Selfie to confirm.']
+];
 const SALES = [
   ['Just witnessed a phone snatching', 'Footage for your crime report. Moped plate partly visible.'],
   ['Be in this Wetherspoons: alibi photo', 'A pint, a sticky table and the time on the wall.'],
@@ -352,8 +418,12 @@ for (let lat = LONDON.south; lat < LONDON.north; lat += .003)
     p.bubble = (p.id * .6180339887) % 1 < .25; // one hotspot in four gets a bubble
     // half the bubbles ask for a snitch (white), half sell one (grey)
     const mixed = Math.abs(Math.sin((p.id + 1) * 12.9898) * 43758.5453) % 1; // unrelated to the bubble pick
+    p.meet = Math.abs(Math.sin((p.id + 1) * 78.233) * 12543.5453) % 1 < .2;   // free meet-cutes
+    p.gift = !p.meet && Math.abs(Math.sin((p.id + 1) * 39.346) * 24634.6345) % 1 < .25; // free footage and free favours
+    p.free = p.meet || p.gift;
     p.sale = mixed < .5;
-    const list = p.sale ? SALES : REQUESTS;
+    if (p.free) p.price = 0;
+    const list = p.meet ? MEETS : p.sale ? SALES : REQUESTS;
     p.story = list[Math.floor(mixed * 9973) % list.length];
     SPOTS.push(p);
   }
@@ -365,6 +435,19 @@ function heatAt(p, h){
   return roll < odds ? .45 + .55*(1 - roll/odds) : 0;
 }
 
+
+// film grain: random light and dark specks, drawn once and tiled at half size so it stays fine on sharp screens
+{
+  const c = Object.assign(document.createElement('canvas'), {width:256, height:256}), g = c.getContext('2d');
+  const img = g.createImageData(256, 256);
+  for (let i = 0; i < img.data.length; i += 4){
+    const light = Math.random() < .5;
+    img.data[i] = img.data[i+1] = img.data[i+2] = light ? 255 : 0;
+    img.data[i+3] = 40 + Math.random()*215;
+  }
+  g.putImageData(img, 0, 0);
+  $('#grain').style.backgroundImage = 'url(' + c.toDataURL() + ')';
+}
 
 let hour = 23, refresh = () => {}, goTo = null;
 
@@ -429,18 +512,19 @@ function drawHeat(canvas, blobs){
   g.putImageData(img,0,0);
 }
 
+const HEART = new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 10"><path d="M6 9.3C1 6 .4 3.5 2 2.1 3.3 1 5 1.5 6 3 7 1.5 8.7 1 10 2.1c1.6 1.400 1 3.900-4 7.200Z"/></svg>', 'image/svg+xml').documentElement;
 const CAMERA = new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 10"><rect y="1" width="8" height="8" rx="1.5"/><path d="M9 4l3-2v6L9 6Z"/></svg>', 'image/svg+xml').documentElement;
 
 let openSpot = null, opener = null;
 function openSheet(p){
   openSpot = p;
-  $('#sheetKind').textContent = p.sale ? 'FOR SALE' : 'SNITCH WANTED';
+  $('#sheetKind').textContent = p.meet ? 'MEET CUTE · FREE' : p.free ? (p.sale ? 'FREE FOOTAGE' : 'FREE FAVOUR') : p.sale ? 'FOR SALE' : 'SNITCH WANTED';
   $('#sheetTitle').textContent = p.story[0];
   $('#sheetText').textContent = p.story[1];
   $('#sheetLive').hidden = hour !== 23;
   const time = String(hour).padStart(2,'0') + ':' + String((p.id * 17) % 60).padStart(2,'0');
-  $('#sheetMeta').textContent = (p.sale ? 'Filmed ' : 'Asked ') + 'today at ' + time + ' · ' + (p.sale ? 'Price ' : 'Reward ') + '£' + p.price;
-  $('#sheetGo').textContent = (p.sale ? 'Buy this snitch for £' : 'Send a snitch and earn £') + p.price;
+  $('#sheetMeta').textContent = p.meet ? 'Posted today at ' + time + ' · Free to reply' : p.free ? (p.sale ? 'Filmed ' : 'Asked ') + 'today at ' + time + ' · Free' : (p.sale ? 'Filmed ' : 'Asked ') + 'today at ' + time + ' · ' + (p.sale ? 'Price ' : 'Reward ') + '£' + p.price;
+  $('#sheetGo').textContent = p.meet ? 'Reply with a selfie' : p.free ? (p.sale ? 'Get this snitch for free' : 'Send a snitch, no reward') : (p.sale ? 'Buy this snitch for £' : 'Send a snitch and earn £') + p.price;
   closeTimer();
   opener = document.activeElement;
   $('#sheet').hidden = false;
@@ -457,9 +541,11 @@ $('#sheet').addEventListener('pointerdown', e => swipeFrom = e.clientY);
 $('#sheet').addEventListener('pointerup', e => { if (swipeFrom !== null && e.clientY - swipeFrom > 60) closeSheet(); swipeFrom = null; });
 addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 $('#sheetGo').addEventListener('click', () => {
-  const sale = openSpot && openSpot.sale;
+  const spot = openSpot, sale = spot && spot.sale;
   closeSheet();
-  if (sale) toast('Demo only: nothing was bought');
+  if (spot && spot.meet) toast('Demo only: no message was sent');
+  else if (spot && spot.free && sale) toast('Demo only: nothing was downloaded');
+  else if (sale) toast('Demo only: nothing was bought');
   else location.hash = 'submit';
 });
 
@@ -514,11 +600,16 @@ function loadGoogleMap(key){
     const make = p => {
       const ask = Object.assign(document.createElement('button'), {type:'button', className:'ask'});
       ask.innerHTML = `<span class="on-air"><svg viewBox="0 0 22 18"><circle cx="11" cy="9" r="2.6" fill="currentColor" stroke="none"/><path d="M7 5a6 6 0 0 0 0 8m8-8a6 6 0 0 1 0 8M4 2a10 10 0 0 0 0 14M18 2a10 10 0 0 1 0 14"/></svg>LIVE</span>? <span>£${p.price}</span>`;
-      if (p.sale){
+      if (p.free){
+        ask.classList.add('free');
+        if (p.meet) ask.childNodes[1].replaceWith(HEART.cloneNode(true), ' ');
+        else if (p.sale) ask.childNodes[1].replaceWith(CAMERA.cloneNode(true), ' ');
+        ask.lastElementChild.textContent = 'FREE';
+      } else if (p.sale){
         ask.classList.add('sale');
         ask.childNodes[1].replaceWith(CAMERA.cloneNode(true), ' ');
       }
-      ask.setAttribute('aria-label', `${p.sale ? 'For sale' : 'Wanted'}, £${p.price}: ${p.story[0]}`);
+      ask.setAttribute('aria-label', `${p.meet ? 'Free meet-cute' : p.free ? (p.sale ? 'Free footage' : 'Free favour') : p.sale ? 'For sale' : 'Wanted'}, ${p.free ? 'free' : '£' + p.price}: ${p.story[0]}`);
       ask.addEventListener('click', () => openSheet(p));
       google.maps.OverlayView.preventMapHitsFrom(ask);
       overlay.getPanes().floatPane.append(ask);
@@ -638,9 +729,14 @@ $('#timerShut').addEventListener('click', closeTimer);
 addEventListener('keydown', e => { if (e.key === 'Escape') closeTimer(); });
 
 function show(){
-  const id = ['submit','find','account','wallet'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'explore';
-  $$('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  const h = location.hash.slice(1);
+  let seen = false; try { seen = !!sessionStorage.getItem('snitchSeen'); } catch (e) {}
+  const id = ['welcome','explore','submit','find','account','wallet'].includes(h) ? h : seen ? 'explore' : 'welcome';
+  // the landing page is a cover over the map, so the map still loads behind it
+  $$('.screen').forEach(s => s.classList.toggle('on', s.id === id || (s.id === 'explore' && id === 'welcome')));
+  if (id === 'welcome') $('#welcome').scrollTop = 0;
 }
+$('#enter').addEventListener('click', () => { try { sessionStorage.setItem('snitchSeen', '1'); } catch (e) {} location.hash = 'explore'; });
 $$('[data-go]').forEach(b => b.addEventListener('click', () => location.hash = b.dataset.go));
 addEventListener('hashchange', show);
 
