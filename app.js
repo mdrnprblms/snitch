@@ -1,0 +1,874 @@
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const mk = (tag, cls, text) => Object.assign(document.createElement(tag), {className:cls || '', textContent:text || ''});
+// everything you do in the demo (balance, saved bubbles, your own snitches) lives in this browser only
+const store = {balance:24, saved:[], mine:[], buys:[], acts:[], done:[], alerts:{busy:true, replies:true, price:false}, prefs:{soft:false, noring:false}};
+try { Object.assign(store, JSON.parse(localStorage.getItem('snitchState') || '{}')); } catch (e) {}
+const persist = () => { try { localStorage.setItem('snitchState', JSON.stringify(store)); } catch (e) {} };
+// demo data (made-up bubbles and Ring streets) is on unless switched off in Map options; off shows only real posts
+const DEMO = store.prefs.demo !== false;
+const money = v => (v < 0 ? '-' : '') + '£' + Math.abs(v).toFixed(2);
+const logAct = (text, amt) => { store.acts.unshift({text, amt, at:Date.now()}); store.acts.length = Math.min(store.acts.length, 50); persist(); };
+
+// Illustrative model of how often petty crime happens in each hour (00 to 23). Not real data.
+const DAY   = [.22,.16,.12,.09,.07,.08,.13,.24,.40,.52,.64,.76,.88,.92,.95,1,.98,.94,.84,.70,.56,.46,.36,.28];
+const NIGHT = [.85,.70,.52,.36,.22,.13,.11,.14,.20,.25,.30,.36,.44,.46,.48,.54,.62,.72,.80,.86,.92,.96,1,.97];
+const CITY  = DAY.map((v,i) => v*.65 + NIGHT[i]*.35);
+
+const LONDON = {south:51.38, north:51.62, west:-0.35, east:0.12};
+const UK = {south:49.9, north:60.9, west:-8.3, east:1.9};
+// London plus the UK's other big cities: each gets its own patch of hotspots (all made up)
+const CITIES = [
+  {name:'London', lat:51.513, lng:-0.134, box:LONDON},
+  {name:'Manchester', lat:53.481, lng:-2.243}, {name:'Birmingham', lat:52.480, lng:-1.898}, {name:'Edinburgh', lat:55.953, lng:-3.189},
+  {name:'Glasgow', lat:55.861, lng:-4.251}, {name:'Liverpool', lat:53.408, lng:-2.991}, {name:'Leeds', lat:53.800, lng:-1.549},
+  {name:'Bristol', lat:51.454, lng:-2.588}, {name:'Newcastle', lat:54.978, lng:-1.617}, {name:'Sheffield', lat:53.381, lng:-1.470},
+  {name:'Cardiff', lat:51.481, lng:-3.179}, {name:'Nottingham', lat:52.954, lng:-1.150}, {name:'Brighton', lat:50.822, lng:-0.137},
+  {name:'Belfast', lat:54.597, lng:-5.930}, {name:'Oxford', lat:51.752, lng:-1.258}, {name:'Cambridge', lat:52.205, lng:0.119}
+];
+CITIES.forEach(c => { c.box ||= {south:c.lat-.04, north:c.lat+.04, west:c.lng-.065, east:c.lng+.065}; });
+const inUK = (lat, lng) => lat > UK.south && lat < UK.north && lng > UK.west && lng < UK.east;
+const cityAt = (lat, lng) => CITIES.reduce((best, c) => {
+  const d = Math.hypot(lat - c.lat, (lng - c.lng)*.62);
+  return d < best.d ? {c, d} : best;
+}, {c:CITIES[0], d:1e9}).c;
+// Busier town centres [lat, lng]; spots are a little more likely near them
+const CENTRES = [[51.513,-0.134],[51.515,-0.176],[51.539,-0.143],[51.531,-0.123],[51.517,-0.082],[51.527,-0.078],
+  [51.546,-0.055],[51.542,-0.003],[51.505,-0.019],[51.503,-0.113],[51.474,-0.069],[51.462,-0.115],[51.462,-0.168],
+  [51.492,-0.223],[51.505,-0.224],[51.509,-0.196],[51.565,-0.106],[51.582,-0.099],[51.462,-0.010],[51.422,-0.208],
+  [51.461,-0.303],[51.513,-0.304],[51.556,-0.282],[51.590,-0.017],[51.559,0.071],[51.406,0.015],[51.427,-0.128]];
+
+CITIES.slice(1).forEach(c => CENTRES.push([c.lat, c.lng], [c.lat + .004, c.lng + .008], [c.lat - .006, c.lng - .007]));
+
+// Made-up bubble stories for the demo: [headline, detail]
+const REQUESTS = [
+  ['Is my girlfriend really out with her friends at this bar?', 'She said "quiet one with the girls". A 10 second video please.'],
+  ['Is this shop really open 24 hours?', 'The sign says yes. I have been burned before.'],
+  ['Does this M&S have any cornflake cookies left?', 'Or have they sold out already? This is urgent.'],
+  ['How long is the queue for the new bakery?', 'If it is past the corner I am staying in bed.'],
+  ['Is the pub garden actually sunny right now?', 'Photo of the tables please. Bonus for a free one.'],
+  ['Has my ex really joined that gym?', 'Asking for completely normal reasons.'],
+  ['Is the busker still doing Wonderwall?', 'I need to know before I walk past.'],
+  ['Is my car still where I left it?', 'Silver hatchback, one wing mirror, lots of hope.'],
+  ['Are the Christmas lights on yet?', 'Not travelling across town for a dark street.'],
+  ['Is there a free table by the window?', 'First date. I would like to look like I planned it.'],
+  ['Did the fox come back to the bins?', 'I am emotionally invested. Video if you can.'],
+  ['Is the cash machine working?', 'The last three were not. Morale is low.']
+];
+const MEETS = [
+  ['To the person with the red umbrella at Waterloo', 'We dodged the same puddle and laughed. Message me a selfie so I know it is you.'],
+  ['Blue bobble hat, Borough Market, 12:40', 'You let me have the last pastry. I owe you a coffee. Send a selfie to confirm.'],
+  ['Cyclist who waved at the bus stop', 'Yellow helmet, excellent grin. Say hi with a selfie.'],
+  ['We both reached for the last oat milk', 'Soho Tesco Metro. You said "after you". Send a selfie and I will believe you.'],
+  ['Violinist on the Northern line', 'You smiled at me during the slow part. Message me with a selfie.'],
+  ['Person who held the lift at the Barbican', 'I was carrying far too many plants. Send a selfie so I know it is you.'],
+  ['Spaniel on Hampstead Heath', 'Your dog stole my sandwich and my heart. Owner, send a selfie.'],
+  ['Open mic, clapping louder than anyone', 'I was in the green jumper. Send a selfie to confirm.'],
+  ['Brick Lane bagel queue', 'We argued about salt beef and I lost. Rematch? Selfie first.'],
+  ['Top deck of the 38 to Hackney', 'You lent me your umbrella and I still have it. Send a selfie to claim it.'],
+  ['Camden Lock, you dropped a glove', 'I kept it. Message me a selfie and describe the glove.'],
+  ['The bench by the Serpentine', 'We shared a bench and no words. Let us fix that. Selfie to confirm.']
+];
+const SALES = [
+  ['Just witnessed a phone snatching', 'Footage for your crime report. Moped plate partly visible.'],
+  ['Be in this Wetherspoons: alibi photo', 'A pint, a sticky table and the time on the wall.'],
+  ['Man walking a very small pig', 'You will not believe it without the video.'],
+  ['Bus clipped a parked car', 'Clear view of both, useful for an insurance claim.'],
+  ['Proposal outside the theatre', 'Is this you? I got the whole thing.'],
+  ['Seagull steals an entire kebab', 'Full robbery, start to finish, in slow motion.'],
+  ['Street magician drops all the cards', 'The trick is ruined. The footage is perfect.'],
+  ['Queue for the pop-up right now', 'Fresh video so you can decide whether to bother.'],
+  ['Bike thief caught on camera', 'For the owner of the red bike by the railings.'],
+  ['Celebrity lookalike buying crisps', 'Could be them. Could be their cousin. You decide.'],
+  ['Fire engines on the high street', 'Photos of what is going on and which road is shut.'],
+  ['Your mate fell asleep on the bench', 'He is fine. The photo is priceless.']
+];
+
+// Seeded so the same places light up for every visitor
+let seed = 7;
+const rand = () => (seed = seed * 48271 % 2147483647) / 2147483647;
+const RINGS_ASK = [
+  ['Ring footage of the street, 01:00 to 03:00', 'Someone tried my car door last night. Any doorbell camera facing the road would help.'],
+  ['Parcel stolen from a porch', 'Looking for doorbell footage along the whole street around 14:00 yesterday.'],
+  ['Hit and run on the corner', 'Wing mirror and a lot of swearing. Any camera that caught the car, please.'],
+  ['Who keeps leaving the bins in the road?', 'A neighbourhood mystery. Doorbell footage from Tuesday night welcome.'],
+  ['Fox or burglar? Need footage', 'Something knocked over the recycling at 03:15. Ring owners, help.'],
+  ['Lost cat: any Ring sightings?', 'Ginger, answers to nothing. Last seen heading down this street.'],
+  ['Delivery says delivered, I say no', 'Need doorbell footage of my doorstep, 11:00 to 13:00.'],
+  ['Bike stolen from a front garden', 'Any doorbell camera pointing at the road on Saturday evening.'],
+  ['Who parked across my drive?', 'Neighbours with Ring cameras, I would owe you a coffee.'],
+  ['Alleged ghost on the porch', 'Footage from last night at 03:33 needed. For research.'],
+  ['Skip left in the road, who put it there?', 'The council is asking. Footage from Friday would settle it.'],
+  ['Same parcel thief, different street?', 'Looking for the same hoodie on this street between 09:00 and 12:00.']
+];
+const RINGS_SALE = [
+  ['Ring: car break-in caught on camera', 'Two people, a hoodie, 90 seconds. Good for a police report.'],
+  ['Ring: catalytic converter theft', 'Clear footage of the van and the thieves. Reference number ready.'],
+  ['Ring: wing mirror hit and run', 'Number plate visible. Yours if it was your car.'],
+  ['Ring: parcel thief at 14:12', 'Walks up, takes it, strolls off. Whistling.'],
+  ['Ring: fox robs a pizza box', 'Full heist. No pizza survived.'],
+  ['Ring: bike stolen from the front garden', 'Clear footage of the bike and a partial face.'],
+  ['Ring: a van scrapes the wall', 'Slow, painful and completely on camera.'],
+  ['Ring: someone tried every car door', 'Walks the whole street, seven cars, 02:40. Useful for insurance.'],
+  ['Ring: the 03:33 ghost, explained', 'It was a moth. Brilliant footage though.'],
+  ['Ring: delivery driver does a flip', 'Unharmed and unbothered. Please be kind.'],
+  ['Ring: Amazon van reverses into a bin', 'Bin lost. Dignity lost. Footage kept.'],
+  ['Ring: the whole street, Friday night', 'Eleven doorbells, one long evening. Available as a bundle.']
+];
+
+const BROAD_ASK = [
+  ['A street band playing Oasis, somewhere near here', 'Heard it, did not see it. Any footage from this area this afternoon?'],
+  ['Which pub around here has the match on?', 'Anywhere in this area with a big screen and a free seat. Photos welcome.'],
+  ['Anyone seen a runaway pigeon in this area?', 'White, one foot, possibly named Gerald. Last seen heading this way.'],
+  ['Is the whole area gridlocked right now?', 'Footage of traffic anywhere around here before I leave the house.'],
+  ['Where did the fireworks come from?', 'Somewhere in this neighbourhood, about 21:00. Any video that shows the sky.'],
+  ['Is the high street still flooded?', 'Somewhere around here the road was under water. Photos please.'],
+  ['Anyone filming the sunset around here?', 'The best view anywhere in this area. I will pay for a good one.'],
+  ['Where is the farmers market today?', 'Somewhere around here, I am told. A quick video of the stalls will do.']
+];
+const BROAD_SALE = [
+  ['Dashcam: a car cuts in somewhere around here', 'I know roughly the area and the time, not the exact spot. Useful for a claim.'],
+  ['Drone shots of the whole neighbourhood', 'Golden hour, entirely over this area. Yours for a small fee.'],
+  ['Bus clips of the high street and beyond', 'A slow ride through this area at rush hour, filmed from the top deck.'],
+  ['Marathon crowd, somewhere along here', 'Hundreds of people, one banner. Exact spot unclear.'],
+  ['A very loud parade, location approximate', 'Heard it for an hour across the area. Video included.'],
+  ['Street party: roughly this neighbourhood', 'Bunting, a bouncy castle and a long speech. Good for a keepsake.'],
+  ['Cyclist head-cam of the area', 'A full loop of this neighbourhood at dusk. One close call.'],
+  ['Whole-area timelapse, clouds to sunset', 'Shot from a roof somewhere around here. No people, only weather.']
+];
+
+// how busy the area is: a little higher near town centres
+const nearness = (lat, lng) => Math.max(...CENTRES.map(c => Math.exp(-(((lat-c[0])/.009)**2 + ((lng-c[1])/.014)**2))));
+
+// what a bubble is: wanted or for sale, paid or free, ordinary or Ring
+function describe(p, ring, broad){
+  const mixed = Math.abs(Math.sin((p.id + 1) * 12.9898) * 43758.5453) % 1;
+  p.meet = !ring && !broad && Math.abs(Math.sin((p.id + 1) * 78.233) * 12543.5453) % 1 < .2;                 // free meet-cutes
+  p.gift = !p.meet && Math.abs(Math.sin((p.id + 1) * 39.346) * 24634.6345) % 1 < (ring ? .15 : .25); // free footage and free favours
+  p.free = p.meet || p.gift;
+  p.sale = mixed < .5;
+  p.price = p.free ? 0 : 5 + (p.id * 37) % 56;       // made-up price, £5 to £60
+  const list = ring ? (p.sale ? RINGS_SALE : RINGS_ASK) : broad ? (p.sale ? BROAD_SALE : BROAD_ASK) : p.meet ? MEETS : p.sale ? SALES : REQUESTS;
+  p.story = list[Math.floor(mixed * 9973) % list.length];
+}
+
+// Seeded so the same places light up for every visitor
+const SPOTS = [];
+const STREETS = {};   // real road centrelines for the Ring streaks, filled in below
+// Ring streets that follow real roads (OpenStreetMap main roads, snapped once offline): id -> [lat, lng, then steps], in 1e-5 degrees
+for (const id in STREETS_PACKED){
+  const a = STREETS_PACKED[id]; let la = a[0], ln = a[1];
+  const pts = [[la/1e5, ln/1e5]];
+  for (let i = 2; i < a.length; i += 2){ la += a[i]; ln += a[i+1]; pts.push([la/1e5, ln/1e5]); }
+  STREETS[id] = pts;
+}
+let n = 0;
+function seedArea(B, scale){
+for (let lat = B.south; lat < B.north; lat += .003)
+  for (let lng = B.west; lng < B.east; lng += .0048){
+    n++;
+    if ((n * .6180339887) % 1 >= .35*scale) continue;   // a hotspot only exists where there is a bubble
+    const p = {id:SPOTS.length, lat:lat + (rand()-.5)*.0026, lng:lng + (rand()-.5)*.0042, bubble:true};
+    p.chance = .22 + .16*nearness(p.lat, p.lng);     // how readily it becomes a hotspot
+    p.curve = rand() < .35 ? NIGHT : DAY;
+    p.size = .48 + .32*rand();
+    p.rolls = Array.from({length:24}, rand);         // different places each hour
+    p.broad = Math.abs(Math.sin((p.id + 1) * 91.17) * 31415.9265) % 1 < .16;
+    if (p.broad){ p.size = 1.7 + .9*rand(); p.fall = .8; p.chance = .3 + .25*nearness(p.lat, p.lng); }   // a broad area, not a point
+    describe(p, false, p.broad);
+    SPOTS.push(p);
+  }
+
+// Ring streets: a streak of heat along a street (some long), or a patch across an area, with one bubble in the middle
+for (let lat = B.south; lat < B.north; lat += .012)
+  for (let lng = B.west; lng < B.east; lng += .016){
+    if (rand() > .55) continue;
+    const roll = rand(), area = roll < .15, wide = !area && roll < .4;
+    const a = [0, 90, 35, 125, 60, 150][Math.floor(rand()*6)] * Math.PI/180;
+    const half = wide ? 5 + Math.floor(rand()*4) : 2 + Math.floor(rand()*2), step = wide ? .0013 : .0009;
+    const lead = {id:SPOTS.length, lat:lat + rand()*.012, lng:lng + rand()*.016, ring:true, bubble:true, size:area ? .8 : wide ? .6 : .5};
+    Object.assign(lead, {half, step, area});
+    lead.chance = .45 + .2*nearness(lead.lat, lead.lng);
+    lead.curve = rand() < .7 ? NIGHT : DAY;       // most break-ins happen after dark
+    lead.rolls = Array.from({length:24}, rand);
+    describe(lead, true);
+    SPOTS.push(lead);
+    const follower = (dLat, dLng, size, fall) => SPOTS.push({id:SPOTS.length, lat:lead.lat + dLat, lng:lead.lng + dLng/.62, ring:true, bubble:false,
+      size, chance:lead.chance, curve:lead.curve, rolls:lead.rolls, sid:lead.id, fall});
+    if (area){
+      for (let i = 0; i < 16; i++){
+        const angle = rand()*2*Math.PI, d = .0012 + rand()*.0038;
+        follower(Math.sin(angle)*d, Math.cos(angle)*d, .5 + .25*rand(), 1 - .55*d/.005);
+      }
+    } else if (STREETS[lead.id]){
+      // follow the real road: the lead sits mid-road and the heat runs along its actual shape
+      const road = STREETS[lead.id];
+      lead.lat = road[half][0]; lead.lng = road[half][1];
+      for (let j = -half; j <= half; j++)
+        if (j) SPOTS.push({id:SPOTS.length, lat:road[j + half][0], lng:road[j + half][1], ring:true, bubble:false,
+          size:wide ? .5 : .42, chance:lead.chance, curve:lead.curve, rolls:lead.rolls, sid:lead.id, fall:1 - .45*Math.abs(j)/(half + 1)});
+    } else {
+      for (let j = -half; j <= half; j++)
+        if (j) follower(Math.sin(a)*step*j, Math.cos(a)*step*j, wide ? .5 : .42, 1 - .45*Math.abs(j)/(half + 1));
+    }
+  }
+}
+if (DEMO) CITIES.forEach((c, i) => seedArea(c.box, i ? .8 : 1));
+// snitches you posted: always on, kept in this browser
+const mineSpot = m => ({id:m.id, lat:m.lat, lng:m.lng, bubble:true, mine:true, size:.6, chance:1, curve:NIGHT, rolls:Array(24).fill(0),
+  sale:m.sale, free:m.free, gift:m.free, price:m.price, story:[m.title, 'Posted by you from ' + m.city + '. Demo only.']});
+store.mine.forEach(m => SPOTS.push(mineSpot(m)));
+const spotById = id => SPOTS.find(p => p.id === id);
+const kindOf = p => p.ring ? 'Ring doorbell' : p.meet ? 'Meet cute' : p.free ? (p.sale ? 'Free footage' : 'Free favour') : p.sale ? 'For sale' : 'Wanted';
+// which bubbles the filter chips and settings let through
+let filter = 'all';
+const visible = p => {
+  const q = p.sid != null ? SPOTS[p.sid] : p;
+  if (store.prefs.noring && q.ring) return false;
+  return filter === 'all' || (filter === 'ring' ? !!q.ring : filter === 'free' ? !!q.free : filter === 'sale' ? q.sale && !q.free : !q.sale && !q.free);
+};
+// 0 = quiet, otherwise how strong the spot is at that hour
+function heatAt(p, h){
+  const odds = p.chance * p.curve[h];
+  // one roll covers up to three hours, so spots linger rather than all changing at once
+  const roll = p.rolls[Math.floor((h + (p.sid ?? p.id)%3) / 3)];
+  return roll < odds ? (.45 + .55*(1 - roll/odds)) * (p.fall || 1) : 0;   // street spots share their lead's roll
+}
+
+
+// film grain: random light and dark specks, drawn once and tiled at half size so it stays fine on sharp screens
+{
+  const c = Object.assign(document.createElement('canvas'), {width:256, height:256}), g = c.getContext('2d');
+  const img = g.createImageData(256, 256);
+  for (let i = 0; i < img.data.length; i += 4){
+    const light = Math.random() < .5;
+    img.data[i] = img.data[i+1] = img.data[i+2] = light ? 255 : 0;
+    img.data[i+3] = 40 + Math.random()*215;
+  }
+  g.putImageData(img, 0, 0);
+  $('#grain').style.backgroundImage = 'url(' + c.toDataURL() + ')';
+  const c2 = document.createElement('canvas'); c2.width = c.width; c2.height = c.height;   // same grain, pre-faded, for the landing page
+  const g2 = c2.getContext('2d'); g2.globalAlpha = .1; g2.drawImage(c, 0, 0);
+  $('#welcome').style.setProperty('--grain', 'url(' + c2.toDataURL() + ')');
+}
+
+let hour = 23, refresh = () => {}, goTo = null, setTransport = null, transportOn = false;
+let pendingFly = null, flyTo = (lat, lng, z) => { pendingFly = [lat, lng, z]; }, mapCentre = () => ({lat:CITIES[0].lat, lng:CITIES[0].lng}), redraw = () => {}, applyLook = () => {};
+let area = CITIES[0], replyTo = null;
+const setArea = c => { area = c; $$('.areaName').forEach(e => e.textContent = c.name); };
+
+function toast(text){
+  const t = $('#toast');
+  t.textContent = text; t.classList.add('on');
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('on'), 2200);
+}
+// the map options popup: what to show, plus public transport
+const syncLayers = () => $('#layersBtn').setAttribute('aria-pressed', filter !== 'all' || transportOn);
+$('#layersBtn').addEventListener('click', () => { const was = !$('#mapOpts').hidden; closeSheet(); closeTimer(); closeCities(); $('#mapOpts').hidden = was; if (!was) $('#mapOpts').focus({preventScroll:true}); });
+$('#layersShut').addEventListener('click', () => $('#mapOpts').hidden = true);
+addEventListener('keydown', e => { if (e.key === 'Escape') $('#mapOpts').hidden = true; });
+$('#demoRow').setAttribute('aria-checked', DEMO);
+$('#demoRow').addEventListener('click', () => { store.prefs.demo = !DEMO; persist(); location.reload(); });
+if (!DEMO) setTimeout(() => toast('No real posts yet. Turn on Demo data in Map options to preview.'), 900);
+$('#lightRow').addEventListener('click', () => { store.prefs.light = !store.prefs.light; persist(); applyLook(); });
+$('#transitRow').addEventListener('click', () => {
+  if (!setTransport) return toast('The map is not ready yet');
+  transportOn = !transportOn;
+  setTransport(transportOn);
+  $('#transitRow').setAttribute('aria-checked', transportOn); syncLayers();
+  toast(transportOn ? 'Public transport on: tube lines and main bus routes' : 'Public transport off');
+});
+$('#locate').addEventListener('click', () => {
+  if (!goTo || !navigator.geolocation) return toast('Location is not available in this browser');
+  toast('Finding you…');
+  navigator.geolocation.getCurrentPosition(
+    ({coords}) => goTo(coords.latitude, coords.longitude),
+    err => toast(err.code === 1 ? 'Location is blocked: allow it in your browser settings'
+      : err.code === 3 ? 'Finding you took too long, try again'
+      : 'Your device could not find its location'),
+    {timeout:20000, maximumAge:60000});
+});
+
+// Thermal colour ramp: [intensity 0-1, red, green, blue, alpha]
+const RAMP = [[0,40,20,110,0],[.1,55,32,140,90],[.24,95,38,165,160],[.4,170,38,150,200],[.55,232,62,52,218],
+  [.7,249,146,24,228],[.84,255,222,60,236],[1,255,251,230,245]];
+const mix = (a,b,k) => a + (b-a)*k;
+const LUT = Array.from({length:256}, (_,i) => {
+  const t = i/255, j = Math.max(1, RAMP.findIndex(s => s[0] >= t)), a = RAMP[j-1], b = RAMP[j];
+  return [1,2,3,4].map(k => Math.round(mix(a[k], b[k], (t-a[0])/(b[0]-a[0]))));
+});
+
+// Each hotspot is a cluster of uneven lobes [east, south, radius, weight], in units of the spot's size
+function lobes(id){
+  let n = id*7919 + 17;
+  const r = () => (n = n*48271 % 2147483647) / 2147483647;
+  const lean = r()*Math.PI, out = [[0,0,.7,.82]];
+  for (let i = 0; i < 7; i++){
+    const along = (r()-.5)*1.7, across = (r()-.5)*.7;
+    out.push([along*Math.cos(lean) - across*Math.sin(lean), along*Math.sin(lean) + across*Math.cos(lean), .24 + .38*r(), .3 + .42*r()]);
+  }
+  return out;
+}
+
+// Draws every spot's strength as soft light, then colours the total
+function drawHeat(canvas, blobs){
+  const g = canvas.getContext('2d', {willReadFrequently:true}), W = canvas.width, H = canvas.height;
+  g.clearRect(0,0,W,H);
+  blobs.forEach(({x,y,r,v,shape}) => {
+    if (v < .01) return;
+    shape.forEach(([dx,dy,size,weight]) => {
+      const cx = x + dx*r, cy = y + dy*r, rr = size*r*1.45;
+      const fill = g.createRadialGradient(cx,cy,0,cx,cy,rr);
+      fill.addColorStop(0, `rgba(0,0,0,${(weight*v).toFixed(3)})`);
+      fill.addColorStop(.5, `rgba(0,0,0,${(weight*v*.5).toFixed(3)})`);
+      fill.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = fill;
+      g.fillRect(cx-rr, cy-rr, 2*rr, 2*rr);
+    });
+  });
+  const img = g.getImageData(0,0,W,H), d = img.data;
+  for (let i = 0; i < d.length; i += 4){
+    const c = LUT[d[i+3]];
+    d[i] = c[0]; d[i+1] = c[1]; d[i+2] = c[2]; d[i+3] = c[3];
+  }
+  g.putImageData(img,0,0);
+}
+
+const HEART = new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 10"><path d="M6 9.3C1 6 .4 3.5 2 2.1 3.3 1 5 1.5 6 3 7 1.5 8.7 1 10 2.1c1.6 1.400 1 3.900-4 7.200Z"/></svg>', 'image/svg+xml').documentElement;
+const DOORBELL = new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 10"><path fill-rule="evenodd" d="M4.5 0h3A1.5 1.5 0 0 1 9 1.5v7A1.5 1.5 0 0 1 7.5 10h-3A1.5 1.5 0 0 1 3 8.5v-7A1.5 1.5 0 0 1 4.5 0ZM6 3.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z"/></svg>', 'image/svg+xml').documentElement;
+const CAMERA = new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 10"><rect y="1" width="8" height="8" rx="1.5"/><path d="M9 4l3-2v6L9 6Z"/></svg>', 'image/svg+xml').documentElement;
+
+let openSpot = null, opener = null;
+function openSheet(p){
+  openSpot = p;
+  $('#sheetKind').textContent = (p.ring ? 'RING DOORBELL · ' : '') + (p.meet ? 'MEET CUTE · FREE' : p.free ? (p.sale ? 'FREE FOOTAGE' : 'FREE FAVOUR') : p.sale ? 'FOR SALE' : 'SNITCH WANTED');
+  $('#sheetTitle').textContent = p.story[0];
+  $('#sheetText').textContent = p.story[1];
+  $('#sheetLive').hidden = hour !== 23;
+  const time = String(hour).padStart(2,'0') + ':' + String((p.id * 17) % 60).padStart(2,'0');
+  $('#sheetMeta').textContent = p.meet ? 'Posted today at ' + time + ' · Free to reply' : p.free ? (p.sale ? 'Filmed ' : 'Asked ') + 'today at ' + time + ' · Free' : (p.sale ? 'Filmed ' : 'Asked ') + 'today at ' + time + ' · ' + (p.sale ? 'Price ' : 'Reward ') + '£' + p.price;
+  if (p.broad) $('#sheetMeta').textContent += ' · Location approximate';
+  $('#sheetGo').textContent = p.meet ? 'Reply with a selfie' : p.free ? (p.sale ? 'Get this snitch for free' : 'Send a snitch, no reward') : (p.sale ? (p.ring ? 'Buy this footage for £' : 'Buy this snitch for £') : (p.ring ? 'Send Ring footage and earn £' : 'Send a snitch and earn £')) + p.price;
+  const done = store.done.includes(p.id);
+  $('#sheetGo').disabled = done;
+  if (done) $('#sheetGo').textContent = 'Done: see Activity';
+  $('#sheetSave').textContent = store.saved.includes(p.id) ? 'Saved' : 'Save';
+  $('#sheetSave').setAttribute('aria-pressed', store.saved.includes(p.id));
+  closeTimer(); closeCities();
+  opener = document.activeElement;
+  $('#sheet').hidden = false;
+  $('#sheet').focus({preventScroll:true});
+}
+function closeSheet(){
+  $('#mapOpts').hidden = true;
+  const hadFocus = $('#sheet').contains(document.activeElement);
+  openSpot = null; $('#sheet').hidden = true;
+  if (hadFocus && opener && opener.isConnected) opener.focus({preventScroll:true});
+}
+$('#shut').addEventListener('click', closeSheet);
+let swipeFrom = null;
+$('#sheet').addEventListener('pointerdown', e => swipeFrom = e.clientY);
+$('#sheet').addEventListener('pointerup', e => { if (swipeFrom !== null && e.clientY - swipeFrom > 60) closeSheet(); swipeFrom = null; });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+$('#sheetGo').addEventListener('click', () => {
+  const spot = openSpot;
+  if (!spot) return;
+  const title = spot.story[0];
+  if (spot.meet){
+    store.done.push(spot.id); logAct('Replied with a selfie: ' + title, 0);
+    closeSheet(); return toast('Demo only: your reply was sent');
+  }
+  if (spot.sale){
+    if (spot.price > store.balance){ return toast('Not enough balance: add funds in your wallet'); }
+    store.balance -= spot.price; store.done.push(spot.id); store.buys.unshift({id:spot.id, price:spot.price, at:Date.now()});
+    logAct((spot.price ? 'Bought: ' : 'Got for free: ') + title, -spot.price);
+    closeSheet(); return toast(spot.price ? 'Bought for ' + money(spot.price) + ': see Purchases in your account' : 'Added to Purchases, free');
+  }
+  closeSheet(); replyTo = spot; location.hash = 'submit';
+});
+$('#sheetSave').addEventListener('click', () => {
+  const p = openSpot; if (!p) return;
+  const i = store.saved.indexOf(p.id);
+  if (i < 0) store.saved.push(p.id); else store.saved.splice(i, 1);
+  persist();
+  $('#sheetSave').textContent = i < 0 ? 'Saved' : 'Save';
+  $('#sheetSave').setAttribute('aria-pressed', i < 0);
+  toast(i < 0 ? 'Saved to your account' : 'Removed from saved');
+});
+$('#sheetShare').addEventListener('click', async () => {
+  const p = openSpot; if (!p) return;
+  const url = location.origin + location.pathname + '?spot=' + p.id + '#explore';
+  try {
+    if (navigator.share) await navigator.share({title:p.story[0], url});
+    else { await navigator.clipboard.writeText(url); toast('Link copied'); }
+  } catch (e) { if (e.name !== 'AbortError') toast('Could not copy the link'); }
+});
+
+// city picker
+const cityLive = () => {
+  const out = new Map(CITIES.map(c => [c, 0]));
+  SPOTS.forEach(p => { if (p.bubble && !p.mine && visible(p) && heatAt(p, hour) > 0) { p.city ||= cityAt(p.lat, p.lng); out.set(p.city, out.get(p.city) + 1); } });
+  return out;
+};
+function renderCities(){
+  const q = $('#cityQ').value.trim().toLowerCase(), live = cityLive(), ul = $('#cityList');
+  ul.replaceChildren();
+  CITIES.filter(c => c.name.toLowerCase().includes(q)).forEach(c => {
+    const b = mk('button', 'row'); b.type = 'button';
+    const text = mk('span', '', c.name); text.append(mk('small', '', live.get(c) + ' live now'));
+    b.append(text, ...[(() => { const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('class', 'i'); sv.setAttribute('aria-hidden', 'true'); sv.innerHTML = '<use href="#right"/>'; return sv; })()]);
+    b.addEventListener('click', () => { closeCities(); flyTo(c.lat, c.lng, 14); });
+    const li = mk('li'); li.append(b); ul.append(li);
+  });
+  if (!ul.children.length) ul.append(mk('li', 's', 'No city matches that'));
+}
+function openCities(){
+  closeSheet(); closeTimer();
+  $('#cityQ').value = ''; renderCities();
+  $('#cities').hidden = false;
+  $('#cities').focus({preventScroll:true});
+}
+function closeCities(){ $('#cities').hidden = true; }
+$('#cityBtn').addEventListener('click', () => $('#cities').hidden ? openCities() : closeCities());
+$('#citiesShut').addEventListener('click', closeCities);
+$('#cityQ').addEventListener('input', renderCities);
+addEventListener('keydown', e => { if (e.key === 'Escape') closeCities(); });
+$$('[data-cities]').forEach(b => b.addEventListener('click', () => { location.hash = 'explore'; setTimeout(openCities, 0); }));
+
+// filter chips
+$$('#filters button').forEach(b => b.addEventListener('click', () => {
+  filter = b.dataset.f;
+  $$('#filters button').forEach(c => c.setAttribute('aria-pressed', c === b));
+  syncLayers(); refresh();
+}));
+
+// jump to a bubble on the map from any list
+function openSpotOnMap(p, hr){
+  location.hash = 'explore';
+  if (hr != null) render(hr);
+  flyTo(p.lat, p.lng, 16);
+  setTimeout(() => openSheet(p), 300);
+}
+
+// the lists behind Account, Wallet and Find
+function spotRow(p, note, hr){
+  const b = mk('button', 'row'); b.type = 'button';
+  const t = mk('span', '', p.story[0]);
+  t.append(mk('small', '', kindOf(p) + ' · ' + (p.free ? 'Free' : '£' + p.price) + (note ? ' · ' + note : '')));
+  const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('class', 'i'); sv.setAttribute('aria-hidden', 'true'); sv.innerHTML = '<use href="#right"/>';
+  b.append(t, sv);
+  b.addEventListener('click', () => openSpotOnMap(p, hr));
+  return b;
+}
+function renderSub(kind){
+  const body = $('#subBody'); body.replaceChildren();
+  const titles = {saved:'Saved', mine:'My snitches', buys:'Purchases', alerts:'Notifications', settings:'Settings', results:'Results', activity:'Activity'};
+  $('#subTitle').textContent = titles[kind];
+  $('#subClose').dataset.go = kind === 'activity' ? 'wallet' : kind === 'results' ? 'find' : 'account';
+  const note = t => body.append(mk('p', 's', t));
+  const toggle = (label, sub, get, set) => {
+    const b = mk('button', 'row'); b.type = 'button'; b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', get());
+    const t = mk('span', '', label); t.append(mk('small', '', sub));
+    b.append(t, mk('span', 'pill')); b.lastChild.setAttribute('aria-hidden', 'true');
+    b.addEventListener('click', () => { set(!get()); b.setAttribute('aria-checked', get()); persist(); });
+    body.append(b);
+  };
+  if (kind === 'saved'){
+    const l = store.saved.map(spotById).filter(Boolean);
+    if (l.length) l.forEach(p => body.append(spotRow(p))); else note('Nothing saved yet. Open a bubble on the map and tap Save.');
+  } else if (kind === 'mine'){
+    const l = store.mine.map(m => spotById(m.id)).filter(Boolean);
+    if (l.length) l.forEach(p => body.append(spotRow(p))); else note('You have not shared anything yet. Tap the plus button on the map.');
+  } else if (kind === 'buys'){
+    const l = store.buys.map(b => [spotById(b.id), b]).filter(x => x[0]);
+    if (l.length) l.forEach(([p, b]) => body.append(spotRow(p, b.price ? 'paid ' + money(b.price) : 'free'))); else note('No purchases yet. Open a for-sale bubble to buy a snitch.');
+  } else if (kind === 'activity'){
+    if (!store.acts.length) note('No activity yet.');
+    store.acts.forEach(a => {
+      const r = mk('div', 'row'); const t = mk('span', '', a.text);
+      t.append(mk('small', '', new Date(a.at).toLocaleString([], {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})));
+      r.append(t, mk('span', 'amt', a.amt ? (a.amt > 0 ? '+' : '') + money(a.amt) : 'Free'));
+      body.append(r);
+    });
+  } else if (kind === 'results'){
+    const h = renderSub.hour ?? 23, B = area.box, found = SPOTS.filter(p => p.bubble && p.lat > B.south && p.lat < B.north && p.lng > B.west && p.lng < B.east && visible(p))
+      .map(p => [p, heatAt(p, h)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 15);
+    note(found.length ? 'The busiest ' + found.length + ' in ' + area.name + (h === 23 ? ' right now.' : ' at ' + String(h).padStart(2, '0') + ':00.') : 'Nothing was happening in ' + area.name + ' then. Try another time.');
+    found.forEach(([p]) => body.append(spotRow(p, null, h)));
+  } else if (kind === 'alerts'){
+    toggle('Busy area alerts', 'Tell me when heat rises near me', () => store.alerts.busy, v => store.alerts.busy = v);
+    toggle('Replies to my snitches', 'When someone answers or buys', () => store.alerts.replies, v => store.alerts.replies = v);
+    toggle('Price drops', 'When a saved bubble gets cheaper', () => store.alerts.price, v => store.alerts.price = v);
+    const t = mk('button', 'row'); t.type = 'button'; t.append(mk('span', '', 'Send me a test alert'));
+    t.addEventListener('click', () => toast('Busy area alert: ' + area.name + ' is heating up'));
+    body.append(t);
+  } else if (kind === 'settings'){
+    toggle('Softer heat', 'Draw the heat map fainter', () => store.prefs.soft, v => { store.prefs.soft = v; applyLook(); });
+    toggle('Hide Ring doorbell', 'Take street streaks off the map', () => store.prefs.noring, v => { store.prefs.noring = v; refresh(); });
+    const r = mk('button', 'row'); r.type = 'button'; const t = mk('span', '', 'Reset demo data'); t.append(mk('small', '', 'Clears your balance, saved bubbles and snitches'));
+    r.append(t);
+    r.addEventListener('click', () => { try { localStorage.removeItem('snitchState'); } catch (e) {} location.hash = 'account'; location.reload(); });
+    body.append(r);
+  }
+}
+function renderAccount(){
+  $('#acSaved').textContent = store.saved.length ? store.saved.length + ' bookmarked' : 'Bubbles you have bookmarked';
+  $('#acMine').textContent = store.mine.length ? store.mine.length + ' shared' : 'Videos you have shared';
+  $('#acBuys').textContent = store.buys.length ? store.buys.length + ' unlocked' : 'Videos you have unlocked';
+}
+function renderWallet(){
+  $('#walletBal').textContent = money(store.balance);
+  $('#wdSub').textContent = store.balance > 0 ? 'Send ' + money(store.balance) + ' to your bank' : 'Nothing to withdraw yet';
+}
+$$('[data-add]').forEach(b => b.addEventListener('click', () => {
+  const v = +b.dataset.add; store.balance += v; logAct('Added funds', v); renderWallet(); toast(money(v) + ' added (demo money)');
+}));
+$('#withdraw').addEventListener('click', () => {
+  if (store.balance <= 0) return toast('Nothing to withdraw yet');
+  const v = store.balance; store.balance = 0; logAct('Withdrew to bank', -v); renderWallet(); toast(money(v) + ' on its way (demo only)');
+});
+
+// submit: post your own bubble, or answer someone else's
+let postKind = 'sale';
+$$('#postCard [data-kind]').forEach(b => b.addEventListener('click', () => {
+  postKind = b.dataset.kind;
+  $$('#postCard [data-kind]').forEach(c => c.setAttribute('aria-pressed', c === b));
+  $('#priceField').hidden = postKind === 'free';
+}));
+function renderSubmit(){
+  $('#postCard').hidden = !!replyTo;
+  $('#replyBanner').hidden = !replyTo;
+  if (replyTo){
+    $('#replyBanner').textContent = 'Answering: ' + replyTo.story[0];
+    $('#replyBanner').append(mk('small', '', replyTo.price ? 'Reward ' + money(replyTo.price) + ', paid when you share' : 'No reward, a free favour'));
+  }
+}
+$('#shareBtn').addEventListener('click', () => {
+  if (replyTo){
+    const p = replyTo; replyTo = null;
+    store.balance += p.price; store.done.push(p.id);
+    logAct('Sent a snitch: ' + p.story[0], p.price);
+    toast(p.price ? money(p.price) + ' added to your wallet (demo money)' : 'Sent. Thank you');
+    location.hash = 'explore'; return;
+  }
+  const title = $('#postTitle').value.trim();
+  if (!title){ toast('Add a short title first'); $('#postTitle').focus(); return; }
+  const free = postKind === 'free', price = free ? 0 : Math.min(500, Math.max(1, Math.round(+$('#postPrice').value) || 10));
+  const c = mapCentre(), jitter = (store.mine.length % 7) * .0004;
+  const m = {id:100000 + store.mine.length, lat:c.lat + jitter, lng:c.lng - jitter, sale:postKind === 'sale', free, price, title, city:cityAt(c.lat, c.lng).name};
+  store.mine.push(m); logAct('Posted: ' + title, 0); persist();
+  const p = mineSpot(m); SPOTS.push(p);
+  $('#postTitle').value = '';
+  redraw();
+  openSpotOnMap(p, hour);
+});
+$('#findBtn').addEventListener('click', () => {
+  const live = $('#find .option.sel .hit').getAttribute('aria-label') === 'Live';
+  renderSub.hour = live ? 23 : (+$('#find input[type=time]').value.slice(0, 2) || 23);
+  location.hash = 'results';
+});
+
+function loadGoogleMap(key){
+  const fail = () => {
+    $('#gmap').hidden = true; $('#badge').hidden = true;
+    $('#nomap').hidden = false; $('#nomap').textContent = 'The map could not be loaded. Check your connection, then refresh.';
+  };
+  if (!key) return fail();
+  window.initMap = () => {
+    $('#nomap').hidden = true;
+    const STYLES = [
+      {elementType:'geometry',stylers:[{color:'#08080a'}]},
+      {elementType:'labels.text.fill',stylers:[{color:'#86868c'}]},
+      {elementType:'labels.text.stroke',stylers:[{color:'#08080a'}]},
+      {elementType:'labels.icon',stylers:[{visibility:'off'}]},
+      {featureType:'poi',stylers:[{visibility:'off'}]},
+      {featureType:'road',elementType:'geometry',stylers:[{color:'#25252a'}]},
+      {featureType:'transit',stylers:[{visibility:'off'}]},
+      {featureType:'water',elementType:'geometry',stylers:[{color:'#000000'}]}
+    ];
+    // public transport mode shows stations and lines, and the heat steps back
+    const TRANSPORT_STYLES = STYLES.filter(r => r.featureType !== 'transit').concat([
+      {featureType:'transit.line',stylers:[{visibility:'off'}]},
+      {featureType:'transit.station',stylers:[{visibility:'on'}]},
+      {featureType:'transit.station',elementType:'labels.text.fill',stylers:[{color:'#d9d9d9'}]},
+      {featureType:'transit.station',elementType:'labels.icon',stylers:[{visibility:'on'}]}
+    ]);
+    // light version of the same map: pale roads and water, no points of interest
+    const LIGHT_STYLES = [
+      {elementType:'geometry',stylers:[{color:'#e9e9ee'}]},
+      {elementType:'labels.text.fill',stylers:[{color:'#6b6b73'}]},
+      {elementType:'labels.text.stroke',stylers:[{color:'#f5f5f7'}]},
+      {elementType:'labels.icon',stylers:[{visibility:'off'}]},
+      {featureType:'poi',stylers:[{visibility:'off'}]},
+      {featureType:'road',elementType:'geometry',stylers:[{color:'#ffffff'}]},
+      {featureType:'transit',stylers:[{visibility:'off'}]},
+      {featureType:'water',elementType:'geometry',stylers:[{color:'#c7d3df'}]}
+    ];
+    const LIGHT_TRANSPORT = LIGHT_STYLES.filter(r => r.featureType !== 'transit').concat([
+      {featureType:'transit.line',stylers:[{visibility:'off'}]},
+      {featureType:'transit.station',stylers:[{visibility:'on'}]},
+      {featureType:'transit.station',elementType:'labels.text.fill',stylers:[{color:'#2a2a33'}]},
+      {featureType:'transit.station',elementType:'labels.icon',stylers:[{visibility:'on'}]}
+    ]);
+    const stylesNow = () => store.prefs.light ? (transportOn ? LIGHT_TRANSPORT : LIGHT_STYLES) : (transportOn ? TRANSPORT_STYLES : STYLES);
+    const map = new google.maps.Map($('#gmap'), {
+      center:{lat:51.5130,lng:-0.1332}, zoom:15, minZoom:12, maxZoom:17,
+      restriction:{latLngBounds:UK, strictBounds:false},
+      disableDefaultUI:true, keyboardShortcuts:false, clickableIcons:false, gestureHandling:'greedy', backgroundColor:'#08080a',
+      styles:STYLES
+    });
+    // tube, Elizabeth line and DLR in their official colours, plus some main bus routes (TfL open data)
+    const LINES = [['bakerloo','#b36305'],['central','#e32017'],['circle','#ffd300'],['district','#00a14b'],['hammersmith-city','#f3a9bb'],
+      ['jubilee','#a0a5a9'],['metropolitan','#b5006b'],['northern','#f2f2f2'],['piccadilly','#2f6fe0'],['victoria','#0098d4'],
+      ['waterloo-city','#95cdba'],['elizabeth','#8a6fd1'],['dlr','#00b7ba']];
+    const BUSES = ['8','9','11','12','15','19','24','25','29','38','73','148'];
+    let drawn = null;   // the polylines, fetched the first time the mode is switched on
+    const loadLines = () => drawn ||= Promise.allSettled([
+      ...LINES.map(([id, colour]) => [id, colour, 3.2, .95]),
+      ...BUSES.map(id => [id, '#ff4a3d', 1.8, .75])
+    ].map(async ([id, colour, weight, opacity]) => {
+      const j = await (await fetch('https://api.tfl.gov.uk/Line/' + id + '/Route/Sequence/outbound')).json();
+      return (j.lineStrings || []).flatMap(x => JSON.parse(x)).map(path => new google.maps.Polyline({
+        path:path.map(([lng, lat]) => ({lat, lng})), strokeColor:colour, strokeWeight:weight, strokeOpacity:opacity, clickable:false, zIndex:weight > 2 ? 2 : 1
+      }));
+    })).then(all => all.flatMap(r => r.status === 'fulfilled' ? r.value : []));
+    const shown = new Map(); // spot id -> its heat and bubble, only for spots near the view
+    const canvas = Object.assign(document.createElement('canvas'), {className:'heatmap'});
+    const SCALE = 3, MARGIN = 120; // heat is soft, so it is drawn small and stretched
+    let origin = {x:0, y:0}, frame = 0;
+    // move each spot's strength towards its target, so hotspots fade in and out in place
+    const animate = () => {
+      cancelAnimationFrame(frame);
+      const instant = document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let last = performance.now();
+      const step = now => {
+        const k = instant ? 1 : Math.min(1, Math.max(0, now - last)/220);
+        last = now;
+        let moving = false;
+        shown.forEach(i => {
+          i.v += (i.target - i.v)*k;
+          if (Math.abs(i.target - i.v) < .01) i.v = i.target; else moving = true;
+        });
+        drawHeat(canvas, [...shown.values()]);
+        if (moving) frame = requestAnimationFrame(step);
+      };
+      step(last + (instant ? 220 : 16));
+    };
+    const badge = $('#badge');
+    const overlay = new google.maps.OverlayView();
+
+    const make = p => {
+      if (!p.bubble) return {p, ask:null, shape:lobes(p.id), v:0, target:0, x:0, y:0, r:0};
+      const ask = Object.assign(document.createElement('button'), {type:'button', className:'ask'});
+      ask.innerHTML = `<span class="on-air"><svg viewBox="0 0 22 18"><circle cx="11" cy="9" r="2.6" fill="currentColor" stroke="none"/><path d="M7 5a6 6 0 0 0 0 8m8-8a6 6 0 0 1 0 8M4 2a10 10 0 0 0 0 14M18 2a10 10 0 0 1 0 14"/></svg>LIVE</span>? <span>£${p.price}</span>`;
+      const mark = p.ring ? DOORBELL : p.meet ? HEART : p.sale ? CAMERA : null;
+      if (mark) ask.childNodes[1].replaceWith(mark.cloneNode(true), ' ');
+      if (p.free){ ask.classList.add('free'); ask.lastElementChild.textContent = 'FREE'; }
+      else if (p.sale) ask.classList.add('sale');
+      const what = p.meet ? 'Free meet-cute' : p.free ? (p.sale ? 'Free footage' : 'Free favour') : p.sale ? 'For sale' : 'Wanted';
+      ask.setAttribute('aria-label', `${p.broad ? 'Approximate area, ' : ''}${p.ring ? 'Ring doorbell, ' : ''}${what}, ${p.free ? 'free' : '£' + p.price}: ${p.story[0]}`);
+      ask.addEventListener('click', () => openSheet(p));
+      google.maps.OverlayView.preventMapHitsFrom(ask);
+      overlay.getPanes().floatPane.append(ask);
+      return {p, ask, shape:lobes(p.id), v:0, target:0, x:0, y:0, r:0};
+    };
+
+    const paint = () => {
+      let top = null;
+      const view = map.getBounds();
+      shown.forEach(item => {
+        const {p, ask} = item, v = visible(p) ? heatAt(p, hour) : 0;
+        item.target = v;
+        if (ask) ask.classList.toggle('on', v > 0);
+        // keep the label away from the screen edges
+        const y = v ? overlay.getProjection().fromLatLngToContainerPixel(new google.maps.LatLng(p.lat, p.lng)).y : 0;
+        if (v && p.bubble && view && view.contains(p) && y > 210 && y < $('#gmap').clientHeight - 190){
+          const c = view.getCenter(), d = Math.hypot(p.lat - c.lat(), (p.lng - c.lng())*.62);
+          const score = v - d*60;
+          if (!top || score > top.score) top = {p, score};
+        }
+      });
+      animate();
+      badge.hidden = !top;
+      if (top){
+        const px = overlay.getProjection().fromLatLngToDivPixel(new google.maps.LatLng(top.p.lat, top.p.lng));
+        Object.assign(badge.style, {left:px.x+'px', top:px.y+'px'});
+      }
+    };
+
+    overlay.draw = function(){
+      const proj = this.getProjection(), view = map.getBounds();
+      if (!proj || !view) return;
+      const sw = view.getSouthWest(), ne = view.getNorthEast(), m = .012;
+      const px = (lat,lng) => proj.fromLatLngToDivPixel(new google.maps.LatLng(lat,lng));
+      const left = px(sw.lat(), sw.lng()).x - MARGIN, topY = px(ne.lat(), ne.lng()).y - MARGIN;
+      const width = px(ne.lat(), ne.lng()).x + MARGIN - left, height = px(sw.lat(), sw.lng()).y + MARGIN - topY;
+      origin = {x:left, y:topY};
+      canvas.width = Math.ceil(width/SCALE); canvas.height = Math.ceil(height/SCALE);
+      Object.assign(canvas.style, {left:left+'px', top:topY+'px', width:width+'px', height:height+'px'});
+      SPOTS.forEach(p => {
+        const near = p.lat > sw.lat()-m && p.lat < ne.lat()+m && p.lng > sw.lng()-m && p.lng < ne.lng()+m;
+        let item = shown.get(p.id);
+        if (!near){ if (item){ item.ask?.remove(); shown.delete(p.id); } return; }
+        if (!item){ item = make(p); shown.set(p.id, item); }
+        const c = px(p.lat, p.lng), r = Math.abs(px(p.lat + .0018*p.size, p.lng).y - c.y);
+        Object.assign(item, {x:(c.x-origin.x)/SCALE, y:(c.y-origin.y)/SCALE, r:r/SCALE});
+        if (item.ask) Object.assign(item.ask.style, {left:c.x+'px', top:c.y+'px'});
+      });
+      void $('#gmap').offsetWidth; // so new bubbles fade in
+      paint();
+    };
+    overlay.onAdd = () => { overlay.getPanes().overlayLayer.append(canvas); overlay.getPanes().floatPane.append(badge); };
+    overlay.onRemove = () => { cancelAnimationFrame(frame); shown.forEach(i => i.ask?.remove()); shown.clear(); canvas.remove(); badge.remove(); };
+    overlay.setMap(map);
+    map.addListener('idle', () => overlay.draw());
+    refresh = paint;
+    setTransport = on => {
+      map.setOptions({styles:stylesNow()});
+      applyLook();
+      if (on) loadLines().then(all => { if (!all.length) toast('Could not load the lines. Check your connection.'); all.forEach(l => l.setMap(transportOn ? map : null)); });
+      else if (drawn) drawn.then(all => all.forEach(l => l.setMap(null)));
+    };
+    map.addListener('click', () => { closeSheet(); closeTimer(); closeCities(); });
+    flyTo = (lat, lng, z) => { map.setZoom(z || 15); map.setCenter({lat, lng}); };
+    mapCentre = () => { const c = map.getCenter(); return {lat:c.lat(), lng:c.lng()}; };
+    redraw = () => overlay.draw();
+    applyLook = () => {
+      canvas.style.opacity = transportOn ? .35 : store.prefs.soft ? .55 : '';
+      map.setOptions({styles:stylesNow(), backgroundColor:store.prefs.light ? '#e9e9ee' : '#08080a'});
+      $('#explore').classList.toggle('light', !!store.prefs.light);
+      $('#lightRow').setAttribute('aria-checked', !!store.prefs.light);
+    };
+    const zoomLook = () => $('#explore').classList.toggle('far', map.getZoom() < 15);
+    map.addListener('zoom_changed', zoomLook); map.addListener('idle', zoomLook); zoomLook();
+    map.addListener('idle', () => { const c = map.getCenter(); setArea(cityAt(c.lat(), c.lng())); });
+    applyLook();
+    if (pendingFly){ flyTo(...pendingFly); pendingFly = null; }
+    map.addListener('dragstart', closeSheet);
+    const me = Object.assign(document.createElement('div'), {className:'me'});
+    let here = null;
+    const placeMe = () => {
+      if (!here || !overlay.getProjection()) return;
+      const px = overlay.getProjection().fromLatLngToDivPixel(new google.maps.LatLng(here.lat, here.lng));
+      Object.assign(me.style, {left:px.x+'px', top:px.y+'px'});
+      overlay.getPanes().floatPane.append(me);
+    };
+    map.addListener('idle', placeMe);
+    goTo = (lat, lng) => {
+      if (!inUK(lat, lng))
+        return toast('SNITCH only covers the UK for now');
+      here = {lat, lng};
+      map.panTo(here); placeMe();
+    };
+  };
+  window.gm_authFailure = fail;
+  const tag = document.createElement('script');
+  tag.src = 'https://maps.googleapis.com/maps/api/js?loading=async&callback=initMap&key=' + encodeURIComponent(key);
+  tag.onerror = fail;
+  document.head.append(tag);
+}
+
+function render(h){
+  closeSheet();
+  hour = h;
+  const live = h === 23, t = String(h).padStart(2,'0') + ':00';
+  $('#time').value = h;
+  $('#time').style.setProperty('--p', (h/23*100) + '%');
+  $('#time').setAttribute('aria-valuetext', live ? 'Live, ' + t : t);
+  $('#timerTitle').textContent = live ? 'Live now' : 'Today at ' + t;
+  $('#clockCap').textContent = live ? 'LIVE' : t;
+  $('#clockCap').classList.toggle('live', live);
+  $('#liveBtn').hidden = live;
+  $('#clockBtn').setAttribute('aria-label', 'Choose a time, currently ' + (live ? 'live' : t));
+  $('#explore').classList.toggle('live-now', live);
+  refresh();
+}
+$('#time').addEventListener('input', e => render(+e.target.value));
+// Back to live jumps to the right-hand end of the slider
+$('#liveBtn').addEventListener('click', () => { render(23); $('#time').focus({preventScroll:true}); });
+
+// the time overlay: opened by the clock, closed by its X, Escape or a tap on the map
+function openTimer(){
+  closeSheet();
+  $('#timer').hidden = false;
+  $('#clockBtn').setAttribute('aria-expanded', 'true');
+  $('#time').focus({preventScroll:true});
+}
+function closeTimer(){
+  if ($('#timer').hidden) return;
+  const hadFocus = $('#timer').contains(document.activeElement);
+  $('#timer').hidden = true;
+  $('#clockBtn').setAttribute('aria-expanded', 'false');
+  if (hadFocus) $('#clockBtn').focus({preventScroll:true});
+}
+$('#clockBtn').addEventListener('click', () => $('#timer').hidden ? openTimer() : closeTimer());
+$('#timerShut').addEventListener('click', closeTimer);
+addEventListener('keydown', e => { if (e.key === 'Escape') closeTimer(); });
+
+function show(){
+  const h = location.hash.slice(1);
+  let seen = false; try { seen = !!sessionStorage.getItem('snitchSeen'); } catch (e) {}
+  const SUBS = ['saved','mine','buys','alerts','settings','results','activity'];
+  const id = SUBS.includes(h) ? 'sub' : ['welcome','explore','submit','find','account','wallet'].includes(h) ? h : seen ? 'explore' : 'welcome';
+  // the landing page is a cover over the map, so the map still loads behind it
+  $$('.screen').forEach(s => s.classList.toggle('on', s.id === id || (s.id === 'explore' && id === 'welcome')));
+  $('#accept').checked = seen;
+  if (id === 'welcome') $('#welcome').scrollTop = 0;
+  if (id === 'sub') renderSub(h);
+  if (id === 'account') renderAccount();
+  if (id === 'wallet') renderWallet();
+  if (id === 'submit') renderSubmit(); else replyTo = null;
+}
+$('#accept').addEventListener('change', () => {
+  $('#accept').removeAttribute('aria-invalid');
+  $('#acceptErr').hidden = true;
+});
+$('#enter').addEventListener('click', () => {
+  if (!$('#accept').checked){
+    $('#accept').setAttribute('aria-invalid', 'true');
+    $('#acceptErr').hidden = false;
+    // scroll only the landing page (scrollIntoView would also move the clipped page behind it)
+    const w = $('#welcome'), r = $('#acceptRow').getBoundingClientRect(), box = w.getBoundingClientRect();
+    w.scrollTo({top:w.scrollTop + r.top - box.top - (box.height - r.height)/2, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    $('#accept').focus({preventScroll:true});
+    return;
+  }
+  try { sessionStorage.setItem('snitchSeen', '1'); } catch (e) {}
+  location.hash = 'explore';
+});
+$$('[data-go]').forEach(b => b.addEventListener('click', () => location.hash = b.dataset.go));
+addEventListener('hashchange', show);
+
+// Desktop: these pages present as a card over the dimmed map; clicking the
+// scrim outside the card, or Escape, dismisses it the same way the close
+// button does. The landing page has no scrim click because accepting the
+// rules isn't optional, and a back button already exists for the rest.
+$$('.screen.page .pagecard').forEach(card => {
+  const page = card.closest('.screen.page');
+  if (page.id === 'welcome') return;
+  page.addEventListener('pointerdown', e => { if (e.target === page) location.hash = 'explore'; });
+});
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  const open = $('.screen.page.on:not(#welcome)');
+  if (open) location.hash = 'explore';
+});
+
+$$('.option > .hit').forEach(b => b.addEventListener('click', () => {
+  const card = b.parentElement;
+  card.parentElement.querySelectorAll('.option').forEach(c => {
+    c.classList.toggle('sel', c === card);
+    c.querySelector('.hit').setAttribute('aria-pressed', c === card);
+  });
+}));
+
+$$('[data-toast]').forEach(b => b.addEventListener('click', () => toast(b.dataset.toast)));
+
+// ?t=18:00 opens the timeline at that hour
+const q = /^([01]\d|2[0-3])(:|$)/.exec(new URLSearchParams(location.search).get('t') || '');
+if (q) $('#time').value = +q[1];
+show(); render(+$('#time').value);
+{
+  const dlId = new URLSearchParams(location.search).get('spot'), dl = dlId ? spotById(+dlId) : null;
+  if (dl){ flyTo(dl.lat, dl.lng, 16); setTimeout(() => openSheet(dl), 400); }
+}
+loadGoogleMap(window.SNITCH_MAPS_KEY);

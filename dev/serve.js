@@ -14,13 +14,15 @@ const B=()=>({s:CLAT-H()*.000027/2,n:CLAT+H()*.000027/2,w:CLNG-W()*.000043/2,e:C
 const px=p=>({x:(p.b-B().w)/.000043,y:(B().n-p.a)/.000027});
 window.google={maps:{LatLng:LL,Map:class{constructor(e){el=e;e.classList.add('gm-style');this.L=[]}addListener(n,f){if(n==="idle")this.L.push(f)}setZoom(z){Z=z}getZoom(){return Z}getCenter(){return new LL(CLAT,CLNG)}setCenter(c){CLAT=c.lat;CLNG=c.lng;setTimeout(()=>this.L.forEach(f=>f()),30)}setOptions(){}getBounds(){const b=B();return{getSouthWest:()=>new LL(b.s,b.w),getNorthEast:()=>new LL(b.n,b.e),getCenter:()=>new LL(CLAT,CLNG),contains:p=>p.lat>b.s&&p.lat<b.n&&p.lng>b.w&&p.lng<b.e}}},
 TransitLayer:class{setMap(){}},Polyline:class{setMap(){}},OverlayView:class{static preventMapHitsFrom(){}getPanes(){return{overlayLayer:el,floatPane:el}}getProjection(){return{fromLatLngToDivPixel:px,fromLatLngToContainerPixel:px}}setMap(){this.onAdd();this.draw()}}}};</script>`;
+const types = {".css":"text/css", ".js":"text/javascript", ".webp":"image/webp", ".html":"text/html; charset=utf-8", ".md":"text/plain"};
 http.createServer((q, r) => {
-  const path = q.url.split('?')[0];
-  if (path === '/config.js') return r.end('');
-  if (path.endsWith('.webp') && ['/logo.webp', '/figure.webp'].includes(path)) {
-    r.setHeader('content-type', 'image/webp');
-    return r.end(fs.readFileSync(dir + path.slice(1)));
-  }
-  r.setHeader('content-type', 'text/html; charset=utf-8');
-  r.end(fs.readFileSync(dir + 'index.html', 'utf8').replace('<script src="config.js"></script>', stub));
-}).listen(8766, '127.0.0.1');
+  const path = decodeURIComponent(q.url.split("?")[0]);
+  if (path === "/config.js") return r.end("");
+  const name = path === "/" ? "index.html" : path.slice(1);
+  const file = require("path").join(dir, name);
+  if (!file.startsWith(require("path").join(dir)) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { r.statusCode = 404; return r.end("not found"); }
+  const ext = require("path").extname(file);
+  r.setHeader("content-type", types[ext] || "application/octet-stream");
+  if (name === "index.html") return r.end(fs.readFileSync(file, "utf8").replace("<script src=\"config.js\"></script>", stub));
+  r.end(fs.readFileSync(file));
+}).listen(8766, "127.0.0.1");
