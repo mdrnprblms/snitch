@@ -20,7 +20,7 @@ button,label{cursor:pointer}
 .abs{position:absolute}
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
-.logo{position:absolute;left:9px;top:11px;width:190px;height:auto;pointer-events:none}
+.logo{position:absolute;left:46px;top:11px;width:170px;height:auto;pointer-events:none}
 .head{top:30px;width:41px;height:41px;border:1px solid var(--line)}
 
 /* map */
@@ -90,7 +90,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .find span{color:var(--ink)}
 .add{right:20px;color:var(--pink)}
 .fab svg.i{color:var(--on-pink);width:26px;height:26px;stroke-width:1.5}
-.figure{left:calc(50% - 31px);bottom:16px;width:62px;height:auto;pointer-events:none}
+.figure{left:16px;top:12px;height:68px;width:auto;pointer-events:none}
 .cap{bottom:34px;width:62px;text-align:center;font-size:9px;font-weight:700;letter-spacing:.4px}
 
 /* account, wallet and forms: one scrolling column, sized in rem so text can grow */
@@ -181,6 +181,7 @@ h1{font-size:2.75rem;line-height:1.02;letter-spacing:-.12rem;margin-bottom:.75re
 
 <!-- Explore the heat -->
 <section class="screen on" id="explore" aria-label="Explore the heat">
+  <img class="abs figure" src="figure.webp" alt="">
   <img class="logo" src="logo.webp" alt="SNITCH">
   <button class="abs round head" style="right:73px" data-go="account" aria-label="Account"><svg class="i"><use href="#user"/></svg></button>
   <button class="abs round head" style="right:21px" data-go="wallet" aria-label="Wallet"><svg class="i"><use href="#wallet"/></svg></button>
@@ -207,7 +208,6 @@ h1{font-size:2.75rem;line-height:1.02;letter-spacing:-.12rem;margin-bottom:.75re
   <div class="abs knob" id="knob"><svg class="i"><use href="#drag"/></svg></div>
   <span class="abs hours" style="left:calc(20px + (100% - 40px) * 0.0208)">00:00</span><span class="abs hours" style="left:calc(20px + (100% - 40px) * 0.2708)">06:00</span><span class="abs hours" style="left:calc(20px + (100% - 40px) * 0.5208)">12:00</span><span class="abs hours" style="left:calc(20px + (100% - 40px) * 0.7708)">18:00</span><span class="abs hours" style="left:calc(20px + (100% - 40px) * 0.9792)">23:00</span>
   <button class="abs fab find" data-go="find" aria-label="Find a snitch"><svg class="shape" viewBox="0 0 62 57" aria-hidden="true"><path d="M16 0H46C55 0 62 7 62 16V34C62 43 55 50 46 50H16L2 56.6Q0 57.4 0 55V16C0 7 7 0 16 0Z"/></svg><span>?</span></button>
-  <img class="abs figure" src="figure.webp" alt="">
   <button class="abs fab add" data-go="submit" aria-label="Submit a snitch"><svg class="shape" viewBox="0 0 62 57" aria-hidden="true"><path transform="matrix(-1 0 0 1 62 0)" d="M16 0H46C55 0 62 7 62 16V34C62 43 55 50 46 50H16L2 56.6Q0 57.4 0 55V16C0 7 7 0 16 0Z"/></svg><svg class="i"><use href="#plus"/></svg></button>
   <span class="abs cap" style="left:20px">FIND</span><span class="abs cap" style="right:20px">SNITCH</span>
 </section>
