@@ -462,6 +462,7 @@ function spotRow(p, note, hr){
 function renderSub(kind){
   const body = $('#subBody'); body.replaceChildren();
   const titles = {saved:'Saved', mine:'My snitches', buys:'Purchases', alerts:'Notifications', settings:'Settings', results:'Results', activity:'Activity'};
+  if (POLICY[kind]) titles[kind] = POLICY[kind].title;
   $('#subTitle').textContent = titles[kind];
   $('#subClose').dataset.go = kind === 'activity' ? 'wallet' : kind === 'results' ? 'find' : 'account';
   const note = t => body.append(mk('p', 's', t));
@@ -472,7 +473,11 @@ function renderSub(kind){
     b.addEventListener('click', () => { set(!get()); b.setAttribute('aria-checked', get()); persist(); });
     body.append(b);
   };
-  if (kind === 'saved'){
+  if (POLICY[kind]){
+    const pg = POLICY[kind]; note(pg.intro);
+    body.append(mk('p', 's fine', 'Draft: not yet reviewed by a solicitor.'));
+    pg.parts.forEach(([h, t]) => { body.append(mk('h2', 'part', h)); note(t); });
+  } else if (kind === 'saved'){
     const l = store.saved.map(spotById).filter(Boolean);
     if (l.length) l.forEach(p => body.append(spotRow(p))); else note('Nothing saved yet. Open a bubble on the map and tap Save.');
   } else if (kind === 'mine'){
@@ -807,7 +812,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closeTimer(); });
 function show(){
   const h = location.hash.slice(1);
   let seen = false; try { seen = !!sessionStorage.getItem('snitchSeen'); } catch (e) {}
-  const SUBS = ['saved','mine','buys','alerts','settings','results','activity'];
+  const SUBS = ['saved','mine','buys','alerts','settings','results','activity','rules','privacy','terms'];
   const id = SUBS.includes(h) ? 'sub' : ['welcome','explore','submit','find','account','wallet'].includes(h) ? h : seen ? 'explore' : 'welcome';
   // the landing page is a cover over the map, so the map still loads behind it
   $$('.screen').forEach(s => s.classList.toggle('on', s.id === id || (s.id === 'explore' && id === 'welcome')));

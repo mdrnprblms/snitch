@@ -1,0 +1,47 @@
+// In-app legal pages. DRAFT text: a solicitor must review all of it before launch (see MILESTONES.md, M12).
+const POLICY = {
+  rules: {
+    title: 'Community rules',
+    intro: 'These rules keep SNITCH safe. Breaking them can get your posts removed and your account banned.',
+    parts: [
+      ['Film only where you may', 'Public places are fine. Ask first in private places that are open to the public. Never film where people expect privacy. The map key explains this in full.'],
+      ['Footage stays private', 'Footage is never shown on the map. It is shared privately, directly between the two people involved. Do not repost or forward footage you have been sent.'],
+      ['Never name or identify people', 'Do not post or share names, home addresses, number plates, social media accounts or faces of anyone you suspect of anything. Doing this gets you banned. Take it to the police.'],
+      ['Police first for crimes', 'If footage shows a crime, report it to the police first. You will need the crime reference number before the footage is shared. We do this so the police can always get access to it.'],
+      ['Doorbell and home cameras', 'Make sure all doorbell footage you share complies with the terms and conditions of the product used to capture it. Only share your own property and the street in front of it.'],
+      ['No targeting', 'Following, watching or repeatedly filming one person is harassment. If someone asks you to stop, stop.'],
+      ['Live streams', 'Live streams are moderated. Moderators and the people watching can report a stream, and a moderator can end it at any time. Do not stream anywhere you are not allowed to film.'],
+      ['Reports and bans', 'Use the report button on anything that breaks these rules. Moderators review reports. If your account is banned you can appeal by contacting support.'],
+      ['Age', 'You must be 18 or over to use SNITCH.']
+    ]
+  },
+  privacy: {
+    title: 'Privacy notice',
+    intro: 'This is how SNITCH will handle your data at launch. In the demo nothing is uploaded and everything stays in your browser.',
+    parts: [
+      ['What we collect', 'Your email address, the posts you create (title, category, time, approximate location and any crime reference number), messages between you and other users, and reports made about you or by you.'],
+      ['What we do not collect', 'Footage. Videos and photos are sent directly from one person to another and are not stored on our servers. We do not sell your data.'],
+      ['Location', 'Your posts are placed on the map using an approximate location. Exact locations are not shown to other people.'],
+      ['Why we use it', 'To run your account, show posts, match people, keep the service safe and meet our legal duties. Our legal bases are providing the service you asked for, our legitimate interest in keeping people safe, and legal obligations.'],
+      ['Crime reference numbers', 'We keep these with the post so the police can be pointed to the right report. We do not check or store details of the crime itself.'],
+      ['Who sees your data', 'Other users see your posts and display name. Moderators see reports. Our service providers host the app for us. We share data with the police only where the law requires it or where it is needed to prevent serious harm.'],
+      ['How long we keep it', 'Posts expire after they are fulfilled or after 30 days. Reports are kept for 12 months. You can delete your account at any time and your posts and messages are removed.'],
+      ['Your rights', 'You can ask to see, correct, export or delete your data, and object to how we use it. You can complain to the Information Commissioner’s Office (ico.org.uk).'],
+      ['Contact', 'A support address will be added here before launch.']
+    ]
+  },
+  terms: {
+    title: 'Terms of use',
+    intro: 'Draft terms. By using SNITCH you agree to these and to the community rules.',
+    parts: [
+      ['Who can use it', 'You must be 18 or over and be allowed to share what you share.'],
+      ['What you share', 'You are responsible for the footage you share and for having the right to share it. Doorbell and camera footage must comply with the terms and conditions of the product used to capture it.'],
+      ['What we do', 'SNITCH connects people. We do not review, store or check the footage that passes between users, and we are not responsible for what users share with each other.'],
+      ['Crimes', 'Report crimes to the police first. For footage of a crime we ask for a crime reference number before the footage is shared.'],
+      ['Rules', 'You must follow the community rules. Naming or identifying people is a banning offence.'],
+      ['Removing content and accounts', 'We can remove posts and ban accounts that break the rules or put people at risk, with or without notice.'],
+      ['Money', 'Rewards and payments are not live. Anything you see about money in the app is a preview.'],
+      ['Liability and law', 'We provide SNITCH as it is. These terms are governed by the law of England and Wales.']
+    ]
+  }
+};

@@ -34,9 +34,9 @@ Standing gate for every review: Apple HIG basics (44px targets, 11px minimum tex
 
 ## M1 Rules and policy pages
 
-- [ ] Terms of use, privacy notice, community rules as in-app pages
-- [ ] Naming ban, police-first, doorbell terms clause, 18+ only, takedown contact
-- [ ] Data retention and deletion promises written down (they become requirements for M5 and M10)
+- [x] Terms of use, privacy notice, community rules as in-app pages (Account > Community rules, Privacy notice, Terms of use; draft text in policy.js)
+- [~] Naming ban, police-first, doorbell terms clause, 18+ only done; takedown contact needs a real support address
+- [x] Data retention and deletion promises written down (they become requirements for M5 and M10)
 - Review gate: every promise in the copy has a matching feature or a ticket
 
 ## M2 Accounts and backend (free tier)
