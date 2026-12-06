@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SNITCH</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap" rel="stylesheet">
@@ -10,7 +10,7 @@
 :root{color-scheme:dark;--ink:#f2f2f2;--paper:#060019;--surface:#1b1a22;--on-pink:#0b0a12;--pink:#d9d9d9;--plum:#d9d9d9;--grey:#9d9ca6;--line:#2f2d3b;--blush:#1e1c28}
 *{box-sizing:border-box;margin:0;padding:0}
 html{height:100%;overflow:hidden}
-body{font-family:Inter,system-ui,sans-serif;background:#060019;color:var(--ink);height:100vh;height:100dvh;overflow:hidden;display:grid;place-items:center;-webkit-font-smoothing:antialiased}
+body{font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;background:#060019;color:var(--ink);height:100vh;height:100dvh;overflow:hidden;display:grid;place-items:center;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit;border:0;background:none}
 button,label{cursor:pointer}
 :focus-visible{outline:2px solid var(--pink);outline-offset:2px}
@@ -121,6 +121,32 @@ h1{left:23px;top:130px;font-size:45px;line-height:46px;letter-spacing:-2px;white
 .cta svg.i{width:23px;height:23px}
 #toast{left:24px;right:24px;bottom:150px;padding:12px;border-radius:12px;background:var(--pink);color:var(--on-pink);font-size:12px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:2}
 #toast.on{opacity:1}
+
+/* Apple HIG pass: nothing under 11px, targets at least 44px, glass only on floating controls */
+.round,.head,.close{width:44px;height:44px}
+.close{left:324px;top:30px}
+.badge{width:auto;padding:0 14px;font-size:11px}
+.gm-style .badge{margin-left:0;transform:translateX(-50%)}
+.legend,.hours,.cap,.s,.row small,.who small{font-size:11px}
+.s{line-height:15px}
+.ask{height:28px;padding:0 9px;font-size:13px;border-radius:12px}
+.ask::before{content:"";position:absolute;inset:-9px -6px}
+.ask .on-air,.onair{font-size:11px;line-height:13px}
+.live{width:70px;height:32px;border-radius:16px;font-size:11px;bottom:112px}
+.live::after{content:"";position:absolute;inset:-6px 0}
+.shut{width:44px;height:44px;right:10px;top:10px}
+.sheet{touch-action:none}
+.kind{font-size:11px}
+.sheet h2{font-size:22px;line-height:28px;margin-right:44px}
+.about{font-size:15px;line-height:21px}
+.meta{font-size:13px}
+.go{font-size:17px}
+.eyebrow{font-size:11px}
+.field input{font-size:16px}
+#toast{font-size:13px}
+#explore>.round,.legend,.live,#explore>#sheet{background:rgba(30,28,40,.62);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid #ffffff1f}
+#explore>#sheet{background:rgba(20,19,27,.84)}
+@media (prefers-reduced-transparency:reduce){#explore>.round,.legend,.live,#explore>#sheet{background:#1b1a22;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 </head>
 <body>
@@ -183,7 +209,7 @@ h1{left:23px;top:130px;font-size:45px;line-height:46px;letter-spacing:-2px;white
 <section class="screen" id="submit" aria-label="Submit a snitch">
   <img class="logo" src="logo.webp" alt="SNITCH">
   <button class="abs round close" data-go="explore" aria-label="Close"><svg class="i"><use href="#x"/></svg></button>
-  <p class="abs eyebrow">01 / SHARE THE MOMENT</p>
+  <p class="abs eyebrow">SHARE THE MOMENT</p>
   <h1 class="abs">Right place.<br>Right now.</h1>
 
   <div class="abs card sel option" style="top:260px;height:205px">
@@ -192,7 +218,7 @@ h1{left:23px;top:130px;font-size:45px;line-height:46px;letter-spacing:-2px;white
     <div class="abs" style="left:71px;top:26px;pointer-events:none"><p class="t">Submit a video</p><p class="s" style="margin-top:3px">Choose from your camera roll</p></div>
     <div class="abs radio" style="left:302px;top:35px;pointer-events:none"><svg class="i"><use href="#check"/></svg></div>
     <div class="abs" style="left:19px;top:88px;width:303px;height:1px;background:#3a3845"></div>
-    <p class="abs s" style="left:19px;top:106px;font-size:9px;font-weight:600;letter-spacing:.6px">WHEN WAS IT FILMED?</p>
+    <p class="abs s" style="left:19px;top:106px;font-size:11px;font-weight:600;letter-spacing:.6px">WHEN WAS IT FILMED?</p>
     <label class="abs field date" style="left:19px;top:136px"><svg class="i"><use href="#cal"/></svg><input value="05 Dec 2026" aria-label="Date filmed"></label>
     <label class="abs field clock" style="left:202px;top:136px"><svg class="i"><use href="#clk"/></svg><input value="20:30" aria-label="Time filmed"></label>
   </div>
@@ -209,19 +235,19 @@ h1{left:23px;top:130px;font-size:45px;line-height:46px;letter-spacing:-2px;white
   <button class="abs" style="right:24px;top:590px;font-size:11px;font-weight:600;color:var(--plum)" data-toast="More places coming soon">Change</button>
   <p class="abs center" style="top:683px">A little context. A whole different perspective.</p>
   <button class="abs cta" data-toast="Prototype only: nothing was uploaded">SNITCH<svg class="i"><use href="#arrow"/></svg></button>
-  <p class="abs center" style="top:792px;font-size:10px">Share the scene. Respect the people in it.</p>
+  <p class="abs center" style="top:792px;font-size:11px">Share the scene. Respect the people in it.</p>
 </section>
 
 <!-- Find a snitch -->
 <section class="screen" id="find" aria-label="Find a snitch">
   <img class="logo" src="logo.webp" alt="SNITCH">
   <button class="abs round close" data-go="explore" aria-label="Close"><svg class="i"><use href="#x"/></svg></button>
-  <p class="abs eyebrow">02 / FIND THE MOMENT</p>
+  <p class="abs eyebrow">FIND THE MOMENT</p>
   <h1 class="abs">What did<br>you miss?</h1>
 
   <button class="abs card" style="top:260px;height:60px;border:0;background:#15141d;text-align:left" data-toast="More places coming soon">
     <svg class="abs i" style="left:16px;top:20px"><use href="#pin"/></svg>
-    <span class="abs s" style="left:48px;top:13px;font-size:8px;font-weight:700;letter-spacing:.6px">LOOKING IN</span>
+    <span class="abs s" style="left:48px;top:13px;font-size:11px;font-weight:700;letter-spacing:.6px">LOOKING IN</span>
     <span class="abs t" style="left:48px;top:28px;font-size:14px;line-height:18px">Soho, London</span>
     <svg class="abs i" style="left:307px;top:20px"><use href="#right"/></svg>
   </button>
@@ -245,7 +271,7 @@ h1{left:23px;top:130px;font-size:45px;line-height:46px;letter-spacing:-2px;white
   <p class="abs center" style="top:607px">A different time. A different side of the city.</p>
   <p class="abs center" style="top:683px">Find a perspective you haven’t seen.</p>
   <button class="abs cta" data-toast="Prototype only: no videos to show yet">FIND A SNITCH<svg class="i"><use href="#arrow"/></svg></button>
-  <p class="abs center" style="top:792px;font-size:10px">The city has a story. Someone saw it.</p>
+  <p class="abs center" style="top:792px;font-size:11px">The city has a story. Someone saw it.</p>
 </section>
 
 <section class="screen" id="account" aria-label="Account">
@@ -274,7 +300,7 @@ h1{left:23px;top:130px;font-size:45px;line-height:46px;letter-spacing:-2px;white
     <button class="row" data-toast="Withdraw: not built yet"><span>Withdraw<small>Send earnings to your bank</small></span><svg class="i"><use href="#right"/></svg></button>
     <button class="row" data-toast="Activity: not built yet"><span>Activity<small>Sales and purchases</small></span><svg class="i"><use href="#right"/></svg></button>
   </div>
-  <p class="abs center" style="top:792px;font-size:10px">Demo only: no real money is held or moved.</p>
+  <p class="abs center" style="top:792px;font-size:11px">Demo only: no real money is held or moved.</p>
 </section>
 
 <div class="abs" id="toast" role="status"></div>
@@ -436,6 +462,9 @@ function openSheet(p){
 }
 function closeSheet(){ openSpot = null; $('#sheet').hidden = true; }
 $('#shut').addEventListener('click', closeSheet);
+let swipeFrom = null;
+$('#sheet').addEventListener('pointerdown', e => swipeFrom = e.clientY);
+$('#sheet').addEventListener('pointerup', e => { if (swipeFrom !== null && e.clientY - swipeFrom > 60) closeSheet(); swipeFrom = null; });
 addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 $('#sheetGo').addEventListener('click', () => {
   const sale = openSpot && openSpot.sale;
