@@ -124,6 +124,7 @@ h1{font-size:2.75rem;line-height:1.02;letter-spacing:-.12rem;margin-bottom:.75re
 .go:disabled{opacity:.5;cursor:default}
 #explore>#cities#cities,#explore>#mapOpts#mapOpts{z-index:3;touch-action:pan-y}
 #mapOpts .seg{margin:.9rem 0 .7rem}
+#mapOpts .row+.row{margin-top:.5rem}
 #explore>#mapOpts{background:rgba(20,19,27,.84);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid #ffffff1f}
 .cl{list-style:none;max-height:min(34vh,260px);overflow-y:auto;margin-top:8px;display:grid;gap:6px}
 .cl .row{padding:.6rem .9rem}
@@ -273,6 +274,16 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
   #explore>.transit{top:230px}
   .head{top:38px}
 }
+/* zoomed out: bubbles shrink to just their icon, and the extras go */
+#explore.far .ask{height:22px;padding:0 6px;border-radius:10px;font-size:11px;gap:0}
+#explore.far .ask>span:last-child,#explore.far .ask .on-air{display:none}
+#explore.far .ask>svg{width:11px;height:9px}
+#explore.far .ask::after{left:7px;width:6px;height:6px;bottom:-3px}
+#explore.far .badge{display:none}
+/* light map */
+#explore.light #gmap{background:#e9e9ee}
+#explore.light .shade.top{background:linear-gradient(#0008,#0004 55%,#0000)}
+#explore.light .shade.bottom{background:linear-gradient(#0000,#0005 40%,#0006)}
 /* desktop: keep the bottom popups phone-sized instead of stretching across the window */
 @media (min-width:900px){#explore>.sheet{left:calc(50% - 220px);right:auto;width:440px}}
 </style>
@@ -377,6 +388,7 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
       <button type="button" data-f="free" aria-pressed="false">Free</button>
       <button type="button" data-f="ring" aria-pressed="false">Ring doorbell</button>
     </div>
+    <button class="row" id="lightRow" type="button" role="switch" aria-checked="false"><span>Light map<small>A bright map instead of the dark one</small></span><span class="pill" aria-hidden="true"></span></button>
     <button class="row" id="transitRow" type="button" role="switch" aria-checked="false"><span>Public transport<small>Tube, Elizabeth line, DLR and main bus routes</small></span><span class="pill" aria-hidden="true"></span></button>
   </div>
   <div class="abs sheet" id="cities" role="dialog" aria-labelledby="citiesTitle" tabindex="-1" hidden>
@@ -649,6 +661,7 @@ function describe(p, ring, broad){
 
 // Seeded so the same places light up for every visitor
 const SPOTS = [];
+const STREETS = {};   // real road centrelines for the Ring streaks, filled in below
 let n = 0;
 function seedArea(B, scale){
 for (let lat = B.south; lat < B.north; lat += .003)
@@ -674,6 +687,7 @@ for (let lat = B.south; lat < B.north; lat += .012)
     const a = [0, 90, 35, 125, 60, 150][Math.floor(rand()*6)] * Math.PI/180;
     const half = wide ? 5 + Math.floor(rand()*4) : 2 + Math.floor(rand()*2), step = wide ? .0013 : .0009;
     const lead = {id:SPOTS.length, lat:lat + rand()*.012, lng:lng + rand()*.016, ring:true, bubble:true, size:area ? .8 : wide ? .6 : .5};
+    Object.assign(lead, {half, step, area});
     lead.chance = .45 + .2*nearness(lead.lat, lead.lng);
     lead.curve = rand() < .7 ? NIGHT : DAY;       // most break-ins happen after dark
     lead.rolls = Array.from({length:24}, rand);
@@ -686,6 +700,13 @@ for (let lat = B.south; lat < B.north; lat += .012)
         const angle = rand()*2*Math.PI, d = .0012 + rand()*.0038;
         follower(Math.sin(angle)*d, Math.cos(angle)*d, .5 + .25*rand(), 1 - .55*d/.005);
       }
+    } else if (STREETS[lead.id]){
+      // follow the real road: the lead sits mid-road and the heat runs along its actual shape
+      const road = STREETS[lead.id];
+      lead.lat = road[half][0]; lead.lng = road[half][1];
+      for (let j = -half; j <= half; j++)
+        if (j) SPOTS.push({id:SPOTS.length, lat:road[j + half][0], lng:road[j + half][1], ring:true, bubble:false,
+          size:wide ? .5 : .42, chance:lead.chance, curve:lead.curve, rolls:lead.rolls, sid:lead.id, fall:1 - .45*Math.abs(j)/(half + 1)});
     } else {
       for (let j = -half; j <= half; j++)
         if (j) follower(Math.sin(a)*step*j, Math.cos(a)*step*j, wide ? .5 : .42, 1 - .45*Math.abs(j)/(half + 1));
@@ -746,6 +767,7 @@ const syncLayers = () => $('#layersBtn').setAttribute('aria-pressed', filter !==
 $('#layersBtn').addEventListener('click', () => { const was = !$('#mapOpts').hidden; closeSheet(); closeTimer(); closeCities(); $('#mapOpts').hidden = was; if (!was) $('#mapOpts').focus({preventScroll:true}); });
 $('#layersShut').addEventListener('click', () => $('#mapOpts').hidden = true);
 addEventListener('keydown', e => { if (e.key === 'Escape') $('#mapOpts').hidden = true; });
+$('#lightRow').addEventListener('click', () => { store.prefs.light = !store.prefs.light; persist(); applyLook(); });
 $('#transitRow').addEventListener('click', () => {
   if (!setTransport) return toast('The map is not ready yet');
   transportOn = !transportOn;
@@ -1068,8 +1090,26 @@ function loadGoogleMap(key){
       {featureType:'transit.station',elementType:'labels.text.fill',stylers:[{color:'#d9d9d9'}]},
       {featureType:'transit.station',elementType:'labels.icon',stylers:[{visibility:'on'}]}
     ]);
+    // light version of the same map: pale roads and water, no points of interest
+    const LIGHT_STYLES = [
+      {elementType:'geometry',stylers:[{color:'#e9e9ee'}]},
+      {elementType:'labels.text.fill',stylers:[{color:'#6b6b73'}]},
+      {elementType:'labels.text.stroke',stylers:[{color:'#f5f5f7'}]},
+      {elementType:'labels.icon',stylers:[{visibility:'off'}]},
+      {featureType:'poi',stylers:[{visibility:'off'}]},
+      {featureType:'road',elementType:'geometry',stylers:[{color:'#ffffff'}]},
+      {featureType:'transit',stylers:[{visibility:'off'}]},
+      {featureType:'water',elementType:'geometry',stylers:[{color:'#c7d3df'}]}
+    ];
+    const LIGHT_TRANSPORT = LIGHT_STYLES.filter(r => r.featureType !== 'transit').concat([
+      {featureType:'transit.line',stylers:[{visibility:'off'}]},
+      {featureType:'transit.station',stylers:[{visibility:'on'}]},
+      {featureType:'transit.station',elementType:'labels.text.fill',stylers:[{color:'#2a2a33'}]},
+      {featureType:'transit.station',elementType:'labels.icon',stylers:[{visibility:'on'}]}
+    ]);
+    const stylesNow = () => store.prefs.light ? (transportOn ? LIGHT_TRANSPORT : LIGHT_STYLES) : (transportOn ? TRANSPORT_STYLES : STYLES);
     const map = new google.maps.Map($('#gmap'), {
-      center:{lat:51.5130,lng:-0.1332}, zoom:15, minZoom:13, maxZoom:17,
+      center:{lat:51.5130,lng:-0.1332}, zoom:15, minZoom:12, maxZoom:17,
       restriction:{latLngBounds:UK, strictBounds:false},
       disableDefaultUI:true, keyboardShortcuts:false, clickableIcons:false, gestureHandling:'greedy', backgroundColor:'#08080a',
       styles:STYLES
@@ -1181,7 +1221,7 @@ function loadGoogleMap(key){
     map.addListener('idle', () => overlay.draw());
     refresh = paint;
     setTransport = on => {
-      map.setOptions({styles:on ? TRANSPORT_STYLES : STYLES});
+      map.setOptions({styles:stylesNow()});
       applyLook();
       if (on) loadLines().then(all => { if (!all.length) toast('Could not load the lines. Check your connection.'); all.forEach(l => l.setMap(transportOn ? map : null)); });
       else if (drawn) drawn.then(all => all.forEach(l => l.setMap(null)));
@@ -1190,7 +1230,14 @@ function loadGoogleMap(key){
     flyTo = (lat, lng, z) => { map.setZoom(z || 15); map.setCenter({lat, lng}); };
     mapCentre = () => { const c = map.getCenter(); return {lat:c.lat(), lng:c.lng()}; };
     redraw = () => overlay.draw();
-    applyLook = () => { canvas.style.opacity = transportOn ? .35 : store.prefs.soft ? .55 : ''; };
+    applyLook = () => {
+      canvas.style.opacity = transportOn ? .35 : store.prefs.soft ? .55 : '';
+      map.setOptions({styles:stylesNow(), backgroundColor:store.prefs.light ? '#e9e9ee' : '#08080a'});
+      $('#explore').classList.toggle('light', !!store.prefs.light);
+      $('#lightRow').setAttribute('aria-checked', !!store.prefs.light);
+    };
+    const zoomLook = () => $('#explore').classList.toggle('far', map.getZoom() < 15);
+    map.addListener('zoom_changed', zoomLook); map.addListener('idle', zoomLook); zoomLook();
     map.addListener('idle', () => { const c = map.getCenter(); setArea(cityAt(c.lat(), c.lng())); });
     applyLook();
     if (pendingFly){ flyTo(...pendingFly); pendingFly = null; }
