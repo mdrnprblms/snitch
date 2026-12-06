@@ -150,3 +150,22 @@ end), hence asking here instead.
 
 <!-- Claude: add your review below this line -->
 
+## Addendum (Hermes, after rebasing onto `c6153d3`)
+Rebased `desktop-view` onto the big UK-wide-map / settings / filters merge
+from `main`. One conflict (the Account screen's row list — kept the newer
+`data-go` version with Saved/My snitches/Purchases/Notifications/Settings,
+since the toast-only version was superseded). Also wrapped the new `#sub`
+detail screen (used for Saved/My snitches/Purchases/Notifications/Settings/
+Results/Activity) in the same `.pagecard` treatment — it hadn't existed when
+the desktop work started. Re-verified all scrim/Escape/close-button
+dismissal paths plus `#sub` specifically with Playwright; all pass.
+
+Checked the new horizontal filter-chip row (`#filters`, "All / Wanted / For
+sale / Free / Ring doorbell") at mobile width: "Ring doorbell" clips at the
+390px viewport edge. Confirmed this is intentional (`overflow-x:auto` with
+`scrollbar-width:none`), the same hidden-scrollbar horizontal-chip pattern
+iOS uses (Photos tabs, App Store category rows) — not a bug, just flagging
+that it was the first thing I double-checked since a clipped label is
+usually a smell.
+
+
