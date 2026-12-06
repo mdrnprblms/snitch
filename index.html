@@ -248,7 +248,7 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
     <div class="keyrow"><span class="swatch"><span class="ask sale"><svg viewBox="0 0 12 10" aria-hidden="true"><rect y="1" width="8" height="8" rx="1.5"/><path d="M9 4l3-2v6L9 6Z"/></svg> <span>£27</span></span></span><span class="s"><b class="t">For sale</b>Footage someone already has. You can buy it.</span></div>
     <div class="keyrow"><span class="swatch"><span class="ask free"><svg viewBox="0 0 12 10" aria-hidden="true"><path d="M6 9.3C1 6 .4 3.5 2 2.1 3.3 1 5 1.5 6 3 7 1.5 8.7 1 10 2.1c1.6 1.4 1 3.9-4 7.2Z"/></svg> <span>FREE</span></span></span><span class="s"><b class="t">Free</b>A favour, a giveaway or a meet-cute. Always free.</span></div>
     <div class="keyrow"><span class="swatch"><span class="ask"><svg viewBox="0 0 12 10" aria-hidden="true"><path fill-rule="evenodd" d="M4.5 0h3A1.5 1.5 0 0 1 9 1.5v7A1.5 1.5 0 0 1 7.5 10h-3A1.5 1.5 0 0 1 3 8.5v-7A1.5 1.5 0 0 1 4.5 0ZM6 3.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z"/></svg> <span>£15</span></span></span><span class="s"><b class="t">Ring doorbell</b>A streak of heat along a whole street: doorbell footage wanted, or for sale.</span></div>
-    <div class="keyrow"><span class="swatch"><span class="rk"><svg class="i" aria-hidden="true"><use href="#train"/></svg></span></span><span class="s"><b class="t">Public transport</b>The train button on the map shows tube, rail and bus routes under the heat.</span></div>
+    <div class="keyrow"><span class="swatch"><span class="rk"><svg class="i" aria-hidden="true"><use href="#train"/></svg></span></span><span class="s"><b class="t">Public transport</b>The train button on the map shows tube, Elizabeth line and DLR lines in their usual colours, plus main bus routes in red.</span></div>
   </div>
 
   <h2 class="part">Where you can film</h2>
@@ -259,7 +259,7 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
     <div class="law"><b class="tag warn">CARE</b><div><b class="t">Doorbell cameras</b><span class="s">Only share footage of your own property and the street in front of it. Footage that reaches neighbours’ homes or gardens can breach their privacy.</span></div></div>
     <div class="law"><b class="tag no">NO</b><div><b class="t">Targeting one person</b><span class="s">Following, watching or repeatedly filming someone is harassment, even in public. If anyone asks you to stop, stop.</span></div></div>
   </div>
-  <p class="s fine">This is the law in England and Wales; Scotland and Northern Ireland differ in places. It is general information, not legal advice. Posting or selling footage of people you can identify also brings privacy and data-protection duties.</p>
+  <p class="s fine">This is the law in England and Wales; Scotland and Northern Ireland differ in places. It is general information, not legal advice. Posting or selling footage of people you can identify also brings privacy and data-protection duties. Transport data: Powered by TfL Open Data. Contains OS data © Crown copyright and database rights 2016 and Geomni UK Map data © and database rights 2019.</p>
 
   <label class="check" id="acceptRow">
     <input type="checkbox" id="accept" aria-describedby="acceptErr">
@@ -556,7 +556,7 @@ $('#transitBtn').addEventListener('click', () => {
   transportOn = !transportOn;
   setTransport(transportOn);
   $('#transitBtn').setAttribute('aria-pressed', transportOn);
-  toast(transportOn ? 'Public transport on: tube, rail and bus routes' : 'Public transport off');
+  toast(transportOn ? 'Public transport on: tube lines and main bus routes' : 'Public transport off');
 });
 $('#locate').addEventListener('click', () => {
   if (!goTo || !navigator.geolocation) return toast('Location is not available in this browser');
@@ -672,7 +672,7 @@ function loadGoogleMap(key){
     ];
     // public transport mode shows stations and lines, and the heat steps back
     const TRANSPORT_STYLES = STYLES.filter(r => r.featureType !== 'transit').concat([
-      {featureType:'transit.line',elementType:'geometry',stylers:[{visibility:'on'},{color:'#8d8a9e'}]},
+      {featureType:'transit.line',stylers:[{visibility:'off'}]},
       {featureType:'transit.station',stylers:[{visibility:'on'}]},
       {featureType:'transit.station',elementType:'labels.text.fill',stylers:[{color:'#d9d9d9'}]},
       {featureType:'transit.station',elementType:'labels.icon',stylers:[{visibility:'on'}]}
@@ -683,7 +683,21 @@ function loadGoogleMap(key){
       disableDefaultUI:true, keyboardShortcuts:false, clickableIcons:false, gestureHandling:'greedy', backgroundColor:'#08080a',
       styles:STYLES
     });
-    const transit = new google.maps.TransitLayer();   // tube, rail and bus lines in their own colours
+    // tube, Elizabeth line and DLR in their official colours, plus some main bus routes (TfL open data)
+    const LINES = [['bakerloo','#b36305'],['central','#e32017'],['circle','#ffd300'],['district','#00a14b'],['hammersmith-city','#f3a9bb'],
+      ['jubilee','#a0a5a9'],['metropolitan','#b5006b'],['northern','#f2f2f2'],['piccadilly','#2f6fe0'],['victoria','#0098d4'],
+      ['waterloo-city','#95cdba'],['elizabeth','#8a6fd1'],['dlr','#00b7ba']];
+    const BUSES = ['8','9','11','12','15','19','24','25','29','38','73','148'];
+    let drawn = null;   // the polylines, fetched the first time the mode is switched on
+    const loadLines = () => drawn ||= Promise.allSettled([
+      ...LINES.map(([id, colour]) => [id, colour, 3.2, .95]),
+      ...BUSES.map(id => [id, '#ff4a3d', 1.8, .75])
+    ].map(async ([id, colour, weight, opacity]) => {
+      const j = await (await fetch('https://api.tfl.gov.uk/Line/' + id + '/Route/Sequence/outbound')).json();
+      return (j.lineStrings || []).flatMap(x => JSON.parse(x)).map(path => new google.maps.Polyline({
+        path:path.map(([lng, lat]) => ({lat, lng})), strokeColor:colour, strokeWeight:weight, strokeOpacity:opacity, clickable:false, zIndex:weight > 2 ? 2 : 1
+      }));
+    })).then(all => all.flatMap(r => r.status === 'fulfilled' ? r.value : []));
     const shown = new Map(); // spot id -> its heat and bubble, only for spots near the view
     const canvas = Object.assign(document.createElement('canvas'), {className:'heatmap'});
     const SCALE = 3, MARGIN = 120; // heat is soft, so it is drawn small and stretched
@@ -777,8 +791,9 @@ function loadGoogleMap(key){
     refresh = paint;
     setTransport = on => {
       map.setOptions({styles:on ? TRANSPORT_STYLES : STYLES});
-      transit.setMap(on ? map : null);
       canvas.style.opacity = on ? .35 : '';
+      if (on) loadLines().then(all => { if (!all.length) toast('Could not load the lines. Check your connection.'); all.forEach(l => l.setMap(transportOn ? map : null)); });
+      else if (drawn) drawn.then(all => all.forEach(l => l.setMap(null)));
     };
     map.addListener('click', () => { closeSheet(); closeTimer(); });
     map.addListener('dragstart', closeSheet);
