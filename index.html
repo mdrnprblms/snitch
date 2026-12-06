@@ -118,16 +118,13 @@ h1{font-size:2.75rem;line-height:1.02;letter-spacing:-.12rem;margin-bottom:.75re
 
 /* filters, city picker, forms, lists */
 #explore>#cityBtn{top:274px}
-#filters{left:0;right:0;bottom:118px;display:flex;gap:8px;padding:0 20px;overflow-x:auto;scrollbar-width:none}
-#filters::-webkit-scrollbar{display:none}
-.chip{flex:none;position:relative;min-height:36px;padding:0 14px;border-radius:18px;background:rgba(30,28,40,.62);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid #ffffff1f;font-size:13px;font-weight:600}
-.chip::before{content:"";position:absolute;inset:-4px 0}
-.chip[aria-pressed="true"]{background:var(--pink);color:var(--on-pink);border-color:var(--pink)}
 .duo{display:flex;gap:10px;margin-top:10px}
 .ghost{flex:1;min-height:44px;border-radius:22px;border:1px solid #ffffff2a;font-size:15px;font-weight:600}
 .ghost[aria-pressed="true"]{background:#ffffff1c}
 .go:disabled{opacity:.5;cursor:default}
-#explore>#cities#cities{z-index:3;touch-action:pan-y}
+#explore>#cities#cities,#explore>#mapOpts#mapOpts{z-index:3;touch-action:pan-y}
+#mapOpts .seg{margin:.9rem 0 .7rem}
+#explore>#mapOpts{background:rgba(20,19,27,.84);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid #ffffff1f}
 .cl{list-style:none;max-height:min(34vh,260px);overflow-y:auto;margin-top:8px;display:grid;gap:6px}
 .cl .row{padding:.6rem .9rem}
 .cl .s{padding:.6rem 0}
@@ -149,7 +146,7 @@ h1{font-size:2.75rem;line-height:1.02;letter-spacing:-.12rem;margin-bottom:.75re
 .stack>.s{padding:.4rem 0}
 #explore>#cities{background:rgba(20,19,27,.84)}
 #explore>#cities{-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid #ffffff1f}
-@media (prefers-reduced-transparency:reduce){#explore>#cities,.chip{background:#1b1a22;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-transparency:reduce){#explore>#cities,#explore>#mapOpts{background:#1b1a22;-webkit-backdrop-filter:none;backdrop-filter:none}}
 
 /* Apple HIG pass: nothing under 11px, targets at least 44px, glass only on floating controls */
 .round,.head{width:44px;height:44px}
@@ -247,6 +244,7 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
+  <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></symbol>
   <symbol id="city" viewBox="0 0 24 24"><path d="M4 21V9l6-3v15M10 21V4l10 4v13M2 21h20"/><path d="M14 11h2m-2 4h2" stroke-width="2"/></symbol>
   <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5h.01" stroke-width="3"/></symbol>
   <symbol id="train" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 21l2-4m4 4-2-4"/><path d="M9 14h.01M15 14h.01" stroke-width="3"/></symbol>
@@ -279,12 +277,12 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
 
   <h2 class="part">How to read the map</h2>
   <div class="card key">
-    <div class="keyrow"><span class="swatch"><i class="heatbar"></i></span><span class="s"><b class="t">Heat</b>Brighter means more is happening. A big soft blob means the exact place isn’t known. Use the buttons on the left to jump between cities, and the chips at the bottom to filter. Drag the clock to see other hours.</span></div>
+    <div class="keyrow"><span class="swatch"><i class="heatbar"></i></span><span class="s"><b class="t">Heat</b>Brighter means more is happening. A big soft blob means the exact place isn’t known. Use the buttons on the left to jump between cities and to filter what you see. Drag the clock to see other hours.</span></div>
     <div class="keyrow"><span class="swatch"><span class="ask">? <span>£9</span></span></span><span class="s"><b class="t">Wanted</b>Someone will pay you for a snitch of this place.</span></div>
     <div class="keyrow"><span class="swatch"><span class="ask sale"><svg viewBox="0 0 12 10" aria-hidden="true"><rect y="1" width="8" height="8" rx="1.5"/><path d="M9 4l3-2v6L9 6Z"/></svg> <span>£27</span></span></span><span class="s"><b class="t">For sale</b>Footage someone already has. You can buy it.</span></div>
     <div class="keyrow"><span class="swatch"><span class="ask free"><svg viewBox="0 0 12 10" aria-hidden="true"><path d="M6 9.3C1 6 .4 3.5 2 2.1 3.3 1 5 1.5 6 3 7 1.5 8.7 1 10 2.1c1.6 1.4 1 3.9-4 7.2Z"/></svg> <span>FREE</span></span></span><span class="s"><b class="t">Free</b>A favour, a giveaway or a meet-cute. Always free.</span></div>
     <div class="keyrow"><span class="swatch"><span class="ask"><svg viewBox="0 0 12 10" aria-hidden="true"><path fill-rule="evenodd" d="M4.5 0h3A1.5 1.5 0 0 1 9 1.5v7A1.5 1.5 0 0 1 7.5 10h-3A1.5 1.5 0 0 1 3 8.5v-7A1.5 1.5 0 0 1 4.5 0ZM6 3.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z"/></svg> <span>£15</span></span></span><span class="s"><b class="t">Ring doorbell</b>A streak of heat along a whole street: doorbell footage wanted, or for sale.</span></div>
-    <div class="keyrow"><span class="swatch"><span class="rk"><svg class="i" aria-hidden="true"><use href="#train"/></svg></span></span><span class="s"><b class="t">Public transport</b>The train button on the map shows tube, Elizabeth line and DLR lines in their usual colours, plus main bus routes in red.</span></div>
+    <div class="keyrow"><span class="swatch"><span class="rk"><svg class="i" aria-hidden="true"><use href="#train"/></svg></span></span><span class="s"><b class="t">Public transport</b>The map options button (the layers icon) can show tube, Elizabeth line and DLR lines in their usual colours, plus main bus routes in red.</span></div>
   </div>
 
   <h2 class="part">Where you can film</h2>
@@ -319,15 +317,8 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
   <div class="abs shade bottom"></div>
   <div class="abs shade grain" id="grain" aria-hidden="true"></div>
   <button class="abs round locate info" data-go="welcome" aria-label="Map key and filming rules"><svg class="i" aria-hidden="true"><use href="#info"/></svg></button>
-  <button class="abs round locate transit" id="transitBtn" aria-pressed="false" aria-label="Public transport mode"><svg class="i" aria-hidden="true"><use href="#train"/></svg></button>
+  <button class="abs round locate transit" id="layersBtn" aria-haspopup="dialog" aria-pressed="false" aria-label="Map options"><svg class="i" aria-hidden="true"><use href="#layers"/></svg></button>
   <button class="abs round locate" id="cityBtn" aria-haspopup="dialog" aria-label="Choose a city"><svg class="i" aria-hidden="true"><use href="#city"/></svg></button>
-  <div class="abs" id="filters" role="group" aria-label="Show on the map">
-    <button class="chip" data-f="all" aria-pressed="true">All</button>
-    <button class="chip" data-f="wanted" aria-pressed="false">Wanted</button>
-    <button class="chip" data-f="sale" aria-pressed="false">For sale</button>
-    <button class="chip" data-f="free" aria-pressed="false">Free</button>
-    <button class="chip" data-f="ring" aria-pressed="false">Ring doorbell</button>
-  </div>
   <button class="abs round locate" id="locate" aria-label="Use my location"><svg class="i"><use href="#locate"/></svg></button>
   <div class="abs sheet" id="sheet" role="dialog" aria-labelledby="sheetTitle" tabindex="-1" hidden>
     <button class="abs round shut" id="shut" aria-label="Close details"><svg class="i"><use href="#x"/></svg></button>
@@ -337,6 +328,19 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
     <p class="meta" id="sheetMeta"></p>
     <button class="go" id="sheetGo"></button>
     <div class="duo"><button class="ghost" id="sheetSave" aria-pressed="false">Save</button><button class="ghost" id="sheetShare">Share link</button></div>
+  </div>
+  <div class="abs sheet" id="mapOpts" role="dialog" aria-labelledby="layersTitle" tabindex="-1" hidden>
+    <button class="abs round shut" id="layersShut" aria-label="Close map options"><svg class="i"><use href="#x"/></svg></button>
+    <p class="kind">MAP OPTIONS</p>
+    <h2 id="layersTitle">What to show</h2>
+    <div class="seg" id="filters" role="group" aria-label="Show on the map">
+      <button type="button" data-f="all" aria-pressed="true">All</button>
+      <button type="button" data-f="wanted" aria-pressed="false">Wanted</button>
+      <button type="button" data-f="sale" aria-pressed="false">For sale</button>
+      <button type="button" data-f="free" aria-pressed="false">Free</button>
+      <button type="button" data-f="ring" aria-pressed="false">Ring doorbell</button>
+    </div>
+    <button class="row" id="transitRow" type="button" role="switch" aria-checked="false"><span>Public transport<small>Tube, Elizabeth line, DLR and main bus routes</small></span><span class="pill" aria-hidden="true"></span></button>
   </div>
   <div class="abs sheet" id="cities" role="dialog" aria-labelledby="citiesTitle" tabindex="-1" hidden>
     <button class="abs round shut" id="citiesShut" aria-label="Close city list"><svg class="i"><use href="#x"/></svg></button>
@@ -700,11 +704,16 @@ function toast(text){
   t.textContent = text; t.classList.add('on');
   clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('on'), 2200);
 }
-$('#transitBtn').addEventListener('click', () => {
+// the map options popup: what to show, plus public transport
+const syncLayers = () => $('#layersBtn').setAttribute('aria-pressed', filter !== 'all' || transportOn);
+$('#layersBtn').addEventListener('click', () => { const was = !$('#mapOpts').hidden; closeSheet(); closeTimer(); closeCities(); $('#mapOpts').hidden = was; if (!was) $('#mapOpts').focus({preventScroll:true}); });
+$('#layersShut').addEventListener('click', () => $('#mapOpts').hidden = true);
+addEventListener('keydown', e => { if (e.key === 'Escape') $('#mapOpts').hidden = true; });
+$('#transitRow').addEventListener('click', () => {
   if (!setTransport) return toast('The map is not ready yet');
   transportOn = !transportOn;
   setTransport(transportOn);
-  $('#transitBtn').setAttribute('aria-pressed', transportOn);
+  $('#transitRow').setAttribute('aria-checked', transportOn); syncLayers();
   toast(transportOn ? 'Public transport on: tube lines and main bus routes' : 'Public transport off');
 });
 $('#locate').addEventListener('click', () => {
@@ -789,6 +798,7 @@ function openSheet(p){
   $('#sheet').focus({preventScroll:true});
 }
 function closeSheet(){
+  $('#mapOpts').hidden = true;
   const hadFocus = $('#sheet').contains(document.activeElement);
   openSpot = null; $('#sheet').hidden = true;
   if (hadFocus && opener && opener.isConnected) opener.focus({preventScroll:true});
@@ -864,10 +874,10 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closeCities(); });
 $$('[data-cities]').forEach(b => b.addEventListener('click', () => { location.hash = 'explore'; setTimeout(openCities, 0); }));
 
 // filter chips
-$$('#filters .chip').forEach(b => b.addEventListener('click', () => {
+$$('#filters button').forEach(b => b.addEventListener('click', () => {
   filter = b.dataset.f;
-  $$('#filters .chip').forEach(c => c.setAttribute('aria-pressed', c === b));
-  closeSheet(); refresh();
+  $$('#filters button').forEach(c => c.setAttribute('aria-pressed', c === b));
+  syncLayers(); refresh();
 }));
 
 // jump to a bubble on the map from any list
