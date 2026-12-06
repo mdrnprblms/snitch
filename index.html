@@ -7,9 +7,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--ink:#f6eefb;--paper:#130a1d;--surface:#25162f;--on-pink:#1d0a28;--pink:#ec4f9d;--plum:#f59ac8;--grey:#a99db8;--line:#3b2a4b;--blush:#34132e}
+:root{color-scheme:dark;--ink:#f6eefb;--paper:#060019;--surface:#25162f;--on-pink:#1d0a28;--pink:#ec4f9d;--plum:#f59ac8;--grey:#a99db8;--line:#3b2a4b;--blush:#34132e}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Inter,system-ui,sans-serif;background:#08040d;color:var(--ink);min-height:100vh;display:grid;place-items:center;-webkit-font-smoothing:antialiased}
+body{font-family:Inter,system-ui,sans-serif;background:#060019;color:var(--ink);min-height:100vh;display:grid;place-items:center;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit;border:0;background:none}
 button,label{cursor:pointer}
 :focus-visible{outline:2px solid var(--pink);outline-offset:2px}
@@ -19,7 +19,7 @@ button,label{cursor:pointer}
 .abs{position:absolute}
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
-.logo{position:absolute;left:22px;top:30px;font-size:42px;line-height:48px;font-weight:700;letter-spacing:-1.55px;font-optical-sizing:auto;background:linear-gradient(90deg,var(--ink) 41%,#c4619f 52%,var(--ink) 67%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 2px #8e2f6c66)}
+.logo{position:absolute;left:9px;top:11px;width:190px;height:auto;pointer-events:none}
 .tag{right:22px;top:39px;text-align:right;font-size:9px;line-height:14px;font-weight:700;letter-spacing:.5px}
 
 /* map */
@@ -35,7 +35,11 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .nomap{left:40px;right:40px;top:310px;text-align:center;font-size:12px;color:var(--grey)}
 .heat,.ask{position:absolute;opacity:0;transition:opacity .7s}
 .heat{border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,#fff6dc,#ffc57c 13%,#f66b3b 32%,#d6438f 53%,#7c2874d9 75%,#29123f00)}
-.ask{width:26px;height:23px;margin:-12px 0 0 -13px;border-radius:10px;background:#fffcf9;color:#29123f;font-size:13px;font-weight:700;display:grid;place-items:center;box-shadow:0 3px 10px #0007;visibility:hidden;transition:opacity .7s,visibility .7s}
+.ask{height:23px;padding:0 7px;gap:4px;white-space:nowrap;transform:translate(-50%,-50%);border-radius:10px;background:#fffcf9;color:#29123f;font-size:11px;font-weight:700;display:flex;align-items:center;box-shadow:0 3px 10px #0007;visibility:hidden;transition:opacity .7s,visibility .7s}
+.ask .on-air{display:none;position:absolute;left:50%;bottom:calc(100% + 3px);transform:translateX(-50%);align-items:center;gap:3px;padding:2px 5px;border-radius:4px;background:#e63100;color:#fff;font-size:8px;line-height:10px;letter-spacing:.5px}
+.on-air svg{width:11px;height:9px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.live-now .ask .on-air{display:flex}
+.live-now .badge{margin-top:-58px}
 .ask.on{opacity:1;visibility:visible}
 .ask::after{content:"";position:absolute;left:5px;bottom:-5px;border:solid transparent;border-width:6px 7px 0 0;border-top-color:#fffcf9}
 .badge[hidden]{display:none}
@@ -110,7 +114,7 @@ h1{left:23px;top:130px;font-size:45px;line-height:46px;letter-spacing:-2px;white
 
 <!-- Explore the heat -->
 <section class="screen on" id="explore" aria-label="Explore the heat">
-  <div class="logo">SNITCH</div>
+  <img class="logo" src="logo.webp" alt="SNITCH">
   <div class="abs tag" id="tag">THE CITY,<br>UNFILTERED.</div>
   <p class="abs nomap" id="nomap" hidden></p>
   <div class="abs" id="gmap" role="region" aria-label="Map of London hotspots"></div>
@@ -134,7 +138,7 @@ h1{left:23px;top:130px;font-size:45px;line-height:46px;letter-spacing:-2px;white
 
 <!-- Submit a snitch -->
 <section class="screen" id="submit" aria-label="Submit a snitch">
-  <div class="logo">SNITCH</div>
+  <img class="logo" src="logo.webp" alt="SNITCH">
   <button class="abs round close" data-go="explore" aria-label="Close"><svg class="i"><use href="#x"/></svg></button>
   <p class="abs eyebrow">01 / SHARE THE MOMENT</p>
   <h1 class="abs">Right place.<br>Right now.</h1>
@@ -167,7 +171,7 @@ h1{left:23px;top:130px;font-size:45px;line-height:46px;letter-spacing:-2px;white
 
 <!-- Find a snitch -->
 <section class="screen" id="find" aria-label="Find a snitch">
-  <div class="logo">SNITCH</div>
+  <img class="logo" src="logo.webp" alt="SNITCH">
   <button class="abs round close" data-go="explore" aria-label="Close"><svg class="i"><use href="#x"/></svg></button>
   <p class="abs eyebrow">02 / FIND THE MOMENT</p>
   <h1 class="abs">What did<br>you miss?</h1>
@@ -232,6 +236,7 @@ for (let lat = LONDON.south; lat < LONDON.north; lat += .003)
     p.curve = rand() < .35 ? NIGHT : DAY;
     p.size = .6 + .4*rand();
     p.rolls = Array.from({length:24}, rand); // different places each hour
+    p.price = 5 + (p.id * 37) % 56;         // made-up price, £5 to £60
     SPOTS.push(p);
   }
 // 0 = quiet, otherwise how strong the spot is at that hour
@@ -274,8 +279,9 @@ function loadGoogleMap(key){
 
     const make = p => {
       const glow = Object.assign(document.createElement('div'), {className:'heat'});
-      const ask = Object.assign(document.createElement('button'), {type:'button', className:'ask', textContent:'?'});
-      ask.setAttribute('aria-label', 'Busy area: find a snitch here');
+      const ask = Object.assign(document.createElement('button'), {type:'button', className:'ask'});
+      ask.innerHTML = `<span class="on-air"><svg viewBox="0 0 22 18"><circle cx="11" cy="9" r="2.6" fill="currentColor" stroke="none"/><path d="M7 5a6 6 0 0 0 0 8m8-8a6 6 0 0 1 0 8M4 2a10 10 0 0 0 0 14M18 2a10 10 0 0 1 0 14"/></svg>LIVE</span>? <span>£${p.price}</span>`;
+      ask.setAttribute('aria-label', `Busy area, £${p.price}: find a snitch here`);
       ask.addEventListener('click', () => location.hash = 'find');
       google.maps.OverlayView.preventMapHitsFrom(ask);
       overlay.getPanes().overlayLayer.append(glow);
@@ -342,14 +348,12 @@ function render(h){
   $('#clockText').textContent = t;
   $('#time').setAttribute('aria-valuetext', t);
   $('#tag').hidden = h >= 20;
+  $('#explore').classList.toggle('live-now', h === 23);
   refresh();
 }
 $('#time').addEventListener('input', e => render(+e.target.value));
-// LIVE jumps to the current hour in London
-$('#liveBtn').addEventListener('click', () => {
-  const h = +new Intl.DateTimeFormat('en-GB', {hour:'2-digit', hourCycle:'h23', timeZone:'Europe/London'}).format(new Date());
-  $('#time').value = h; render(h);
-});
+// LIVE jumps to the right-hand end of the slider
+$('#liveBtn').addEventListener('click', () => { $('#time').value = 23; render(23); });
 
 function show(){
   const id = ['submit','find'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'explore';
