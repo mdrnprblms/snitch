@@ -20,10 +20,11 @@ button,label{cursor:pointer}
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
 .logo{position:absolute;left:9px;top:11px;width:190px;height:auto;pointer-events:none}
-.tag{right:22px;top:39px;text-align:right;font-size:9px;line-height:14px;font-weight:700;letter-spacing:.5px}
+.head{top:30px;width:41px;height:41px;border:1px solid var(--line)}
 
 /* map */
-.pill{left:20px;top:118px;width:188px;height:42px;border-radius:21px;background:var(--surface);display:flex;align-items:center;justify-content:center;gap:9px;font-size:13px;font-weight:600}
+.locate{left:20px;top:118px;background:var(--surface)}
+.me{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#3d8bff;border:2px solid #fff;box-shadow:0 0 0 6px #3d8bff44}
 .round{width:42px;height:42px;border-radius:50%;display:grid;place-items:center}
 .layers{left:328px;top:118px;background:var(--surface)}
 .badge{width:113px;height:28px;border-radius:14px;background:var(--paper);color:var(--ink);font-size:9px;font-weight:700;letter-spacing:.4px;display:grid;place-items:center;}
@@ -59,15 +60,21 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #time:focus-visible~.knob{outline:2px solid var(--pink);outline-offset:2px}
 .hours{transform:translateX(-50%);top:682px;font-size:10px;color:var(--grey)}
 .center{left:0;width:390px;text-align:center;color:var(--grey);font-size:11px}
-.fab{top:739px;width:62px;height:50px;display:grid;place-items:center;border-radius:16px}
-.fab::after{content:"";position:absolute;bottom:-6px;width:14px;height:14px}
-.find{left:20px;background:#2a2933;font-size:18px}
-.find::after{left:0;background:#2a2933;clip-path:polygon(0 0,100% 0,0 100%)}
-.add{left:308px;background:var(--pink);color:var(--on-pink)}
-.add::after{right:0;background:var(--pink);clip-path:polygon(0 0,100% 0,100% 100%)}
-.add svg.i{width:26px;height:26px;stroke-width:1.5}
+.fab{top:739px;width:62px;height:50px;display:grid;place-items:center}
+.fab>*{grid-area:1/1;position:relative}
+.fab .shape{position:absolute;left:0;top:0;width:62px;height:57px;fill:currentColor}
+.find{left:20px;color:#2a2933;font-size:18px}
+.find span{color:var(--ink)}
+.add{left:308px;color:var(--pink)}
+.fab svg.i{color:var(--on-pink);width:26px;height:26px;stroke-width:1.5}
 .figure{left:159px;top:722px;width:72px;height:auto;pointer-events:none}
-.cap{top:795px;width:62px;text-align:center;font-size:9px;font-weight:700;letter-spacing:.4px}
+.cap{top:799px;width:62px;text-align:center;font-size:9px;font-weight:700;letter-spacing:.4px}
+
+/* account and wallet */
+.list{left:24px;width:342px;display:grid;gap:10px}
+.row,.who{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:16px;font-size:14px;font-weight:600;text-align:left}
+.who{justify-content:flex-start;gap:14px;background:var(--blush)}
+.row small,.who small{display:block;font-size:10px;font-weight:400;color:var(--grey);margin-top:3px}
 
 /* forms */
 .close{left:328px;top:32px;width:41px;height:41px;border:1px solid var(--line)}
@@ -95,6 +102,9 @@ h1{left:23px;top:130px;font-size:45px;line-height:46px;letter-spacing:-2px;white
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="wallet" viewBox="0 0 24 24"><path d="M19 7V5H5a2 2 0 0 0 0 4h15v11H5a2 2 0 0 1-2-2V7"/><path d="M16 14.5h.01" stroke-width="3"/></symbol>
   <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
   <symbol id="down" viewBox="0 0 24 24"><path d="m7 9 5 5 5-5"/></symbol>
   <symbol id="right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
@@ -116,10 +126,11 @@ h1{left:23px;top:130px;font-size:45px;line-height:46px;letter-spacing:-2px;white
 <!-- Explore the heat -->
 <section class="screen on" id="explore" aria-label="Explore the heat">
   <img class="logo" src="logo.webp" alt="SNITCH">
-  <div class="abs tag" id="tag">THE CITY,<br>UNFILTERED.</div>
+  <button class="abs round head" style="left:276px" data-go="account" aria-label="Account"><svg class="i"><use href="#user"/></svg></button>
+  <button class="abs round head" style="left:328px" data-go="wallet" aria-label="Wallet"><svg class="i"><use href="#wallet"/></svg></button>
   <p class="abs nomap" id="nomap" hidden></p>
   <div class="abs" id="gmap" role="region" aria-label="Map of London hotspots"></div>
-  <button class="abs pill" data-toast="More places coming soon"><svg class="i" style="width:16px"><use href="#pin"/></svg>Soho, London<svg class="i" style="width:14px"><use href="#down"/></svg></button>
+  <button class="abs round locate" id="locate" aria-label="Use my location"><svg class="i"><use href="#locate"/></svg></button>
   <button class="abs round layers" aria-label="Map layers" data-toast="Map layers coming soon"><svg class="i"><use href="#layers"/></svg></button>
   <div class="abs badge" id="badge" hidden>HIGH INTEREST</div>
   <div class="abs legend">LOW<i></i>HIGH</div>
@@ -131,9 +142,9 @@ h1{left:23px;top:130px;font-size:45px;line-height:46px;letter-spacing:-2px;white
   <div class="abs knob" id="knob"><svg class="i"><use href="#drag"/></svg></div>
   <span class="abs hours" style="left:30px">00:00</span><span class="abs hours" style="left:115px">06:00</span><span class="abs hours" style="left:202px">12:00</span><span class="abs hours" style="left:290px">18:00</span><span class="abs hours" style="left:357px">23:00</span>
   <p class="abs center" style="top:708px">Drag through time. See where it’s happening.</p>
-  <button class="abs fab find" data-go="find" aria-label="Find a snitch">?</button>
+  <button class="abs fab find" data-go="find" aria-label="Find a snitch"><svg class="shape" viewBox="0 0 62 57" aria-hidden="true"><path d="M16 0H46C55 0 62 7 62 16V34C62 43 55 50 46 50H16L2 56.6Q0 57.4 0 55V16C0 7 7 0 16 0Z"/></svg><span>?</span></button>
   <img class="abs figure" src="figure.webp" alt="">
-  <button class="abs fab add" data-go="submit" aria-label="Submit a snitch"><svg class="i"><use href="#plus"/></svg></button>
+  <button class="abs fab add" data-go="submit" aria-label="Submit a snitch"><svg class="shape" viewBox="0 0 62 57" aria-hidden="true"><path transform="matrix(-1 0 0 1 62 0)" d="M16 0H46C55 0 62 7 62 16V34C62 43 55 50 46 50H16L2 56.6Q0 57.4 0 55V16C0 7 7 0 16 0Z"/></svg><svg class="i"><use href="#plus"/></svg></button>
   <span class="abs cap" style="left:20px">FIND</span><span class="abs cap" style="left:308px">SNITCH</span>
 </section>
 
@@ -206,6 +217,35 @@ h1{left:23px;top:130px;font-size:45px;line-height:46px;letter-spacing:-2px;white
   <p class="abs center" style="top:792px;font-size:10px">The city has a story. Someone saw it.</p>
 </section>
 
+<section class="screen" id="account" aria-label="Account">
+  <img class="logo" src="logo.webp" alt="SNITCH">
+  <button class="abs round close" data-go="explore" aria-label="Close"><svg class="i"><use href="#x"/></svg></button>
+  <h1 class="abs">Account</h1>
+  <div class="abs list" style="top:200px">
+    <div class="who"><span class="ico"><svg class="i"><use href="#user"/></svg></span><span>Demo user<small>Not signed in</small></span></div>
+    <button class="row" data-toast="My snitches: not built yet"><span>My snitches<small>Videos you have shared</small></span><svg class="i"><use href="#right"/></svg></button>
+    <button class="row" data-toast="Purchases: not built yet"><span>Purchases<small>Videos you have unlocked</small></span><svg class="i"><use href="#right"/></svg></button>
+    <button class="row" data-toast="Notifications: not built yet"><span>Notifications<small>Alerts for busy areas</small></span><svg class="i"><use href="#right"/></svg></button>
+    <button class="row" data-toast="Settings: not built yet"><span>Settings<small>Privacy and preferences</small></span><svg class="i"><use href="#right"/></svg></button>
+  </div>
+</section>
+
+<section class="screen" id="wallet" aria-label="Wallet">
+  <img class="logo" src="logo.webp" alt="SNITCH">
+  <button class="abs round close" data-go="explore" aria-label="Close"><svg class="i"><use href="#x"/></svg></button>
+  <h1 class="abs">Wallet</h1>
+  <div class="abs card" style="top:200px;height:120px">
+    <p class="abs s" style="left:19px;top:20px;font-weight:600;letter-spacing:.6px">BALANCE (SAMPLE)</p>
+    <p class="abs" style="left:19px;top:46px;font-size:38px;line-height:46px;font-weight:700">£24.00</p>
+  </div>
+  <div class="abs list" style="top:338px">
+    <button class="row" data-toast="Add funds: not built yet"><span>Add funds<small>Top up your balance</small></span><svg class="i"><use href="#right"/></svg></button>
+    <button class="row" data-toast="Withdraw: not built yet"><span>Withdraw<small>Send earnings to your bank</small></span><svg class="i"><use href="#right"/></svg></button>
+    <button class="row" data-toast="Activity: not built yet"><span>Activity<small>Sales and purchases</small></span><svg class="i"><use href="#right"/></svg></button>
+  </div>
+  <p class="abs center" style="top:792px;font-size:10px">Demo only: no real money is held or moved.</p>
+</section>
+
 <div class="abs" id="toast" role="status"></div>
 </main>
 
@@ -238,6 +278,7 @@ for (let lat = LONDON.south; lat < LONDON.north; lat += .003)
     p.size = .6 + .4*rand();
     p.rolls = Array.from({length:24}, rand); // different places each hour
     p.price = 5 + (p.id * 37) % 56;         // made-up price, £5 to £60
+    p.bubble = (p.id * .6180339887) % 1 < .25; // one hotspot in four gets a bubble
     SPOTS.push(p);
   }
 // 0 = quiet, otherwise how strong the spot is at that hour
@@ -250,7 +291,21 @@ function heatAt(p, h){
 
 $('#bars').innerHTML = CITY.map((v,i) => `<rect x="${(i*350/24+2.8).toFixed(2)}" y="${(29-v*29).toFixed(1)}" width="9" height="${(v*29).toFixed(1)}" rx="2"/>`).join('');
 
-let hour = 20, refresh = () => {};
+let hour = 20, refresh = () => {}, goTo = null;
+
+function toast(text){
+  const t = $('#toast');
+  t.textContent = text; t.classList.add('on');
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('on'), 2200);
+}
+$('#locate').addEventListener('click', () => {
+  if (!goTo || !navigator.geolocation) return toast('Location is not available');
+  toast('Finding you…');
+  navigator.geolocation.getCurrentPosition(
+    ({coords}) => goTo(coords.latitude, coords.longitude),
+    () => toast('Could not get your location'),
+    {timeout:10000});
+});
 
 // Thermal colour ramp: [intensity 0-1, red, green, blue, alpha]
 const RAMP = [[0,40,20,110,0],[.1,55,32,140,90],[.24,95,38,165,160],[.4,170,38,150,200],[.55,232,62,52,218],
@@ -360,7 +415,7 @@ function loadGoogleMap(key){
       shown.forEach(item => {
         const {p, ask} = item, v = heatAt(p, hour);
         item.target = v;
-        ask.classList.toggle('on', v > 0);
+        ask.classList.toggle('on', p.bubble && v > 0);
         // keep the label away from the screen edges
         if (v && view && view.contains(p)){
           const c = view.getCenter(), d = Math.hypot(p.lat - c.lat(), (p.lng - c.lng())*.62);
@@ -403,6 +458,21 @@ function loadGoogleMap(key){
     overlay.setMap(map);
     map.addListener('idle', () => overlay.draw());
     refresh = paint;
+    const me = Object.assign(document.createElement('div'), {className:'me'});
+    let here = null;
+    const placeMe = () => {
+      if (!here || !overlay.getProjection()) return;
+      const px = overlay.getProjection().fromLatLngToDivPixel(new google.maps.LatLng(here.lat, here.lng));
+      Object.assign(me.style, {left:px.x+'px', top:px.y+'px'});
+      overlay.getPanes().floatPane.append(me);
+    };
+    map.addListener('idle', placeMe);
+    goTo = (lat, lng) => {
+      if (lat < LONDON.south || lat > LONDON.north || lng < LONDON.west || lng > LONDON.east)
+        return toast('SNITCH only covers London for now');
+      here = {lat, lng};
+      map.panTo(here); placeMe();
+    };
   };
   window.gm_authFailure = fail;
   const tag = document.createElement('script');
@@ -418,7 +488,6 @@ function render(h){
   const t = String(h).padStart(2,'0') + ':00';
   $('#clockText').textContent = t;
   $('#time').setAttribute('aria-valuetext', t);
-  $('#tag').hidden = h >= 20;
   $('#explore').classList.toggle('live-now', h === 23);
   refresh();
 }
@@ -427,7 +496,7 @@ $('#time').addEventListener('input', e => render(+e.target.value));
 $('#liveBtn').addEventListener('click', () => { $('#time').value = 23; render(23); });
 
 function show(){
-  const id = ['submit','find'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'explore';
+  const id = ['submit','find','account','wallet'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'explore';
   $$('.screen').forEach(s => s.classList.toggle('on', s.id === id));
 }
 $$('[data-go]').forEach(b => b.addEventListener('click', () => location.hash = b.dataset.go));
@@ -438,12 +507,7 @@ $$('.option > .hit').forEach(b => b.addEventListener('click', () => {
   card.parentElement.querySelectorAll('.option').forEach(c => c.classList.toggle('sel', c === card));
 }));
 
-let toastTimer;
-$$('[data-toast]').forEach(b => b.addEventListener('click', () => {
-  const t = $('#toast');
-  t.textContent = b.dataset.toast; t.classList.add('on');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2200);
-}));
+$$('[data-toast]').forEach(b => b.addEventListener('click', () => toast(b.dataset.toast)));
 
 // Scale the 390×844 frame to fit the window
 function fit(){
