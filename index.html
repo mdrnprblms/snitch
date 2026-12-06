@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--ink:#f6eefb;--paper:#060019;--surface:#25162f;--on-pink:#1d0a28;--pink:#ec4f9d;--plum:#f59ac8;--grey:#a99db8;--line:#3b2a4b;--blush:#34132e}
+:root{color-scheme:dark;--ink:#f2f2f2;--paper:#060019;--surface:#1b1a22;--on-pink:#0b0a12;--pink:#d9d9d9;--plum:#d9d9d9;--grey:#9d9ca6;--line:#2f2d3b;--blush:#1e1c28}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Inter,system-ui,sans-serif;background:#060019;color:var(--ink);min-height:100vh;display:grid;place-items:center;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit;border:0;background:none}
@@ -28,31 +28,31 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .layers{left:328px;top:118px;background:var(--surface)}
 .badge{width:113px;height:28px;border-radius:14px;background:var(--paper);color:var(--ink);font-size:9px;font-weight:700;letter-spacing:.4px;display:grid;place-items:center;}
 .legend{left:20px;top:508px;width:182px;height:31px;border-radius:16px;background:var(--paper);color:var(--ink);font-size:9px;display:flex;align-items:center;justify-content:center;gap:8px}
-.legend i{width:85px;height:6px;border-radius:3px;background:linear-gradient(90deg,#74307a,#ec4f9d,#f76b3c,#ffeab4)}
+.legend i{width:85px;height:6px;border-radius:3px;background:linear-gradient(90deg,#4b2a9c,#a5289a,#e8452f,#f9a01b,#ffe94d,#fffbe6)}
 
 /* hot areas: they fade in and out in place */
-#gmap{left:0;top:100px;width:390px;height:474px;background:#29123f}
+#gmap{left:0;top:100px;width:390px;height:474px;background:#08080a}
 .nomap{left:40px;right:40px;top:310px;text-align:center;font-size:12px;color:var(--grey)}
-.heat,.ask{position:absolute;opacity:0;transition:opacity .7s}
-.heat{border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,#fff6dc,#ffc57c 13%,#f66b3b 32%,#d6438f 53%,#7c2874d9 75%,#29123f00)}
-.ask{height:23px;padding:0 7px;gap:4px;white-space:nowrap;transform:translate(-50%,-50%);border-radius:10px;background:#fffcf9;color:#29123f;font-size:11px;font-weight:700;display:flex;align-items:center;box-shadow:0 3px 10px #0007;visibility:hidden;transition:opacity .7s,visibility .7s}
+.heatmap{position:absolute;pointer-events:none}
+.ask{position:absolute;opacity:0}
+.ask{height:23px;padding:0 7px;gap:4px;white-space:nowrap;transform:translate(-50%,-50%);border-radius:10px;background:#f2f2f2;color:#0b0a12;font-size:11px;font-weight:700;display:flex;align-items:center;box-shadow:0 3px 10px #0007;visibility:hidden;transition:opacity .7s,visibility .7s}
 .ask .on-air{display:none;position:absolute;left:50%;bottom:calc(100% + 3px);transform:translateX(-50%);align-items:center;gap:3px;padding:2px 5px;border-radius:4px;background:#e63100;color:#fff;font-size:8px;line-height:10px;letter-spacing:.5px}
 .on-air svg{width:11px;height:9px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
 .live-now .ask .on-air{display:flex}
 .live-now .badge{margin-top:-58px}
 .ask.on{opacity:1;visibility:visible}
-.ask::after{content:"";position:absolute;left:5px;bottom:-5px;border:solid transparent;border-width:6px 7px 0 0;border-top-color:#fffcf9}
+.ask::after{content:"";position:absolute;left:5px;bottom:-5px;border:solid transparent;border-width:6px 7px 0 0;border-top-color:#f2f2f2}
 .badge[hidden]{display:none}
 .gm-style .badge{position:absolute;z-index:2;margin:-42px 0 0 -56px;white-space:nowrap}
-@media (prefers-reduced-motion:reduce){.heat,.ask{transition:none}}
+@media (prefers-reduced-motion:reduce){.ask{transition:none}}
 
 /* timeline */
 .when{left:20px;top:598px;font-size:18px;font-weight:600;line-height:24px}
 .when span{color:var(--grey);margin:0 6px;font-size:13px}
-.live{left:310px;top:596px;width:60px;height:25px;border-radius:13px;background:#3a1731;color:var(--plum);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px}
-.live::before{content:"";width:5px;height:5px;border-radius:50%;background:#cc2f78}
+.live{left:310px;top:596px;width:60px;height:25px;border-radius:13px;background:#1b1a22;color:var(--plum);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px}
+.live::before{content:"";width:5px;height:5px;border-radius:50%;background:#d9d9d9}
 .bars{left:20px;top:640px;width:350px;height:29px;display:block}
-.track{left:20px;top:672px;width:350px;height:2px;background:#3b2a4b}
+.track{left:20px;top:672px;width:350px;height:2px;background:#33313e}
 .knob{top:662px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--pink);color:var(--on-pink);display:grid;place-items:center;pointer-events:none}
 .knob svg.i{width:13px;height:13px;stroke-width:2.4}
 #time{left:20px;top:638px;width:350px;height:48px;opacity:0;cursor:ew-resize;margin:0}
@@ -61,23 +61,24 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .center{left:0;width:390px;text-align:center;color:var(--grey);font-size:11px}
 .fab{top:739px;width:62px;height:50px;display:grid;place-items:center;border-radius:16px}
 .fab::after{content:"";position:absolute;bottom:-6px;width:14px;height:14px}
-.find{left:20px;background:#4a1d3d;font-size:18px}
-.find::after{left:0;background:#4a1d3d;clip-path:polygon(0 0,100% 0,0 100%)}
+.find{left:20px;background:#2a2933;font-size:18px}
+.find::after{left:0;background:#2a2933;clip-path:polygon(0 0,100% 0,0 100%)}
 .add{left:308px;background:var(--pink);color:var(--on-pink)}
 .add::after{right:0;background:var(--pink);clip-path:polygon(0 0,100% 0,100% 100%)}
 .add svg.i{width:26px;height:26px;stroke-width:1.5}
+.figure{left:159px;top:722px;width:72px;height:auto;pointer-events:none}
 .cap{top:795px;width:62px;text-align:center;font-size:9px;font-weight:700;letter-spacing:.4px}
 
 /* forms */
 .close{left:328px;top:32px;width:41px;height:41px;border:1px solid var(--line)}
-.eyebrow{left:24px;top:106px;font-size:10px;font-weight:600;letter-spacing:.8px;color:#ee82ae}
+.eyebrow{left:24px;top:106px;font-size:10px;font-weight:600;letter-spacing:.8px;color:#d9d9d9}
 h1{left:23px;top:130px;font-size:45px;line-height:46px;letter-spacing:-2px;white-space:nowrap}
 .card{left:24px;width:342px;border:1px solid var(--line);border-radius:18px}
 .card.sel{border-color:var(--pink);background:var(--blush)}
 .t{font-size:16px;font-weight:600;line-height:20px;white-space:nowrap}
 .s{font-size:10px;color:var(--grey);line-height:14px;white-space:nowrap}
 .ico{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--surface)}
-.radio{width:20px;height:20px;border-radius:50%;border:1px solid #5a4870;display:grid;place-items:center;color:transparent}
+.radio{width:20px;height:20px;border-radius:50%;border:1px solid #55535f;display:grid;place-items:center;color:transparent}
 .sel .radio{background:var(--pink);border-color:var(--pink);color:var(--on-pink)}
 .radio svg.i{width:12px;height:12px;stroke-width:3}
 .field{height:48px;border-radius:9px;background:var(--surface);display:flex;align-items:center;gap:8px;padding-left:12px;font-size:12px;font-weight:500}
@@ -131,7 +132,7 @@ h1{left:23px;top:130px;font-size:45px;line-height:46px;letter-spacing:-2px;white
   <span class="abs hours" style="left:30px">00:00</span><span class="abs hours" style="left:115px">06:00</span><span class="abs hours" style="left:202px">12:00</span><span class="abs hours" style="left:290px">18:00</span><span class="abs hours" style="left:357px">23:00</span>
   <p class="abs center" style="top:708px">Drag through time. See where it’s happening.</p>
   <button class="abs fab find" data-go="find" aria-label="Find a snitch">?</button>
-  <p class="abs center" style="top:767px">Don’t miss the moment.</p>
+  <img class="abs figure" src="figure.webp" alt="">
   <button class="abs fab add" data-go="submit" aria-label="Submit a snitch"><svg class="i"><use href="#plus"/></svg></button>
   <span class="abs cap" style="left:20px">FIND</span><span class="abs cap" style="left:308px">SNITCH</span>
 </section>
@@ -148,7 +149,7 @@ h1{left:23px;top:130px;font-size:45px;line-height:46px;letter-spacing:-2px;white
     <div class="abs ico" style="left:19px;top:25px;pointer-events:none"><svg class="i"><use href="#upload"/></svg></div>
     <div class="abs" style="left:71px;top:26px;pointer-events:none"><p class="t">Submit a video</p><p class="s" style="margin-top:3px">Choose from your camera roll</p></div>
     <div class="abs radio" style="left:302px;top:35px;pointer-events:none"><svg class="i"><use href="#check"/></svg></div>
-    <div class="abs" style="left:19px;top:88px;width:303px;height:1px;background:#55264a"></div>
+    <div class="abs" style="left:19px;top:88px;width:303px;height:1px;background:#3a3845"></div>
     <p class="abs s" style="left:19px;top:106px;font-size:9px;font-weight:600;letter-spacing:.6px">WHEN WAS IT FILMED?</p>
     <label class="abs field date" style="left:19px;top:136px"><svg class="i"><use href="#cal"/></svg><input value="05 Dec 2026" aria-label="Date filmed"></label>
     <label class="abs field clock" style="left:202px;top:136px"><svg class="i"><use href="#clk"/></svg><input value="20:30" aria-label="Time filmed"></label>
@@ -156,7 +157,7 @@ h1{left:23px;top:130px;font-size:45px;line-height:46px;letter-spacing:-2px;white
 
   <div class="abs card option" style="top:480px;height:83px">
     <button class="hit" aria-label="Start filming"></button>
-    <div class="abs ico" style="left:18px;top:21px;background:#22142e;pointer-events:none"><svg class="i"><use href="#video"/></svg></div>
+    <div class="abs ico" style="left:18px;top:21px;background:#15141d;pointer-events:none"><svg class="i"><use href="#video"/></svg></div>
     <div class="abs" style="left:71px;top:22px;pointer-events:none"><p class="t">Start filming</p><p class="s" style="margin-top:3px">Capture what’s happening now</p></div>
     <svg class="abs i" style="left:303px;top:31px;pointer-events:none"><use href="#right"/></svg>
   </div>
@@ -176,7 +177,7 @@ h1{left:23px;top:130px;font-size:45px;line-height:46px;letter-spacing:-2px;white
   <p class="abs eyebrow">02 / FIND THE MOMENT</p>
   <h1 class="abs">What did<br>you miss?</h1>
 
-  <button class="abs card" style="top:260px;height:60px;border:0;background:#22142e;text-align:left" data-toast="More places coming soon">
+  <button class="abs card" style="top:260px;height:60px;border:0;background:#15141d;text-align:left" data-toast="More places coming soon">
     <svg class="abs i" style="left:16px;top:20px"><use href="#pin"/></svg>
     <span class="abs s" style="left:48px;top:13px;font-size:8px;font-weight:700;letter-spacing:.6px">LOOKING IN</span>
     <span class="abs t" style="left:48px;top:28px;font-size:14px;line-height:18px">Soho, London</span>
@@ -194,7 +195,7 @@ h1{left:23px;top:130px;font-size:45px;line-height:46px;letter-spacing:-2px;white
 
   <div class="abs card option" style="top:513px;height:78px">
     <button class="hit" aria-label="Live"></button>
-    <div class="abs ico" style="left:16px;top:18px;border-radius:50%;background:#432018;pointer-events:none"><svg class="i"><use href="#cast"/></svg></div>
+    <div class="abs ico" style="left:16px;top:18px;border-radius:50%;background:#26242f;pointer-events:none"><svg class="i"><use href="#cast"/></svg></div>
     <div class="abs" style="left:68px;top:20px;pointer-events:none"><p class="t">Live</p><p class="s" style="margin-top:3px">Be there, from wherever you are.</p></div>
     <div class="abs radio" style="left:304px;top:28px;pointer-events:none"><svg class="i"><use href="#check"/></svg></div>
   </div>
@@ -251,6 +252,51 @@ $('#bars').innerHTML = CITY.map((v,i) => `<rect x="${(i*350/24+2.8).toFixed(2)}"
 
 let hour = 20, refresh = () => {};
 
+// Thermal colour ramp: [intensity 0-1, red, green, blue, alpha]
+const RAMP = [[0,40,20,110,0],[.1,55,32,140,90],[.24,95,38,165,160],[.4,170,38,150,200],[.55,232,62,52,218],
+  [.7,249,146,24,228],[.84,255,222,60,236],[1,255,251,230,245]];
+const mix = (a,b,k) => a + (b-a)*k;
+const LUT = Array.from({length:256}, (_,i) => {
+  const t = i/255, j = Math.max(1, RAMP.findIndex(s => s[0] >= t)), a = RAMP[j-1], b = RAMP[j];
+  return [1,2,3,4].map(k => Math.round(mix(a[k], b[k], (t-a[0])/(b[0]-a[0]))));
+});
+
+// Each hotspot is a cluster of uneven lobes [east, south, radius, weight], in units of the spot's size
+function lobes(id){
+  let n = id*7919 + 17;
+  const r = () => (n = n*48271 % 2147483647) / 2147483647;
+  const lean = r()*Math.PI, out = [[0,0,.7,.82]];
+  for (let i = 0; i < 7; i++){
+    const along = (r()-.5)*1.7, across = (r()-.5)*.7;
+    out.push([along*Math.cos(lean) - across*Math.sin(lean), along*Math.sin(lean) + across*Math.cos(lean), .24 + .38*r(), .3 + .42*r()]);
+  }
+  return out;
+}
+
+// Draws every spot's strength as soft light, then colours the total
+function drawHeat(canvas, blobs){
+  const g = canvas.getContext('2d', {willReadFrequently:true}), W = canvas.width, H = canvas.height;
+  g.clearRect(0,0,W,H);
+  blobs.forEach(({x,y,r,v,shape}) => {
+    if (v < .01) return;
+    shape.forEach(([dx,dy,size,weight]) => {
+      const cx = x + dx*r, cy = y + dy*r, rr = size*r*1.45;
+      const fill = g.createRadialGradient(cx,cy,0,cx,cy,rr);
+      fill.addColorStop(0, `rgba(0,0,0,${(weight*v).toFixed(3)})`);
+      fill.addColorStop(.5, `rgba(0,0,0,${(weight*v*.5).toFixed(3)})`);
+      fill.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = fill;
+      g.fillRect(cx-rr, cy-rr, 2*rr, 2*rr);
+    });
+  });
+  const img = g.getImageData(0,0,W,H), d = img.data;
+  for (let i = 0; i < d.length; i += 4){
+    const c = LUT[d[i+3]];
+    d[i] = c[0]; d[i+1] = c[1]; d[i+2] = c[2]; d[i+3] = c[3];
+  }
+  g.putImageData(img,0,0);
+}
+
 function loadGoogleMap(key){
   const fail = () => {
     $('#gmap').hidden = true; $('#badge').hidden = true;
@@ -261,40 +307,59 @@ function loadGoogleMap(key){
     const map = new google.maps.Map($('#gmap'), {
       center:{lat:51.5130,lng:-0.1332}, zoom:15, minZoom:13, maxZoom:17,
       restriction:{latLngBounds:LONDON},
-      disableDefaultUI:true, clickableIcons:false, gestureHandling:'greedy', backgroundColor:'#29123f',
+      disableDefaultUI:true, clickableIcons:false, gestureHandling:'greedy', backgroundColor:'#08080a',
       styles:[
-        {elementType:'geometry',stylers:[{color:'#29123f'}]},
-        {elementType:'labels.text.fill',stylers:[{color:'#d9cbe6'}]},
-        {elementType:'labels.text.stroke',stylers:[{color:'#29123f'}]},
+        {elementType:'geometry',stylers:[{color:'#08080a'}]},
+        {elementType:'labels.text.fill',stylers:[{color:'#86868c'}]},
+        {elementType:'labels.text.stroke',stylers:[{color:'#08080a'}]},
         {elementType:'labels.icon',stylers:[{visibility:'off'}]},
         {featureType:'poi',stylers:[{visibility:'off'}]},
-        {featureType:'road',elementType:'geometry',stylers:[{color:'#533a6d'}]},
+        {featureType:'road',elementType:'geometry',stylers:[{color:'#25252a'}]},
         {featureType:'transit',stylers:[{visibility:'off'}]},
-        {featureType:'water',elementType:'geometry',stylers:[{color:'#170a26'}]}
+        {featureType:'water',elementType:'geometry',stylers:[{color:'#000000'}]}
       ]
     });
-    const shown = new Map(); // spot id -> its glow and bubble, only for spots near the view
+    const shown = new Map(); // spot id -> its heat and bubble, only for spots near the view
+    const canvas = Object.assign(document.createElement('canvas'), {className:'heatmap'});
+    const SCALE = 3, MARGIN = 120; // heat is soft, so it is drawn small and stretched
+    let origin = {x:0, y:0}, frame = 0;
+    // move each spot's strength towards its target, so hotspots fade in and out in place
+    const animate = () => {
+      cancelAnimationFrame(frame);
+      const instant = document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let last = performance.now();
+      const step = now => {
+        const k = instant ? 1 : Math.min(1, Math.max(0, now - last)/220);
+        last = now;
+        let moving = false;
+        shown.forEach(i => {
+          i.v += (i.target - i.v)*k;
+          if (Math.abs(i.target - i.v) < .01) i.v = i.target; else moving = true;
+        });
+        drawHeat(canvas, [...shown.values()]);
+        if (moving) frame = requestAnimationFrame(step);
+      };
+      step(last + (instant ? 220 : 16));
+    };
     const badge = $('#badge');
     const overlay = new google.maps.OverlayView();
 
     const make = p => {
-      const glow = Object.assign(document.createElement('div'), {className:'heat'});
       const ask = Object.assign(document.createElement('button'), {type:'button', className:'ask'});
       ask.innerHTML = `<span class="on-air"><svg viewBox="0 0 22 18"><circle cx="11" cy="9" r="2.6" fill="currentColor" stroke="none"/><path d="M7 5a6 6 0 0 0 0 8m8-8a6 6 0 0 1 0 8M4 2a10 10 0 0 0 0 14M18 2a10 10 0 0 1 0 14"/></svg>LIVE</span>? <span>£${p.price}</span>`;
       ask.setAttribute('aria-label', `Busy area, £${p.price}: find a snitch here`);
       ask.addEventListener('click', () => location.hash = 'find');
       google.maps.OverlayView.preventMapHitsFrom(ask);
-      overlay.getPanes().overlayLayer.append(glow);
       overlay.getPanes().floatPane.append(ask);
-      return {p, glow, ask};
+      return {p, ask, shape:lobes(p.id), v:0, target:0, x:0, y:0, r:0};
     };
 
     const paint = () => {
       let top = null;
       const view = map.getBounds();
-      shown.forEach(({p,glow,ask}) => {
-        const v = heatAt(p, hour);
-        glow.style.opacity = v ? (.35 + .5*v).toFixed(2) : 0;
+      shown.forEach(item => {
+        const {p, ask} = item, v = heatAt(p, hour);
+        item.target = v;
         ask.classList.toggle('on', v > 0);
         // keep the label away from the screen edges
         if (v && view && view.contains(p)){
@@ -303,6 +368,7 @@ function loadGoogleMap(key){
           if (!top || score > top.score) top = {p, score};
         }
       });
+      animate();
       badge.hidden = !top;
       if (top){
         const px = overlay.getProjection().fromLatLngToDivPixel(new google.maps.LatLng(top.p.lat, top.p.lng));
@@ -315,20 +381,25 @@ function loadGoogleMap(key){
       if (!proj || !view) return;
       const sw = view.getSouthWest(), ne = view.getNorthEast(), m = .006;
       const px = (lat,lng) => proj.fromLatLngToDivPixel(new google.maps.LatLng(lat,lng));
+      const left = px(sw.lat(), sw.lng()).x - MARGIN, topY = px(ne.lat(), ne.lng()).y - MARGIN;
+      const width = px(ne.lat(), ne.lng()).x + MARGIN - left, height = px(sw.lat(), sw.lng()).y + MARGIN - topY;
+      origin = {x:left, y:topY};
+      canvas.width = Math.ceil(width/SCALE); canvas.height = Math.ceil(height/SCALE);
+      Object.assign(canvas.style, {left:left+'px', top:topY+'px', width:width+'px', height:height+'px'});
       SPOTS.forEach(p => {
         const near = p.lat > sw.lat()-m && p.lat < ne.lat()+m && p.lng > sw.lng()-m && p.lng < ne.lng()+m;
         let item = shown.get(p.id);
-        if (!near){ if (item){ item.glow.remove(); item.ask.remove(); shown.delete(p.id); } return; }
+        if (!near){ if (item){ item.ask.remove(); shown.delete(p.id); } return; }
         if (!item){ item = make(p); shown.set(p.id, item); }
         const c = px(p.lat, p.lng), r = Math.abs(px(p.lat + .0018*p.size, p.lng).y - c.y);
-        Object.assign(item.glow.style, {left:c.x-r+'px', top:c.y-r+'px', width:2*r+'px', height:2*r+'px'});
+        Object.assign(item, {x:(c.x-origin.x)/SCALE, y:(c.y-origin.y)/SCALE, r:r/SCALE});
         Object.assign(item.ask.style, {left:c.x+'px', top:c.y+'px'});
       });
-      void $('#gmap').offsetWidth; // so new spots fade in
+      void $('#gmap').offsetWidth; // so new bubbles fade in
       paint();
     };
-    overlay.onAdd = () => overlay.getPanes().floatPane.append(badge);
-    overlay.onRemove = () => { shown.forEach(i => { i.glow.remove(); i.ask.remove(); }); shown.clear(); badge.remove(); };
+    overlay.onAdd = () => { overlay.getPanes().overlayLayer.append(canvas); overlay.getPanes().floatPane.append(badge); };
+    overlay.onRemove = () => { cancelAnimationFrame(frame); shown.forEach(i => i.ask.remove()); shown.clear(); canvas.remove(); badge.remove(); };
     overlay.setMap(map);
     map.addListener('idle', () => overlay.draw());
     refresh = paint;
@@ -343,7 +414,7 @@ function loadGoogleMap(key){
 function render(h){
   hour = h;
   $('#knob').style.left = 20 + (h+.5)*350/24 + 'px';
-  $$('#bars rect').forEach((r,i) => r.setAttribute('fill', i <= h ? '#ec4f9d' : '#3b2a4b'));
+  $$('#bars rect').forEach((r,i) => r.setAttribute('fill', i <= h ? '#d9d9d9' : '#33313e'));
   const t = String(h).padStart(2,'0') + ':00';
   $('#clockText').textContent = t;
   $('#time').setAttribute('aria-valuetext', t);

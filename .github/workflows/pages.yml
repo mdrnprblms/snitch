@@ -31,7 +31,7 @@ jobs:
             exit 1
           fi
           mkdir _site
-          cp index.html logo.webp _site/
+          cp index.html logo.webp figure.webp _site/
           node -e 'process.stdout.write("window.SNITCH_MAPS_KEY = " + JSON.stringify(process.env.GOOGLE_MAPS_KEY.trim()) + ";\n")' > _site/config.js
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
