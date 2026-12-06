@@ -124,3 +124,11 @@ create policy blocks_own on public.blocks for all using (blocker = auth.uid()) w
 create policy reports_insert on public.reports for insert with check (reporter = auth.uid() and public.is_active_user());
 create policy reports_mod_read on public.reports for select using (public.is_moderator());
 create policy reports_mod_update on public.reports for update using (public.is_moderator());
+
+-- table permissions: new Supabase projects do not grant these automatically. Signed-in users only; anonymous visitors get nothing.
+-- Row level security above still decides which rows each person can touch.
+grant usage on schema public to authenticated;
+grant select, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.posts to authenticated;
+grant select, insert, delete on public.blocks to authenticated;
+grant select, insert, update on public.reports to authenticated;

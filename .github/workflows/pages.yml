@@ -25,6 +25,9 @@ jobs:
       - name: Build the site with the Maps key
         env:
           GOOGLE_MAPS_KEY: ${{ secrets.GOOGLE_MAPS_KEY }}
+          # public by design: the publishable key only works through the row level security rules in supabase/schema.sql
+          SUPABASE_URL: https://chcstlftjwhcbqkuohmp.supabase.co
+          SUPABASE_ANON_KEY: sb_publishable_UKLc0jjcHyQ89cwPf55nNQ_tnGfPpub
         run: |
           if [ -z "$GOOGLE_MAPS_KEY" ]; then
             echo "::error::Add a repository secret named GOOGLE_MAPS_KEY, then run this workflow again."
@@ -32,7 +35,7 @@ jobs:
           fi
           mkdir _site
           cp index.html styles.css app.js streets.js policy.js backend.js logo.webp figure.webp _site/
-          node -e 'process.stdout.write("window.SNITCH_MAPS_KEY = " + JSON.stringify(process.env.GOOGLE_MAPS_KEY.trim()) + ";\n")' > _site/config.js
+          node -e 'const e=process.env;process.stdout.write("window.SNITCH_MAPS_KEY = " + JSON.stringify(e.GOOGLE_MAPS_KEY.trim()) + ";\nwindow.SNITCH_SUPABASE = " + JSON.stringify({url:e.SUPABASE_URL, anonKey:e.SUPABASE_ANON_KEY}) + ";\n")' > _site/config.js
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
