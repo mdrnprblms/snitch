@@ -17,7 +17,6 @@ button,label{cursor:pointer}
 #phone{width:100%;max-width:430px;height:100%;max-height:932px;background:var(--paper);position:relative;overflow:hidden}
 .screen{position:absolute;inset:0;display:none}
 .screen.on{display:block}
-.screen:not(#explore){right:auto;bottom:auto;width:390px;left:max(0px, calc((100% - 390px) / 2));height:calc(100% / var(--s,1));transform:scale(var(--s,1));transform-origin:top left;overflow:hidden auto}
 .abs{position:absolute}
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
@@ -42,7 +41,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .heatmap{position:absolute;pointer-events:none}
 .ask{position:absolute;opacity:0}
 .ask{height:23px;padding:0 7px;gap:4px;white-space:nowrap;transform:translate(-50%,-50%);border-radius:10px;background:#f2f2f2;color:#0b0a12;font-size:11px;font-weight:700;display:flex;align-items:center;box-shadow:0 3px 10px #0007;visibility:hidden;transition:opacity .7s,visibility .7s}
-.ask .on-air{display:none;position:absolute;left:50%;bottom:calc(100% + 3px);transform:translateX(-50%);align-items:center;gap:3px;padding:2px 5px;border-radius:4px;background:#e63100;color:#fff;font-size:8px;line-height:10px;letter-spacing:.5px}
+.ask .on-air{display:none;position:absolute;left:50%;bottom:calc(100% + 3px);transform:translateX(-50%);align-items:center;gap:3px;padding:2px 5px;border-radius:4px;background:#d12c00;color:#fff;font-size:8px;line-height:10px;letter-spacing:.5px}
 .on-air svg{width:11px;height:9px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
 .live-now .ask .on-air{display:flex}
 .live-now .badge{margin-top:-58px}
@@ -63,7 +62,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 @keyframes rise{from{transform:translateY(24px);opacity:0}}
 .shut{position:absolute;right:12px;top:12px;width:34px;height:34px;border:1px solid var(--line)}
 .kind{display:flex;gap:8px;align-items:center;font-size:10px;font-weight:700;letter-spacing:.8px;color:var(--grey)}
-.onair{padding:2px 6px;border-radius:4px;background:#e63100;color:#fff}
+.onair{padding:2px 6px;border-radius:4px;background:#d12c00;color:#fff}
 .onair[hidden]{display:none}
 .sheet h2{font-size:21px;line-height:26px;letter-spacing:-.4px;margin:10px 34px 8px 0}
 .about{font-size:13px;line-height:19px;color:#cfced6}
@@ -94,41 +93,45 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .figure{left:calc(50% - 31px);bottom:16px;width:62px;height:auto;pointer-events:none}
 .cap{bottom:34px;width:62px;text-align:center;font-size:9px;font-weight:700;letter-spacing:.4px}
 
-/* account and wallet */
-.list{left:24px;width:342px;display:grid;gap:10px}
-.row,.who{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:16px;font-size:14px;font-weight:600;text-align:left}
-.who{justify-content:flex-start;gap:14px;background:var(--blush)}
-.row small,.who small{display:block;font-size:10px;font-weight:400;color:var(--grey);margin-top:3px}
-
-/* forms */
-.close{left:328px;top:32px;width:41px;height:41px;border:1px solid var(--line)}
-.eyebrow{left:24px;top:106px;font-size:10px;font-weight:600;letter-spacing:.8px;color:#d9d9d9}
-h1{left:23px;top:130px;font-size:45px;line-height:46px;letter-spacing:-2px;white-space:nowrap}
-.card{left:24px;width:342px;border:1px solid var(--line);border-radius:18px}
+/* account, wallet and forms: one scrolling column, sized in rem so text can grow */
+.page.on{display:flex;flex-direction:column;gap:.75rem;overflow:hidden auto;padding:0 max(1.5rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) max(1.5rem,env(safe-area-inset-left))}
+.page>*{flex:none}
+.bar{display:flex;align-items:center;justify-content:space-between;padding-top:.7rem}
+.bar img{width:190px;margin-left:-15px}
+.bar .close{border:1px solid var(--line)}
+.eyebrow{margin-top:.75rem;font-size:.6875rem;font-weight:600;letter-spacing:.05rem;color:var(--pink)}
+h1{font-size:2.75rem;line-height:1.02;letter-spacing:-.12rem;margin-bottom:.75rem}
+.card{position:relative;border:1px solid var(--line);border-radius:18px;padding:1.1rem}
 .card.sel{border-color:var(--pink);background:var(--blush)}
-.t{font-size:16px;font-weight:600;line-height:20px;white-space:nowrap}
-.s{font-size:10px;color:var(--grey);line-height:14px;white-space:nowrap}
-.ico{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--surface)}
-.radio{width:20px;height:20px;border-radius:50%;border:1px solid #55535f;display:grid;place-items:center;color:transparent}
-.sel .radio{background:var(--pink);border-color:var(--pink);color:var(--on-pink)}
-.radio svg.i{width:12px;height:12px;stroke-width:3}
-.field{height:48px;border-radius:9px;background:var(--surface);display:flex;align-items:center;gap:8px;padding-left:12px;font-size:12px;font-weight:500}
-.field svg.i{width:17px;height:17px}
-.field input{border:0;width:100%;font-size:12px;outline:0;font-weight:500;cursor:text}
-.date{width:173px}.clock{width:121px}
 .hit{position:absolute;inset:0;width:100%;border-radius:inherit}
-.cta{left:24px;top:713px;width:342px;height:62px;border-radius:31px;background:var(--pink);color:var(--on-pink);display:flex;align-items:center;justify-content:space-between;padding:0 23px 0 24px;font-size:18px;font-weight:600;letter-spacing:.6px}
-.cta svg.i{width:23px;height:23px}
+.line{display:flex;align-items:center;gap:.8rem;text-align:left}
+.option .line{position:relative;pointer-events:none}
+.line>span:nth-child(2),.grow{flex:1;min-width:0}
+.t{display:block;font-size:1rem;font-weight:600;line-height:1.3}
+.s{display:block;font-size:.8125rem;color:var(--grey);line-height:1.4}
+.ico{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--surface);flex:none}
+.radio{width:22px;height:22px;border-radius:50%;border:1px solid #76747f;display:grid;place-items:center;color:transparent;flex:none}
+.sel .radio{background:var(--pink);border-color:var(--pink);color:var(--on-pink)}
+.radio svg.i{width:13px;height:13px;stroke-width:3}
+.fields{position:relative;display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.9rem}
+.field{flex:1 1 8rem;min-height:3rem;border-radius:9px;background:var(--surface);display:flex;flex-direction:column;justify-content:center;padding:.35rem .7rem;font-size:.6875rem;color:var(--grey)}
+.field input{width:100%;font-size:1rem;font-weight:500;color:var(--ink);cursor:text;min-height:1.5rem}
+.place{display:flex;align-items:center;gap:.8rem;width:100%;text-align:left;background:#15141d;border:0}
+.foot{margin-top:auto;padding-top:.75rem;display:grid;gap:.75rem;text-align:center;color:var(--grey);font-size:.8125rem}
+.cta{width:100%;min-height:3.75rem;border-radius:2rem;background:var(--pink);color:var(--on-pink);display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;font-size:1.0625rem;font-weight:600}
+.row,.who{display:flex;align-items:center;justify-content:space-between;width:100%;padding:.9rem 1rem;border:1px solid var(--line);border-radius:16px;font-size:.9375rem;font-weight:600;text-align:left}
+.who{justify-content:flex-start;gap:.9rem;background:var(--blush)}
+.row small,.who small{display:block;font-size:.8125rem;font-weight:400;color:var(--grey);margin-top:.2rem}
+.balance{font-size:2.4rem;font-weight:700;line-height:1.2}
+
 #toast{left:24px;right:24px;bottom:150px;padding:12px;border-radius:12px;background:var(--pink);color:var(--on-pink);font-size:12px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:2}
 #toast.on{opacity:1}
 
 /* Apple HIG pass: nothing under 11px, targets at least 44px, glass only on floating controls */
-.round,.head,.close{width:44px;height:44px}
-.close{left:324px;top:30px}
+.round,.head{width:44px;height:44px}
 .badge{width:auto;padding:0 14px;font-size:11px}
 .gm-style .badge{margin-left:0;transform:translateX(-50%)}
-.legend,.hours,.cap,.s,.row small,.who small{font-size:11px}
-.s{line-height:15px}
+.legend,.hours,.cap{font-size:11px}
 .ask{height:28px;padding:0 9px;font-size:13px;border-radius:12px}
 .ask::before{content:"";position:absolute;inset:-9px -6px}
 .ask .on-air,.onair{font-size:11px;line-height:13px}
@@ -141,12 +144,16 @@ h1{left:23px;top:130px;font-size:45px;line-height:46px;letter-spacing:-2px;white
 .about{font-size:15px;line-height:21px}
 .meta{font-size:13px}
 .go{font-size:17px}
-.eyebrow{font-size:11px}
-.field input{font-size:16px}
 #toast{font-size:13px}
 #explore>.round,.legend,.live,#explore>#sheet{background:rgba(30,28,40,.62);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid #ffffff1f}
 #explore>#sheet{background:rgba(20,19,27,.84)}
 @media (prefers-reduced-transparency:reduce){#explore>.round,.legend,.live,#explore>#sheet{background:#1b1a22;-webkit-backdrop-filter:none;backdrop-filter:none}}
+.sheet:focus{outline:none}
+/* the main action stays on screen; short phones drop the captions around it */
+.foot:has(.cta){position:sticky;bottom:0;background:linear-gradient(#06001900,var(--paper) 1rem)}
+@media (max-height:760px){.foot:has(.cta) p{display:none}}
+@media (hover:hover){.round:hover,.live:hover,.row:hover,.place:hover,.cta:hover,.go:hover,.fab:hover,.ask:hover{filter:brightness(1.15)}}
+@media (prefers-contrast:more){:root{--grey:#d0cfd8;--line:#8a8794}#explore>.round,.legend,.live,#explore>#sheet{background:#14131b;border-color:#fff8}}
 </style>
 </head>
 <body>
@@ -177,12 +184,12 @@ h1{left:23px;top:130px;font-size:45px;line-height:46px;letter-spacing:-2px;white
   <img class="logo" src="logo.webp" alt="SNITCH">
   <button class="abs round head" style="right:73px" data-go="account" aria-label="Account"><svg class="i"><use href="#user"/></svg></button>
   <button class="abs round head" style="right:21px" data-go="wallet" aria-label="Wallet"><svg class="i"><use href="#wallet"/></svg></button>
-  <p class="abs nomap" id="nomap" hidden></p>
+  <p class="abs nomap" id="nomap" role="status">Loading map…</p>
   <div class="abs" id="gmap" role="region" aria-label="Map of London hotspots"></div>
   <div class="abs shade top"></div>
   <div class="abs shade bottom"></div>
   <button class="abs round locate" id="locate" aria-label="Use my location"><svg class="i"><use href="#locate"/></svg></button>
-  <div class="abs sheet" id="sheet" role="dialog" aria-labelledby="sheetTitle" hidden>
+  <div class="abs sheet" id="sheet" role="dialog" aria-labelledby="sheetTitle" tabindex="-1" hidden>
     <button class="abs round shut" id="shut" aria-label="Close details"><svg class="i"><use href="#x"/></svg></button>
     <p class="kind"><span id="sheetKind"></span><span class="onair" id="sheetLive">LIVE</span></p>
     <h2 id="sheetTitle"></h2>
@@ -206,101 +213,73 @@ h1{left:23px;top:130px;font-size:45px;line-height:46px;letter-spacing:-2px;white
 </section>
 
 <!-- Submit a snitch -->
-<section class="screen" id="submit" aria-label="Submit a snitch">
-  <img class="logo" src="logo.webp" alt="SNITCH">
-  <button class="abs round close" data-go="explore" aria-label="Close"><svg class="i"><use href="#x"/></svg></button>
-  <p class="abs eyebrow">SHARE THE MOMENT</p>
-  <h1 class="abs">Right place.<br>Right now.</h1>
-
-  <div class="abs card sel option" style="top:260px;height:205px">
-    <button class="hit" aria-label="Submit a video"></button>
-    <div class="abs ico" style="left:19px;top:25px;pointer-events:none"><svg class="i"><use href="#upload"/></svg></div>
-    <div class="abs" style="left:71px;top:26px;pointer-events:none"><p class="t">Submit a video</p><p class="s" style="margin-top:3px">Choose from your camera roll</p></div>
-    <div class="abs radio" style="left:302px;top:35px;pointer-events:none"><svg class="i"><use href="#check"/></svg></div>
-    <div class="abs" style="left:19px;top:88px;width:303px;height:1px;background:#3a3845"></div>
-    <p class="abs s" style="left:19px;top:106px;font-size:11px;font-weight:600;letter-spacing:.6px">WHEN WAS IT FILMED?</p>
-    <label class="abs field date" style="left:19px;top:136px"><svg class="i"><use href="#cal"/></svg><input value="05 Dec 2026" aria-label="Date filmed"></label>
-    <label class="abs field clock" style="left:202px;top:136px"><svg class="i"><use href="#clk"/></svg><input value="20:30" aria-label="Time filmed"></label>
+<section class="screen page" id="submit" aria-label="Submit a snitch">
+  <header class="bar"><img src="logo.webp" alt="SNITCH"><button class="round close" data-go="explore" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#x"/></svg></button></header>
+  <p class="eyebrow">SHARE THE MOMENT</p>
+  <h1>Right place.<br>Right now.</h1>
+  <div class="card sel option">
+    <button class="hit" aria-label="Submit a video" aria-pressed="true"></button>
+    <div class="line"><span class="ico"><svg class="i" aria-hidden="true"><use href="#upload"/></svg></span><span><b class="t">Submit a video</b><span class="s">Choose from your camera roll</span></span><span class="radio"><svg class="i" aria-hidden="true"><use href="#check"/></svg></span></div>
+    <div class="fields">
+      <label class="field">Date<input type="date" value="2026-12-05" aria-label="Date filmed"></label>
+      <label class="field">Time<input type="time" value="20:30" aria-label="Time filmed"></label>
+    </div>
   </div>
-
-  <div class="abs card option" style="top:480px;height:83px">
-    <button class="hit" aria-label="Start filming"></button>
-    <div class="abs ico" style="left:18px;top:21px;background:#15141d;pointer-events:none"><svg class="i"><use href="#video"/></svg></div>
-    <div class="abs" style="left:71px;top:22px;pointer-events:none"><p class="t">Start filming</p><p class="s" style="margin-top:3px">Capture what’s happening now</p></div>
-    <svg class="abs i" style="left:303px;top:31px;pointer-events:none"><use href="#right"/></svg>
+  <div class="card option">
+    <button class="hit" aria-label="Start filming" aria-pressed="false"></button>
+    <div class="line"><span class="ico"><svg class="i" aria-hidden="true"><use href="#video"/></svg></span><span><b class="t">Start filming</b><span class="s">Capture what’s happening now</span></span><span class="radio"><svg class="i" aria-hidden="true"><use href="#check"/></svg></span></div>
   </div>
-
-  <svg class="abs i" style="left:25px;top:589px;width:16px;height:16px;color:var(--grey)"><use href="#pin"/></svg>
-  <p class="abs" style="left:48px;top:590px;font-size:11px;font-weight:500">Soho, London</p>
-  <button class="abs" style="right:24px;top:590px;font-size:11px;font-weight:600;color:var(--plum)" data-toast="More places coming soon">Change</button>
-  <p class="abs center" style="top:683px">A little context. A whole different perspective.</p>
-  <button class="abs cta" data-toast="Prototype only: nothing was uploaded">SNITCH<svg class="i"><use href="#arrow"/></svg></button>
-  <p class="abs center" style="top:792px;font-size:11px">Share the scene. Respect the people in it.</p>
+  <button class="card place" data-toast="More places coming soon"><svg class="i" aria-hidden="true"><use href="#pin"/></svg><span class="grow"><span class="s">Filmed in</span><b class="t">Soho, London</b></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
+  <div class="foot">
+    <p>A little context. A whole different perspective.</p>
+    <button class="cta" data-toast="Prototype only: nothing was uploaded">SHARE SNITCH<svg class="i" aria-hidden="true"><use href="#arrow"/></svg></button>
+    <p>Share the scene. Respect the people in it.</p>
+  </div>
 </section>
 
 <!-- Find a snitch -->
-<section class="screen" id="find" aria-label="Find a snitch">
-  <img class="logo" src="logo.webp" alt="SNITCH">
-  <button class="abs round close" data-go="explore" aria-label="Close"><svg class="i"><use href="#x"/></svg></button>
-  <p class="abs eyebrow">FIND THE MOMENT</p>
-  <h1 class="abs">What did<br>you miss?</h1>
-
-  <button class="abs card" style="top:260px;height:60px;border:0;background:#15141d;text-align:left" data-toast="More places coming soon">
-    <svg class="abs i" style="left:16px;top:20px"><use href="#pin"/></svg>
-    <span class="abs s" style="left:48px;top:13px;font-size:11px;font-weight:700;letter-spacing:.6px">LOOKING IN</span>
-    <span class="abs t" style="left:48px;top:28px;font-size:14px;line-height:18px">Soho, London</span>
-    <svg class="abs i" style="left:307px;top:20px"><use href="#right"/></svg>
-  </button>
-
-  <div class="abs card sel option" style="top:336px;height:161px">
-    <button class="hit" aria-label="Select a time and date"></button>
-    <p class="abs t" style="left:17px;top:21px;font-size:15px;pointer-events:none">Select a time and date</p>
-    <div class="abs radio" style="left:304px;top:21px;pointer-events:none"><svg class="i"><use href="#check"/></svg></div>
-    <p class="abs s" style="left:17px;top:62px;pointer-events:none">Go back to the moment you’re looking for.</p>
-    <label class="abs field date" style="left:17px;top:92px;width:175px"><svg class="i"><use href="#cal"/></svg><input value="05 Dec 2026" aria-label="Date to find"></label>
-    <label class="abs field clock" style="left:202px;top:92px;width:122px"><svg class="i"><use href="#clk"/></svg><input value="20:30" aria-label="Time to find"></label>
+<section class="screen page" id="find" aria-label="Find a snitch">
+  <header class="bar"><img src="logo.webp" alt="SNITCH"><button class="round close" data-go="explore" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#x"/></svg></button></header>
+  <p class="eyebrow">FIND THE MOMENT</p>
+  <h1>What did<br>you miss?</h1>
+  <button class="card place" data-toast="More places coming soon"><svg class="i" aria-hidden="true"><use href="#pin"/></svg><span class="grow"><span class="s">Looking in</span><b class="t">Soho, London</b></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
+  <div class="card sel option">
+    <button class="hit" aria-label="Select a time and date" aria-pressed="true"></button>
+    <div class="line"><span class="ico"><svg class="i" aria-hidden="true"><use href="#cal"/></svg></span><span><b class="t">Select a time and date</b><span class="s">Go back to the moment you’re looking for.</span></span><span class="radio"><svg class="i" aria-hidden="true"><use href="#check"/></svg></span></div>
+    <div class="fields">
+      <label class="field">Date<input type="date" value="2026-12-05" aria-label="Date to find"></label>
+      <label class="field">Time<input type="time" value="20:30" aria-label="Time to find"></label>
+    </div>
   </div>
-
-  <div class="abs card option" style="top:513px;height:78px">
-    <button class="hit" aria-label="Live"></button>
-    <div class="abs ico" style="left:16px;top:18px;border-radius:50%;background:#26242f;pointer-events:none"><svg class="i"><use href="#cast"/></svg></div>
-    <div class="abs" style="left:68px;top:20px;pointer-events:none"><p class="t">Live</p><p class="s" style="margin-top:3px">Be there, from wherever you are.</p></div>
-    <div class="abs radio" style="left:304px;top:28px;pointer-events:none"><svg class="i"><use href="#check"/></svg></div>
+  <div class="card option">
+    <button class="hit" aria-label="Live" aria-pressed="false"></button>
+    <div class="line"><span class="ico"><svg class="i" aria-hidden="true"><use href="#cast"/></svg></span><span><b class="t">Live</b><span class="s">Be there, from wherever you are.</span></span><span class="radio"><svg class="i" aria-hidden="true"><use href="#check"/></svg></span></div>
   </div>
-
-  <p class="abs center" style="top:607px">A different time. A different side of the city.</p>
-  <p class="abs center" style="top:683px">Find a perspective you haven’t seen.</p>
-  <button class="abs cta" data-toast="Prototype only: no videos to show yet">FIND A SNITCH<svg class="i"><use href="#arrow"/></svg></button>
-  <p class="abs center" style="top:792px;font-size:11px">The city has a story. Someone saw it.</p>
-</section>
-
-<section class="screen" id="account" aria-label="Account">
-  <img class="logo" src="logo.webp" alt="SNITCH">
-  <button class="abs round close" data-go="explore" aria-label="Close"><svg class="i"><use href="#x"/></svg></button>
-  <h1 class="abs">Account</h1>
-  <div class="abs list" style="top:200px">
-    <div class="who"><span class="ico"><svg class="i"><use href="#user"/></svg></span><span>Demo user<small>Not signed in</small></span></div>
-    <button class="row" data-toast="My snitches: not built yet"><span>My snitches<small>Videos you have shared</small></span><svg class="i"><use href="#right"/></svg></button>
-    <button class="row" data-toast="Purchases: not built yet"><span>Purchases<small>Videos you have unlocked</small></span><svg class="i"><use href="#right"/></svg></button>
-    <button class="row" data-toast="Notifications: not built yet"><span>Notifications<small>Alerts for busy areas</small></span><svg class="i"><use href="#right"/></svg></button>
-    <button class="row" data-toast="Settings: not built yet"><span>Settings<small>Privacy and preferences</small></span><svg class="i"><use href="#right"/></svg></button>
+  <div class="foot">
+    <p>Find a perspective you haven’t seen.</p>
+    <button class="cta" data-toast="Prototype only: no videos to show yet">FIND A SNITCH<svg class="i" aria-hidden="true"><use href="#arrow"/></svg></button>
+    <p>The city has a story. Someone saw it.</p>
   </div>
 </section>
 
-<section class="screen" id="wallet" aria-label="Wallet">
-  <img class="logo" src="logo.webp" alt="SNITCH">
-  <button class="abs round close" data-go="explore" aria-label="Close"><svg class="i"><use href="#x"/></svg></button>
-  <h1 class="abs">Wallet</h1>
-  <div class="abs card" style="top:200px;height:120px">
-    <p class="abs s" style="left:19px;top:20px;font-weight:600;letter-spacing:.6px">BALANCE (SAMPLE)</p>
-    <p class="abs" style="left:19px;top:46px;font-size:38px;line-height:46px;font-weight:700">£24.00</p>
-  </div>
-  <div class="abs list" style="top:338px">
-    <button class="row" data-toast="Add funds: not built yet"><span>Add funds<small>Top up your balance</small></span><svg class="i"><use href="#right"/></svg></button>
-    <button class="row" data-toast="Withdraw: not built yet"><span>Withdraw<small>Send earnings to your bank</small></span><svg class="i"><use href="#right"/></svg></button>
-    <button class="row" data-toast="Activity: not built yet"><span>Activity<small>Sales and purchases</small></span><svg class="i"><use href="#right"/></svg></button>
-  </div>
-  <p class="abs center" style="top:792px;font-size:11px">Demo only: no real money is held or moved.</p>
+<section class="screen page" id="account" aria-label="Account">
+  <header class="bar"><img src="logo.webp" alt="SNITCH"><button class="round close" data-go="explore" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#x"/></svg></button></header>
+  <h1>Account</h1>
+  <div class="who"><span class="ico"><svg class="i" aria-hidden="true"><use href="#user"/></svg></span><span>Demo user<small>Not signed in</small></span></div>
+  <button class="row" data-toast="My snitches: not built yet"><span>My snitches<small>Videos you have shared</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
+  <button class="row" data-toast="Purchases: not built yet"><span>Purchases<small>Videos you have unlocked</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
+  <button class="row" data-toast="Notifications: not built yet"><span>Notifications<small>Alerts for busy areas</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
+  <button class="row" data-toast="Settings: not built yet"><span>Settings<small>Privacy and preferences</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
+</section>
+
+<section class="screen page" id="wallet" aria-label="Wallet">
+  <header class="bar"><img src="logo.webp" alt="SNITCH"><button class="round close" data-go="explore" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#x"/></svg></button></header>
+  <h1>Wallet</h1>
+  <div class="card"><span class="s">Balance (sample)</span><p class="balance">£24.00</p></div>
+  <button class="row" data-toast="Add funds: not built yet"><span>Add funds<small>Top up your balance</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
+  <button class="row" data-toast="Withdraw: not built yet"><span>Withdraw<small>Send earnings to your bank</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
+  <button class="row" data-toast="Activity: not built yet"><span>Activity<small>Sales and purchases</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
+  <div class="foot"><p>Demo only: no real money is held or moved.</p></div>
 </section>
 
 <div class="abs" id="toast" role="status"></div>
@@ -448,7 +427,7 @@ function drawHeat(canvas, blobs){
 
 const CAMERA = new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 10"><rect y="1" width="8" height="8" rx="1.5"/><path d="M9 4l3-2v6L9 6Z"/></svg>', 'image/svg+xml').documentElement;
 
-let openSpot = null;
+let openSpot = null, opener = null;
 function openSheet(p){
   openSpot = p;
   $('#sheetKind').textContent = p.sale ? 'FOR SALE' : 'SNITCH WANTED';
@@ -458,9 +437,15 @@ function openSheet(p){
   const time = String(hour).padStart(2,'0') + ':' + String((p.id * 17) % 60).padStart(2,'0');
   $('#sheetMeta').textContent = (p.sale ? 'Filmed ' : 'Asked ') + 'today at ' + time + ' · ' + (p.sale ? 'Price ' : 'Reward ') + '£' + p.price;
   $('#sheetGo').textContent = (p.sale ? 'Buy this snitch for £' : 'Send a snitch and earn £') + p.price;
+  opener = document.activeElement;
   $('#sheet').hidden = false;
+  $('#sheet').focus({preventScroll:true});
 }
-function closeSheet(){ openSpot = null; $('#sheet').hidden = true; }
+function closeSheet(){
+  const hadFocus = $('#sheet').contains(document.activeElement);
+  openSpot = null; $('#sheet').hidden = true;
+  if (hadFocus && opener && opener.isConnected) opener.focus({preventScroll:true});
+}
 $('#shut').addEventListener('click', closeSheet);
 let swipeFrom = null;
 $('#sheet').addEventListener('pointerdown', e => swipeFrom = e.clientY);
@@ -476,10 +461,11 @@ $('#sheetGo').addEventListener('click', () => {
 function loadGoogleMap(key){
   const fail = () => {
     $('#gmap').hidden = true; $('#badge').hidden = true;
-    $('#nomap').hidden = false; $('#nomap').textContent = 'The map could not be loaded.';
+    $('#nomap').hidden = false; $('#nomap').textContent = 'The map could not be loaded. Check your connection, then refresh.';
   };
   if (!key) return fail();
   window.initMap = () => {
+    $('#nomap').hidden = true;
     const map = new google.maps.Map($('#gmap'), {
       center:{lat:51.5130,lng:-0.1332}, zoom:15, minZoom:13, maxZoom:17,
       restriction:{latLngBounds:LONDON},
@@ -633,21 +619,18 @@ addEventListener('hashchange', show);
 
 $$('.option > .hit').forEach(b => b.addEventListener('click', () => {
   const card = b.parentElement;
-  card.parentElement.querySelectorAll('.option').forEach(c => c.classList.toggle('sel', c === card));
+  card.parentElement.querySelectorAll('.option').forEach(c => {
+    c.classList.toggle('sel', c === card);
+    c.querySelector('.hit').setAttribute('aria-pressed', c === card);
+  });
 }));
 
 $$('[data-toast]').forEach(b => b.addEventListener('click', () => toast(b.dataset.toast)));
 
-// Narrow phones shrink the 390-wide form screens to fit
-function fit(){
-  $('#phone').style.setProperty('--s', Math.min(1, $('#phone').clientWidth / 390));
-}
-addEventListener('resize', fit);
-
 // ?t=18:00 opens the timeline at that hour
 const q = /^([01]\d|2[0-3])(:|$)/.exec(new URLSearchParams(location.search).get('t') || '');
 if (q) $('#time').value = +q[1];
-fit(); show(); render(+$('#time').value);
+show(); render(+$('#time').value);
 loadGoogleMap(window.SNITCH_MAPS_KEY);
 </script>
 </body>
