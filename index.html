@@ -243,7 +243,7 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
 
   <h2 class="part">How to read the map</h2>
   <div class="card key">
-    <div class="keyrow"><span class="swatch"><i class="heatbar"></i></span><span class="s"><b class="t">Heat</b>Brighter means more is happening. Drag the clock to see other hours.</span></div>
+    <div class="keyrow"><span class="swatch"><i class="heatbar"></i></span><span class="s"><b class="t">Heat</b>Brighter means more is happening. A big soft blob means the exact place isn’t known. Drag the clock to see other hours.</span></div>
     <div class="keyrow"><span class="swatch"><span class="ask">? <span>£9</span></span></span><span class="s"><b class="t">Wanted</b>Someone will pay you for a snitch of this place.</span></div>
     <div class="keyrow"><span class="swatch"><span class="ask sale"><svg viewBox="0 0 12 10" aria-hidden="true"><rect y="1" width="8" height="8" rx="1.5"/><path d="M9 4l3-2v6L9 6Z"/></svg> <span>£27</span></span></span><span class="s"><b class="t">For sale</b>Footage someone already has. You can buy it.</span></div>
     <div class="keyrow"><span class="swatch"><span class="ask free"><svg viewBox="0 0 12 10" aria-hidden="true"><path d="M6 9.3C1 6 .4 3.5 2 2.1 3.3 1 5 1.5 6 3 7 1.5 8.7 1 10 2.1c1.6 1.4 1 3.9-4 7.2Z"/></svg> <span>FREE</span></span></span><span class="s"><b class="t">Free</b>A favour, a giveaway or a meet-cute. Always free.</span></div>
@@ -474,18 +474,39 @@ const RINGS_SALE = [
   ['Ring: the whole street, Friday night', 'Eleven doorbells, one long evening. Available as a bundle.']
 ];
 
+const BROAD_ASK = [
+  ['A street band playing Oasis, somewhere near here', 'Heard it, did not see it. Any footage from this area this afternoon?'],
+  ['Which pub around here has the match on?', 'Anywhere in this area with a big screen and a free seat. Photos welcome.'],
+  ['Anyone seen a runaway pigeon in this area?', 'White, one foot, possibly named Gerald. Last seen heading this way.'],
+  ['Is the whole area gridlocked right now?', 'Footage of traffic anywhere around here before I leave the house.'],
+  ['Where did the fireworks come from?', 'Somewhere in this neighbourhood, about 21:00. Any video that shows the sky.'],
+  ['Is the high street still flooded?', 'Somewhere around here the road was under water. Photos please.'],
+  ['Anyone filming the sunset around here?', 'The best view anywhere in this area. I will pay for a good one.'],
+  ['Where is the farmers market today?', 'Somewhere around here, I am told. A quick video of the stalls will do.']
+];
+const BROAD_SALE = [
+  ['Dashcam: a car cuts in somewhere around here', 'I know roughly the area and the time, not the exact spot. Useful for a claim.'],
+  ['Drone shots of the whole neighbourhood', 'Golden hour, entirely over this area. Yours for a small fee.'],
+  ['Bus clips of the high street and beyond', 'A slow ride through this area at rush hour, filmed from the top deck.'],
+  ['Marathon crowd, somewhere along here', 'Hundreds of people, one banner. Exact spot unclear.'],
+  ['A very loud parade, location approximate', 'Heard it for an hour across the area. Video included.'],
+  ['Street party: roughly this neighbourhood', 'Bunting, a bouncy castle and a long speech. Good for a keepsake.'],
+  ['Cyclist head-cam of the area', 'A full loop of this neighbourhood at dusk. One close call.'],
+  ['Whole-area timelapse, clouds to sunset', 'Shot from a roof somewhere around here. No people, only weather.']
+];
+
 // how busy the area is: a little higher near town centres
 const nearness = (lat, lng) => Math.max(...CENTRES.map(c => Math.exp(-(((lat-c[0])/.009)**2 + ((lng-c[1])/.014)**2))));
 
 // what a bubble is: wanted or for sale, paid or free, ordinary or Ring
-function describe(p, ring){
+function describe(p, ring, broad){
   const mixed = Math.abs(Math.sin((p.id + 1) * 12.9898) * 43758.5453) % 1;
-  p.meet = !ring && Math.abs(Math.sin((p.id + 1) * 78.233) * 12543.5453) % 1 < .2;                 // free meet-cutes
+  p.meet = !ring && !broad && Math.abs(Math.sin((p.id + 1) * 78.233) * 12543.5453) % 1 < .2;                 // free meet-cutes
   p.gift = !p.meet && Math.abs(Math.sin((p.id + 1) * 39.346) * 24634.6345) % 1 < (ring ? .15 : .25); // free footage and free favours
   p.free = p.meet || p.gift;
   p.sale = mixed < .5;
   p.price = p.free ? 0 : 5 + (p.id * 37) % 56;       // made-up price, £5 to £60
-  const list = ring ? (p.sale ? RINGS_SALE : RINGS_ASK) : p.meet ? MEETS : p.sale ? SALES : REQUESTS;
+  const list = ring ? (p.sale ? RINGS_SALE : RINGS_ASK) : broad ? (p.sale ? BROAD_SALE : BROAD_ASK) : p.meet ? MEETS : p.sale ? SALES : REQUESTS;
   p.story = list[Math.floor(mixed * 9973) % list.length];
 }
 
@@ -501,25 +522,35 @@ for (let lat = LONDON.south; lat < LONDON.north; lat += .003)
     p.curve = rand() < .35 ? NIGHT : DAY;
     p.size = .48 + .32*rand();
     p.rolls = Array.from({length:24}, rand);         // different places each hour
-    describe(p, false);
+    p.broad = Math.abs(Math.sin((p.id + 1) * 91.17) * 31415.9265) % 1 < .16;
+    if (p.broad){ p.size = 1.7 + .9*rand(); p.fall = .8; p.chance = .3 + .25*nearness(p.lat, p.lng); }   // a broad area, not a point
+    describe(p, false, p.broad);
     SPOTS.push(p);
   }
 
-// Ring streets: a streak of heat along a street, with one bubble in the middle
+// Ring streets: a streak of heat along a street (some long), or a patch across an area, with one bubble in the middle
 for (let lat = LONDON.south; lat < LONDON.north; lat += .012)
   for (let lng = LONDON.west; lng < LONDON.east; lng += .016){
     if (rand() > .55) continue;
-    const a = [0, 90, 35, 125, 60, 150][Math.floor(rand()*6)] * Math.PI/180, half = 2 + Math.floor(rand()*2);
-    const lead = {id:SPOTS.length, lat:lat + rand()*.012, lng:lng + rand()*.016, ring:true, bubble:true, size:.5};
+    const roll = rand(), area = roll < .15, wide = !area && roll < .4;
+    const a = [0, 90, 35, 125, 60, 150][Math.floor(rand()*6)] * Math.PI/180;
+    const half = wide ? 5 + Math.floor(rand()*4) : 2 + Math.floor(rand()*2), step = wide ? .0013 : .0009;
+    const lead = {id:SPOTS.length, lat:lat + rand()*.012, lng:lng + rand()*.016, ring:true, bubble:true, size:area ? .8 : wide ? .6 : .5};
     lead.chance = .45 + .2*nearness(lead.lat, lead.lng);
     lead.curve = rand() < .7 ? NIGHT : DAY;       // most break-ins happen after dark
     lead.rolls = Array.from({length:24}, rand);
     describe(lead, true);
     SPOTS.push(lead);
-    for (let j = -half; j <= half; j++){
-      if (!j) continue;
-      SPOTS.push({id:SPOTS.length, lat:lead.lat + Math.sin(a)*.0009*j, lng:lead.lng + Math.cos(a)*.0009*j/.62, ring:true, bubble:false,
-        size:.42, chance:lead.chance, curve:lead.curve, rolls:lead.rolls, sid:lead.id, fall:1 - .45*Math.abs(j)/(half + 1)});
+    const follower = (dLat, dLng, size, fall) => SPOTS.push({id:SPOTS.length, lat:lead.lat + dLat, lng:lead.lng + dLng/.62, ring:true, bubble:false,
+      size, chance:lead.chance, curve:lead.curve, rolls:lead.rolls, sid:lead.id, fall});
+    if (area){
+      for (let i = 0; i < 16; i++){
+        const angle = rand()*2*Math.PI, d = .0012 + rand()*.0038;
+        follower(Math.sin(angle)*d, Math.cos(angle)*d, .5 + .25*rand(), 1 - .55*d/.005);
+      }
+    } else {
+      for (let j = -half; j <= half; j++)
+        if (j) follower(Math.sin(a)*step*j, Math.cos(a)*step*j, wide ? .5 : .42, 1 - .45*Math.abs(j)/(half + 1));
     }
   }
 // 0 = quiet, otherwise how strong the spot is at that hour
@@ -627,6 +658,7 @@ function openSheet(p){
   $('#sheetLive').hidden = hour !== 23;
   const time = String(hour).padStart(2,'0') + ':' + String((p.id * 17) % 60).padStart(2,'0');
   $('#sheetMeta').textContent = p.meet ? 'Posted today at ' + time + ' · Free to reply' : p.free ? (p.sale ? 'Filmed ' : 'Asked ') + 'today at ' + time + ' · Free' : (p.sale ? 'Filmed ' : 'Asked ') + 'today at ' + time + ' · ' + (p.sale ? 'Price ' : 'Reward ') + '£' + p.price;
+  if (p.broad) $('#sheetMeta').textContent += ' · Location approximate';
   $('#sheetGo').textContent = p.meet ? 'Reply with a selfie' : p.free ? (p.sale ? 'Get this snitch for free' : 'Send a snitch, no reward') : (p.sale ? (p.ring ? 'Buy this footage for £' : 'Buy this snitch for £') : (p.ring ? 'Send Ring footage and earn £' : 'Send a snitch and earn £')) + p.price;
   closeTimer();
   opener = document.activeElement;
@@ -732,7 +764,7 @@ function loadGoogleMap(key){
       if (p.free){ ask.classList.add('free'); ask.lastElementChild.textContent = 'FREE'; }
       else if (p.sale) ask.classList.add('sale');
       const what = p.meet ? 'Free meet-cute' : p.free ? (p.sale ? 'Free footage' : 'Free favour') : p.sale ? 'For sale' : 'Wanted';
-      ask.setAttribute('aria-label', `${p.ring ? 'Ring doorbell, ' : ''}${what}, ${p.free ? 'free' : '£' + p.price}: ${p.story[0]}`);
+      ask.setAttribute('aria-label', `${p.broad ? 'Approximate area, ' : ''}${p.ring ? 'Ring doorbell, ' : ''}${what}, ${p.free ? 'free' : '£' + p.price}: ${p.story[0]}`);
       ask.addEventListener('click', () => openSheet(p));
       google.maps.OverlayView.preventMapHitsFrom(ask);
       overlay.getPanes().floatPane.append(ask);
@@ -765,7 +797,7 @@ function loadGoogleMap(key){
     overlay.draw = function(){
       const proj = this.getProjection(), view = map.getBounds();
       if (!proj || !view) return;
-      const sw = view.getSouthWest(), ne = view.getNorthEast(), m = .006;
+      const sw = view.getSouthWest(), ne = view.getNorthEast(), m = .012;
       const px = (lat,lng) => proj.fromLatLngToDivPixel(new google.maps.LatLng(lat,lng));
       const left = px(sw.lat(), sw.lng()).x - MARGIN, topY = px(ne.lat(), ne.lng()).y - MARGIN;
       const width = px(ne.lat(), ne.lng()).x + MARGIN - left, height = px(sw.lat(), sw.lng()).y + MARGIN - topY;
