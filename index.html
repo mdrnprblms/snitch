@@ -177,6 +177,13 @@ h1.sm{font-size:2rem;line-height:1.1;letter-spacing:-.06rem;margin-bottom:.1rem}
 .tag.no{color:#ff9a8a;border-color:#ff9a8a}
 .fine{line-height:1.45}
 #explore>.info{top:170px}
+.check{display:flex;gap:.9rem;align-items:flex-start;min-height:44px;margin-top:.4rem;font-size:.9375rem;line-height:1.4;font-weight:500;cursor:pointer}
+.check input{-webkit-appearance:none;appearance:none;flex:none;display:grid;place-items:center;width:26px;height:26px;margin-top:-1px;border:1.5px solid #8a8794;border-radius:8px;background:none;cursor:pointer}
+.check input:checked{background:var(--pink);border-color:var(--pink)}
+.check input:checked::after{content:"";width:6px;height:12px;margin-top:-2px;border:solid var(--on-pink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.check input[aria-invalid="true"]{border-color:#ff9a8a;box-shadow:0 0 0 3px #ff9a8a44}
+.err{padding:.7rem .9rem;border-radius:12px;background:#2a1613;border:1px solid #ff9a8a;color:#ffb3a6;font-size:.875rem;line-height:1.35;text-align:left}
+.err[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -228,7 +235,13 @@ h1.sm{font-size:2rem;line-height:1.1;letter-spacing:-.06rem;margin-bottom:.1rem}
   </div>
   <p class="s fine">This is the law in England and Wales; Scotland and Northern Ireland differ in places. It is general information, not legal advice. Posting or selling footage of people you can identify also brings privacy and data-protection duties.</p>
 
+  <label class="check" id="acceptRow">
+    <input type="checkbox" id="accept" aria-describedby="acceptErr">
+    <span>I have read and accept these rules, and I will follow them whenever I use SNITCH.</span>
+  </label>
+
   <div class="foot">
+    <div class="err" id="acceptErr" role="alert" hidden>Please confirm you have read and accepted the rules to continue.</div>
     <button class="cta" id="enter">I understand, show the map<svg class="i" aria-hidden="true"><use href="#arrow"/></svg></button>
   </div>
 </section>
@@ -560,7 +573,7 @@ function loadGoogleMap(key){
     const map = new google.maps.Map($('#gmap'), {
       center:{lat:51.5130,lng:-0.1332}, zoom:15, minZoom:13, maxZoom:17,
       restriction:{latLngBounds:LONDON},
-      disableDefaultUI:true, clickableIcons:false, gestureHandling:'greedy', backgroundColor:'#08080a',
+      disableDefaultUI:true, keyboardShortcuts:false, clickableIcons:false, gestureHandling:'greedy', backgroundColor:'#08080a',
       styles:[
         {elementType:'geometry',stylers:[{color:'#08080a'}]},
         {elementType:'labels.text.fill',stylers:[{color:'#86868c'}]},
@@ -734,9 +747,26 @@ function show(){
   const id = ['welcome','explore','submit','find','account','wallet'].includes(h) ? h : seen ? 'explore' : 'welcome';
   // the landing page is a cover over the map, so the map still loads behind it
   $$('.screen').forEach(s => s.classList.toggle('on', s.id === id || (s.id === 'explore' && id === 'welcome')));
+  $('#accept').checked = seen;
   if (id === 'welcome') $('#welcome').scrollTop = 0;
 }
-$('#enter').addEventListener('click', () => { try { sessionStorage.setItem('snitchSeen', '1'); } catch (e) {} location.hash = 'explore'; });
+$('#accept').addEventListener('change', () => {
+  $('#accept').removeAttribute('aria-invalid');
+  $('#acceptErr').hidden = true;
+});
+$('#enter').addEventListener('click', () => {
+  if (!$('#accept').checked){
+    $('#accept').setAttribute('aria-invalid', 'true');
+    $('#acceptErr').hidden = false;
+    // scroll only the landing page (scrollIntoView would also move the clipped page behind it)
+    const w = $('#welcome'), r = $('#acceptRow').getBoundingClientRect(), box = w.getBoundingClientRect();
+    w.scrollTo({top:w.scrollTop + r.top - box.top - (box.height - r.height)/2, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    $('#accept').focus({preventScroll:true});
+    return;
+  }
+  try { sessionStorage.setItem('snitchSeen', '1'); } catch (e) {}
+  location.hash = 'explore';
+});
 $$('[data-go]').forEach(b => b.addEventListener('click', () => location.hash = b.dataset.go));
 addEventListener('hashchange', show);
 
