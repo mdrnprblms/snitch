@@ -1,6 +1,5 @@
 // Data layer. The rest of the app talks to BACKEND only, so the storage can change without touching screens.
 // mode 'local': no server yet (demo). mode 'supabase': real accounts and posts, used when config.js sets window.SNITCH_SUPABASE.
-// The Supabase half is written against Supabase's documented JS API but has NOT been run against a real project yet.
 const BACKEND = (() => {
   const cfg = window.SNITCH_SUPABASE;
   const notReady = what => () => Promise.reject(new Error(what + ' needs the SNITCH backend, which is not connected yet.'));
@@ -14,7 +13,8 @@ const BACKEND = (() => {
       createOffer:notReady('Sending footage'), setOffer:notReady('Sending footage'), offerOpen:notReady('Sending footage'), signal:notReady('Sending footage'),
       myStatus:notReady('Accounts'), appeal:notReady('Appealing'), modQueue:notReady('Moderating'), modAct:notReady('Moderating'), modUnban:notReady('Moderating'), modUphold:notReady('Moderating'),
       streamStatus:notReady('Live streams'), askToStream:notReady('Live streams'), goLive:notReady('Live streams'), joinStream:notReady('Live streams'), streamBeat:notReady('Live streams'),
-      leaveStream:notReady('Live streams'), endStream:notReady('Live streams'), kickViewer:notReady('Live streams'), modStreams:notReady('Moderating'), modStreamer:notReady('Moderating')
+      leaveStream:notReady('Live streams'), endStream:notReady('Live streams'), kickViewer:notReady('Live streams'), modStreams:notReady('Moderating'), modStreamer:notReady('Moderating'),
+      exportData:notReady('Downloading your data'), deleteAccount:notReady('Deleting your account')
     };
   }
   let client = null, current = null; const listeners = [];
@@ -23,7 +23,9 @@ const BACKEND = (() => {
   const ok = ({ data, error }) => { if (error) throw error; return data; };
   const ready = new Promise((resolve, reject) => {
     const s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+    s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js';
+    s.integrity = 'sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV';
+    s.crossOrigin = 'anonymous';
     s.onload = async () => {
       client = window.supabase.createClient(cfg.url, cfg.anonKey);
       const { data } = await client.auth.getSession();
@@ -74,6 +76,9 @@ const BACKEND = (() => {
     modAct: async (report, action, note) => { await need(); ok(await client.rpc('mod_act', { report, action, note })); },
     modUnban: async target => { await need(); ok(await client.rpc('mod_unban', { target })); },
     modUphold: async appeal => { await need(); ok(await client.rpc('mod_uphold', { appeal })); },
+    exportData: async () => { await need(); return ok(await client.rpc('export_my_data')); },
+    // the sign-in no longer exists afterwards, so only this browser's copy of it needs removing
+    deleteAccount: async () => { await need(); ok(await client.rpc('delete_my_account', { confirm:'DELETE' })); await client.auth.signOut({ scope:'local' }).catch(() => {}); },
     streamStatus: async () => { await need(); return ok(await client.rpc('stream_status')); },
     askToStream: async note => { await need(); ok(await client.rpc('ask_to_stream', { note })); },
     goLive: async (title, lat, lng) => { await need(); return ok(await client.rpc('go_live', { title, lat, lng })); },

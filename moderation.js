@@ -110,9 +110,11 @@ function modRender(kind, body){
   if (!q.reports.length) note('Nothing waiting.');
   q.reports.forEach(r => {
     const card = mk('article', 'case');
-    const what = r.stream_id ? 'A live stream' : r.offer_id ? 'Footage in a conversation' : r.reply_id ? (r.auto ? 'A reply' : 'A conversation') : 'A post';
+    // older databases have no "target", so work it out from the ids
+    const kindOf = r.target || (r.stream_id ? 'stream' : r.reply_id ? 'reply' : 'post');
+    const what = kindOf === 'stream' ? 'A live stream' : r.offer_id ? 'Footage in a conversation' : kindOf === 'reply' ? (r.auto ? 'A reply' : 'A conversation') : 'A post';
     card.append(mk('b', '', what + ' · ' + REASONS[r.reason]));
-    card.append(mk('p', 's', who(r.reported_user) + (r.banned ? ' · banned' : '') + (r.warnings ? ' · ' + r.warnings + ' earlier warning' + (r.warnings > 1 ? 's' : '') : '') + ' · ' + fmtStamp(new Date(r.created_at))));
+    card.append(mk('p', 's', (r.account_deleted ? 'Account since deleted' : who(r.reported_user)) + (r.banned ? ' · banned' : '') + (r.warnings ? ' · ' + r.warnings + ' earlier warning' + (r.warnings > 1 ? 's' : '') : '') + ' · ' + fmtStamp(new Date(r.created_at))));
     if (r.snapshot) card.append(mk('div', 'msg', r.snapshot));
     (r.chat || []).forEach(m => { const d = mk('div', 'msg' + (m.reported ? '' : ' mine'), m.body); d.append(mk('small', '', m.reported ? who(r.reported_user) : 'The reporter')); card.append(d); });
     if (r.details) card.append(mk('p', 's', r.auto ? r.details : 'Reporter: ' + r.details));
@@ -120,9 +122,9 @@ function modRender(kind, body){
     const go = (action, message) => done(BACKEND.modAct(r.id, action, i.value.trim() || null), message).then(() => { if (action === 'remove' || action === 'ban') hideRemoved(r, action); });
     card.append(f,
       act('Dismiss', 'row', () => go('dismiss', 'Dismissed')),
-      act('Warn', 'row', () => go('warn', 'Warning sent')),
-      act(r.stream_id ? 'End the stream' : r.reply_id ? 'Remove the conversation' : 'Remove the post', 'row danger', () => go('remove', 'Removed')),
-      act('Remove and ban ' + who(r.reported_user), 'row danger', () => { if (confirm('Ban ' + who(r.reported_user) + '? All their posts and open conversations are removed.')) go('ban', 'Removed and banned'); }));
+      ...(r.account_deleted ? [] : [act('Warn', 'row', () => go('warn', 'Warning sent'))]),
+      act(kindOf === 'stream' ? 'End the stream' : kindOf === 'reply' ? 'Remove the conversation' : 'Remove the post', 'row danger', () => go('remove', 'Removed')),
+      act(r.account_deleted ? 'Ban that email address' : 'Remove and ban ' + who(r.reported_user), 'row danger', () => { if (confirm('Ban ' + (r.account_deleted ? 'that email address' : who(r.reported_user)) + '? All their posts and open conversations are removed.')) go('ban', 'Removed and banned'); }));
     body.append(card);
   });
 

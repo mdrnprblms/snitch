@@ -541,6 +541,7 @@ function renderSub(kind){
   if (typeof inboxRender === 'function' && inboxRender(kind, body)) return;
   if (typeof modRender === 'function' && modRender(kind, body)) return;
   if (typeof LIVE !== 'undefined' && LIVE.render(kind, body)) return;
+  if (typeof dataRender === 'function' && dataRender(kind, body)) return;
   const titles = {saved:'Saved', mine:'My snitches', buys:'Received', alerts:'Notifications', settings:'Settings', results:'Results', activity:'Activity'};
   if (POLICY[kind]) titles[kind] = POLICY[kind].title;
   titles.signin = BACKEND.user() ? 'Your account' : 'Sign up or sign in';
@@ -666,6 +667,7 @@ const friendly = e => {
     : /rate_limited/.test(m) ? 'That is a lot in a short time. Try again later'
     : /duplicate_post/.test(m) ? 'You already have a post with that title'
     : /posts_title_check/.test(m) ? 'Titles need 3 to 60 characters'
+    : /post_time/.test(m) ? 'Choose a date in the last five years'
     : /posts_lat_check|posts_lng_check/.test(m) ? 'Posts must be in the UK'
     : /row-level security|permission denied/.test(m) ? (typeof MOD !== 'undefined' && MOD.status.banned ? 'Your account is banned. See Account notices' : 'You cannot do that right now')
     : m;
@@ -1057,10 +1059,10 @@ var lastRoute = null;
 function show(){
   const h = location.hash.slice(1);
   let seen = agreed; try { seen = seen || !!sessionStorage.getItem('snitchSeen'); } catch (e) {}
-  const SUBS = ['saved','mine','buys','alerts','settings','results','activity','rules','privacy','terms','signin','inbox','thread','compose','blocked','report','moderate','notices','live','golive','watch'];
+  const SUBS = ['saved','mine','buys','alerts','settings','results','activity','rules','privacy','terms','signin','inbox','thread','compose','blocked','report','moderate','notices','live','golive','watch','data','storage'];
   const id = SUBS.includes(h) ? 'sub' : ['landing','welcome','explore','submit','find','account','wallet'].includes(h) ? h : 'landing';
   // nobody sees the map before accepting the rules, including from a shared or bookmarked link
-  if (!seen && !['landing', 'welcome'].includes(id) && !['rules', 'privacy', 'terms'].includes(h)){
+  if (!seen && !['landing', 'welcome'].includes(id) && !['rules', 'privacy', 'terms', 'storage'].includes(h)){
     next = h; location.replace('#welcome'); return;
   }
   if (id === 'explore') findMeOnce();

@@ -3,7 +3,7 @@
 // nothing from the database, the map, footage or relays passes through here.
 const CACHE = 'snitch-shell-1';
 const SHELL = ['./', 'index.html', 'styles.css', 'config.js', 'streets.js', 'policy.js', 'backend.js', 'app.js',
-  'footage.js', 'inbox.js', 'moderation.js', 'live.js', 'logo.webp', 'logo2.webp', 'logo3.webp', 'figure.webp', 'manifest.webmanifest', 'icon-192.png'];
+  'footage.js', 'inbox.js', 'moderation.js', 'live.js', 'data.js', 'logo.webp', 'logo2.webp', 'logo3.webp', 'figure.webp', 'manifest.webmanifest', 'icon-192.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

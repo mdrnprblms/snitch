@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <title>SNITCH database rules test</title>
 <!-- DEV ONLY (never deployed). Run `node dev/serve.js`, then open http://127.0.0.1:8766/dev/db-test.html
-     Loads schema.sql, m4.sql, m5.sql m6.sql and m7.sql into a throwaway Postgres in the browser (PGlite) and tries to break the rules.
+     Loads schema.sql, m4.sql, m5.sql m6.sql, m7.sql and m10.sql into a throwaway Postgres in the browser (PGlite) and tries to break the rules.
      It stands in for Supabase's auth schema and roles, so it is close to the real thing but not identical. -->
 <body style="font:14px/1.5 monospace;white-space:pre-wrap">Running…
 <script type="module">
@@ -24,12 +24,12 @@ const count = async (who, table) => (await as(who, `select id from public.${tabl
 
 try {
   await db.exec(`create role anon nologin; create role authenticated nologin;
-    create schema auth; create table auth.users (id uuid primary key);
+    create schema auth; create table auth.users (id uuid primary key, email text);
     create function auth.uid() returns uuid language sql stable as $f$ select nullif(current_setting('app.uid', true), '')::uuid $f$;
     grant usage on schema auth, public to anon, authenticated;`);
-  for (const f of ['schema.sql', 'm4.sql', 'm5.sql', 'm6.sql', 'm7.sql']) { await db.exec(await sql(f)); check('runs: ' + f, true); }
-  for (const f of ['m6.sql', 'm7.sql']) { await db.exec(await sql(f)); check('runs a second time: ' + f, true); }
-  await db.exec(`insert into auth.users values ('${A}'), ('${B}'), ('${C}')`);
+  for (const f of ['schema.sql', 'm4.sql', 'm5.sql', 'm6.sql', 'm7.sql', 'm10.sql']) { await db.exec(await sql(f)); check('runs: ' + f, true); }
+  for (const f of ['m6.sql', 'm7.sql', 'm10.sql']) { await db.exec(await sql(f)); check('runs a second time: ' + f, true); }
+  await db.exec(`insert into auth.users (id) values ('${A}'), ('${B}'), ('${C}')`);
 
   let n = 0;
   const post = async (kind, category, ref) => (await as(A, `insert into public.posts (author, kind, category, title, lat, lng, crime_ref)
@@ -88,7 +88,7 @@ try {
 
   await refused('people cannot see who is banned', C, 'select banned from public.profiles', 'permission denied');
   await refused('people cannot make themselves moderator', C, `update public.profiles set is_moderator = true where id = '${C}'`, 'permission denied');
-  await allowed('people can change their own name', C, `update public.profiles set display_name = 'Sam' where id = '${C}'`);
+  await refused('display names cannot be changed', C, `update public.profiles set display_name = 'Sam' where id = '${C}'`, 'permission denied');
   await refused('ordinary person cannot open the queue', C, 'select public.mod_queue()', 'not_moderator');
   await refused('guest cannot open the queue', null, 'select public.mod_queue()', 'permission denied');
 
@@ -229,6 +229,131 @@ try {
   check('the ban stops the stream', (await call(H, `stream_beat('${s6.id}')`)).state === 'ended');
   await refused('a banned person cannot go live', H, live('Back again'), 'not_approved');
   await refused('a banned person cannot watch', H, `select public.join_stream('${s6.id}')`, 'not_allowed');
+
+  // ---------- M10 ----------
+  const pid = h => h.repeat(8) + '-0000-0000-0000-000000000010';
+  const [P, Q, MM, R] = ['1', '2', '3', '4'].map(pid);
+  await db.exec(`reset role; insert into auth.users (id, email) values ('${P}', 'Pat@Example.test'), ('${Q}', 'q@example.test'), ('${MM}', 'm@example.test');
+    update public.profiles set is_moderator = true where id = '${MM}'`);
+  const ins = (who, title, extra = '', val = '') => `insert into public.posts (author, kind, category, title, lat, lng${extra}) values ('${who}', 'ask', 'other', '${title}', 51.5, -0.1${val}) returning id`;
+  await refused('cannot set your own expiry', P, ins(P, 'Forever post', ', expires_at', ", '2099-01-01'"), 'permission denied');
+  await refused('cannot insert as already closed', P, ins(P, 'Odd post', ', status', ", 'removed'"), 'permission denied');
+  const pp = (await allowed('ordinary post still works', P, ins(P, 'Pat looking for a clip'))).rows[0].id;
+  await allowed('title can still be edited', P, `update public.posts set title = 'Pat still looking' where id = '${pp}' returning id`);
+  await refused('other fields cannot be edited', P, `update public.posts set expires_at = '2099-01-01' where id = '${pp}'`, 'permission denied');
+  const qr = (await as(Q, `insert into public.replies (post_id, sender, message) values ('${pp}', '${Q}', 'I saw it') returning id`)).rows[0].id;
+  await as(P, `update public.replies set status = 'accepted' where id = '${qr}'`);
+  await as(Q, `insert into public.messages (reply_id, sender, body) values ('${qr}', '${Q}', 'Hello from Q')`);
+  await as(P, `insert into public.messages (reply_id, sender, body) values ('${qr}', '${P}', 'Hello from P')`);
+  await as(Q, `insert into public.reports (reporter, post_id, reason, details) values ('${Q}', '${pp}', 'spam', 'Q private words')`);
+  await as(P, `insert into public.reports (reporter, reply_id, reason, details) values ('${P}', '${qr}', 'other', 'P words')`);
+
+  await refused('guests cannot export', null, 'select public.export_my_data()', 'permission denied');
+  const exp = (await as(P, 'select public.export_my_data() as r')).rows[0].r;
+  const text = JSON.stringify(exp);
+  check('export has the email and the post', exp.account.email === 'Pat@Example.test' && exp.posts.length === 1);
+  check('export has both sides of the conversation', exp.conversations[0].messages.length === 2);
+  check('export does not name the other person', !text.includes(Q));
+  check('export leaves out open reports, so nobody is tipped off', exp.reports_about_you.length === 0 && !text.includes('Q private words'));
+  check('someone else’s export has nothing of yours', !JSON.stringify((await as(MM, 'select public.export_my_data() as r')).rows[0].r).includes('Pat'));
+  await refused('kept fingerprints cannot be read', P, 'select * from public.kept_emails', 'permission denied');
+  await refused('the fingerprint function cannot be called', P, "select public.email_fingerprint('a@b.c')", 'permission denied');
+
+  await refused('guests cannot delete', null, "select public.delete_my_account('DELETE')", 'permission denied');
+  await refused('deletion needs the word', Q, "select public.delete_my_account('yes')", 'confirm_needed');
+  await allowed('Q deletes their account', Q, "select public.delete_my_account('DELETE')");
+  await db.exec('reset role');
+  const n1 = async sql => (await db.query(sql)).rows.length;
+  check('Q is gone: sign-in, profile, replies and messages', !await n1(`select 1 from auth.users where id = '${Q}'`) && !await n1(`select 1 from public.profiles where id = '${Q}'`)
+    && !await n1(`select 1 from public.replies where sender = '${Q}'`) && !await n1(`select 1 from public.messages where sender = '${Q}'`));
+  check('Q’s report is kept without their name', await n1("select 1 from public.reports where details = 'Q private words' and reporter is null") === 1);
+  check('P and the post are untouched', await n1(`select 1 from public.posts where id = '${pp}'`) === 1);
+  check('an open report about them keeps a fingerprint, without a ban', await n1("select 1 from public.kept_emails where fingerprint = public.email_fingerprint('q@example.test') and not banned") === 1);
+  await db.exec(`reset role; insert into auth.users (id, email) values ('${pid('9')}', 'clean@example.test')`);
+  await allowed('someone with nothing outstanding deletes', pid('9'), "select public.delete_my_account('DELETE')");
+  await db.exec('reset role');
+  check('and nothing about their email is kept', await n1("select 1 from public.kept_emails where fingerprint = public.email_fingerprint('clean@example.test')") === 0);
+
+  await db.exec(`reset role; update public.profiles set banned = true where id = '${P}'`);
+  await allowed('a banned person can still delete their account', P, "select public.delete_my_account('DELETE')");
+  await db.exec(`reset role; insert into auth.users (id, email) values ('${R}', 'pat@example.test ')`);
+  check('signing up again with that email is still banned', (await db.query(`select banned from public.profiles where id = '${R}'`)).rows[0].banned === true);
+  await allowed('a moderator can lift it', MM, `select public.mod_unban('${R}', 'ok')`);
+  await db.exec('reset role');
+  check('lifting the ban forgets the fingerprint', await n1("select 1 from public.kept_emails where fingerprint = public.email_fingerprint('pat@example.test')") === 0);
+
+  await db.exec(`reset role; update public.posts set expires_at = now() - interval '13 months' where id = '${er}';
+    update public.reports set created_at = now() - interval '13 months' where details = 'Q private words'`);
+  await as(MM, ins(MM, 'This clears the old ones'));
+  await db.exec('reset role');
+  check('year-old posts are cleared out', !await n1(`select 1 from public.posts where id = '${er}'`));
+  check('year-old reports are cleared out', !await n1("select 1 from public.reports where details = 'Q private words'"));
+
+  // ---------- the security review's findings ----------
+  const rid2 = h => h.repeat(8) + '-0000-0000-0000-000000000011';
+  const [V1, X1, X2] = ['1', '2', '3'].map(rid2);
+  await db.exec(`reset role; insert into auth.users (id, email) values ('${V1}', 'v@example.test'), ('${X1}', 'x@example.test')`);
+  const call2 = async (who, fn) => (await as(who, `select public.${fn} as r`)).rows[0].r;
+  const vp = (await as(V1, ins(V1, 'Victim asks for a clip'))).rows[0].id;
+  const xr = (await as(X1, `insert into public.replies (post_id, sender, message) values ('${vp}', '${X1}', 'nasty first words') returning id`)).rows[0].id;
+  await as(V1, `update public.replies set status = 'accepted' where id = '${xr}'`);
+  await as(X1, `insert into public.messages (reply_id, sender, body) values ('${xr}', '${X1}', 'nasty follow up')`);
+  await as(V1, `insert into public.reports (reporter, reply_id, reason, details) values ('${V1}', '${xr}', 'harassment', 'please act')`);
+  for (let i = 0; i < 9; i++) await as(X1, ins(X1, 'Limit filler ' + i));
+  await allowed('reported person deletes their account', X1, "select public.delete_my_account('DELETE')");
+  let rq = (await call2(MM, 'mod_queue()')).reports.find(r => r.details === 'please act');
+  check('the report is still about the reply, not the victim’s post', rq?.target === 'reply' && rq?.account_deleted === true);
+  check('the reported messages were kept for the moderator', rq?.chat?.some(m => m.body === 'nasty follow up' && m.reported));
+  await db.exec(`reset role; insert into auth.users (id, email) values ('${X2}', 'X@example.test')`);
+  rq = (await call2(MM, 'mod_queue()')).reports.find(r => r.details === 'please act');
+  check('signing up again reattaches the open report', rq?.reported_user === X2);
+  await as(X2, ins(X2, 'Tenth of the day'));
+  await refused('daily limits are not reset by deleting the account', X2, ins(X2, 'Eleventh of the day'), 'rate_limited');
+  await allowed('X deletes again', X2, "select public.delete_my_account('DELETE')");
+  rq = (await call2(MM, 'mod_queue()')).reports.find(r => r.details === 'please act');
+  await allowed('moderator bans the email of a deleted account', MM, `select public.mod_act('${rq.id}', 'ban', null)`);
+  await db.exec('reset role');
+  check('the victim’s post is still there', (await db.query(`select status from public.posts where id = '${vp}'`)).rows[0]?.status === 'open');
+  await db.exec(`reset role; insert into auth.users (id, email) values ('${rid2('4')}', 'x@example.test')`);
+  check('that email comes back banned', (await db.query(`select banned from public.profiles where id = '${rid2('4')}'`)).rows[0].banned === true);
+
+  // deleting a post keeps the reported conversation too
+  const [W1, W2] = ['5', '6'].map(rid2);
+  await db.exec(`reset role; insert into auth.users (id, email) values ('${W1}', 'w1@example.test'), ('${W2}', 'w2@example.test')`);
+  const wp = (await as(W1, ins(W1, 'W one post here'))).rows[0].id;
+  const wr = (await as(W2, `insert into public.replies (post_id, sender, message) values ('${wp}', '${W2}', 'reporter first words') returning id`)).rows[0].id;
+  await as(W1, `update public.replies set status = 'accepted' where id = '${wr}'`);
+  await as(W1, `insert into public.messages (reply_id, sender, body) values ('${wr}', '${W1}', 'threat from owner')`);
+  await as(W2, `insert into public.reports (reporter, reply_id, reason, details) values ('${W2}', '${wr}', 'harassment', 'owner threatened me')`);
+  const wq = (await call2(MM, 'mod_queue()')).reports.find(r => r.details === 'owner threatened me');
+  await as(W1, `delete from public.posts where id = '${wp}'`);
+  const after2 = (await call2(MM, 'mod_queue()')).reports.find(r => r.details === 'owner threatened me');
+  check('deleting the post does not destroy the evidence', after2?.chat?.some(m => m.body === 'threat from owner'));
+  await allowed('moderator warns on it', MM, `select public.mod_act('${wq.id}', 'warn', 'Stop it')`);
+  const w1exp = JSON.stringify((await as(W1, 'select public.export_my_data() as r')).rows[0].r);
+  check('export never carries the reporter’s own words', w1exp.includes('Stop it') && !w1exp.includes('reporter first words') && !w1exp.includes('owner threatened me'));
+
+  // streams: moderators cannot be shut out
+  await db.exec(`reset role; update public.profiles set can_stream = true where id = '${W2}'`);
+  const ws = await call2(W2, "go_live('Review check', 51.5, -0.1)");
+  await call2(MM, `join_stream('${ws.id}')`);
+  await allowed('trying to remove a moderator does nothing, quietly', W2, `select public.kick_viewer('${ws.id}', '${MM}')`);
+  check('the moderator is still watching', (await call2(MM, `stream_beat('${ws.id}')`)).state === 'live');
+  await as(W2, `insert into public.blocks (blocker, blocked) values ('${W2}', '${MM}')`);
+  check('blocking a moderator does not cut them off', (await call2(MM, `stream_beat('${ws.id}')`)).state === 'live');
+  check('and they are still sent the stream', (await call2(W2, `stream_beat('${ws.id}')`)).viewers.some(x => x.viewer === MM));
+  await allowed('moderator can rejoin despite the block', MM, `select public.join_stream('${ws.id}')`);
+
+  // smaller ones
+  await refused('post dated in the future', W1, ins(W1, 'Tomorrow never', ', happened_at', ", now() + interval '3 days'"), 'post_time');
+  await refused('display name cannot be set', W1, `update public.profiles set display_name = 'Police' where id = '${W1}'`, 'permission denied');
+  const op = (await as(W1, ins(W1, 'Offer holder post'))).rows[0].id;
+  const orr = (await as(V1, `insert into public.replies (post_id, sender, message) values ('${op}', '${V1}', 'have it') returning id`)).rows[0].id;
+  await as(W1, `update public.replies set status = 'accepted' where id = '${orr}'`);
+  await as(V1, offer(V1, orr));
+  await as(V1, `update public.replies set status = 'withdrawn' where id = '${orr}'`);
+  await db.exec('reset role');
+  check('withdrawing the reply cancels the footage offer', (await db.query(`select status from public.footage_offers where reply_id = '${orr}'`)).rows[0]?.status === 'cancelled');
 } catch (e) { check('test run', false, e.message); }
 
 const bad = results.filter(r => !r.pass);

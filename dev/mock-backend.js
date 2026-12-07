@@ -58,6 +58,8 @@ const BACKEND = (() => {
     },
     modUnban:t => run(d => { d.banned = d.banned.filter(x => x !== t); d.appeals.forEach(a => { if (a.user_id === t) a.status = 'lifted'; }); logIt(d, 'unban', t); }),
     modUphold:i => run(d => { const a = d.appeals.find(x => x.id === i); a.status = 'upheld'; logIt(d, 'appeal upheld', a.user_id); }),
+    exportData:() => run(d => ({account:{id:me()}, posts:d.posts.filter(p => p.author === me())})),
+    deleteAccount:() => run(d => { d.posts = d.posts.filter(p => p.author !== me()); d.replies = d.replies.filter(r => r.sender !== me() && r.owner !== me()); d.deleted = [...(d.deleted || []), me()]; }),
     streamStatus:() => run(d => { tidy(d); return {...LIMITS, approved:me() === C || (d.canStream || []).includes(me()), requested:(d.requests || []).some(r => r.user_id === me()),
       live:streams(d).filter(s => s.status === 'live' && !blocked(d, me(), s.host)).map(s => ({...s, mine:s.host === me()}))}; }),
     askToStream:note => run(d => { (d.requests = d.requests || []).push({user_id:me(), note, at:now()}); }),

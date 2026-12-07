@@ -7,7 +7,7 @@ store.seen = store.seen || {};
 
 const myId = () => BACKEND.user() ? BACKEND.user().id : null;
 const otherOf = r => r.sender === myId() ? r.owner : r.sender;
-const who = id => 'Member ' + String(id).slice(0, 4).toUpperCase();
+const who = id => id ? 'Member ' + String(id).slice(0, 4).toUpperCase() : 'Deleted account';
 const titleOf = r => r.posts ? r.posts.title : 'A post that is no longer available';
 const chatOf = r => INBOX.messages.filter(m => m.reply_id === r.id);
 const STATUS = {pending:'Waiting for an answer', accepted:'Accepted', declined:'Declined', withdrawn:'Withdrawn'};
