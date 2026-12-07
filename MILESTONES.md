@@ -65,7 +65,7 @@ Standing gate for every review: Apple HIG basics (44px targets, 11px minimum tex
 
 ## M5 Private peer-to-peer footage transfer
 
-- [~] Both people connect directly (WebRTC data channel), signalling over the backend: built (footage.js, supabase/m5.sql); needs m5.sql run and a test on two real devices
+- [~] Both people connect directly (WebRTC data channel), signalling over the backend: built (footage.js, supabase/m5.sql); m5.sql run; photo and video arrived between two real devices on Wi-Fi (owner test, 7 Dec 2026). Failed with one device on mobile data: needs the relay
 - [~] Encrypted between the two devices (WebRTC), no footage stored server-side, offer expires after 15 minutes. The database keeps a record of the offer only; the handshake is not stored
 - [~] Fallback when direct connection fails: clear message, and an optional relay switched on by a `TURN_SERVERS` repository secret (files over 50 MB are not relayed). **No relay account yet, relay path untested.** The relay login is visible in the page, so anyone could use up the free quota
 - [~] Sender previews exactly what is sent (location tags removed); receiver agrees first and gets a rules reminder and a watermark. **Limit:** photos are watermarked in the file, videos only on screen
