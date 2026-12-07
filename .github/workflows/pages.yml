@@ -36,7 +36,7 @@ jobs:
             exit 1
           fi
           mkdir _site
-          cp index.html styles.css app.js streets.js policy.js backend.js footage.js inbox.js moderation.js logo.webp figure.webp sw.js manifest.webmanifest icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png _site/
+          cp index.html styles.css app.js streets.js policy.js backend.js footage.js inbox.js moderation.js logo.webp logo2.webp logo3.webp figure.webp sw.js manifest.webmanifest icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png _site/
           node .github/make-config.js > _site/config.js
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

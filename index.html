@@ -47,15 +47,15 @@
 <!-- Explore the heat -->
 <!-- Landing: the key and where you can film -->
 <section class="screen on" id="landing" aria-label="SNITCH">
-  <div class="mark">
+  <div class="mark"><div class="art">
     <img class="f" src="figure.webp" alt="" width="843" height="1500">
     <img class="l" src="logo.webp" alt="SNITCH" width="2000" height="1020">
-  </div>
+  </div></div>
   <div class="about">
     <h1>A UK map for requesting and sharing short videos and photos of places and incidents.</h1>
     <p>Post what you want to see, or what you have filmed. Replies are private. Tips as rewards are coming soon.</p>
     <p class="s">In development.</p>
-    <button class="cta" id="signUp" type="button">Sign up<svg class="i" aria-hidden="true"><use href="#arrow"/></svg></button>
+    <button class="cta" id="signUp" type="button">Sign up</button>
     <button class="ghost" id="asGuest" type="button">View the map as a guest</button>
     <p class="s" id="guestNote">Guests see sample posts only.</p>
   </div>
@@ -134,6 +134,12 @@
     </div>
     <button class="row" id="lightRow" type="button" role="switch" aria-checked="false"><span>Light map<small>A bright map instead of the dark one</small></span><span class="pill" aria-hidden="true"></span></button>
     <button class="row" id="fontRow" type="button" role="switch" aria-checked="true"><span>Inter Tight typeface<small>For testing: off goes back to the previous font</small></span><span class="pill" aria-hidden="true"></span></button>
+    <p class="seglabel" id="logoLabel">Logo<small>For testing: pick which one to show</small></p>
+    <div class="seg" id="logoPick" role="group" aria-labelledby="logoLabel">
+      <button type="button" data-logo="logo.webp">Current</button>
+      <button type="button" data-logo="logo2.webp">Orange</button>
+      <button type="button" data-logo="logo3.webp">Lowercase</button>
+    </div>
     <button class="row" id="demoRow" type="button" role="switch" aria-checked="true"><span>Demo data<small>Made-up bubbles to preview the app. Turn off to see real posts only</small></span><span class="pill" aria-hidden="true"></span></button>
     <button class="row" id="transitRow" type="button" role="switch" aria-checked="false"><span>Public transport<small>Tube, Elizabeth line, DLR and main bus routes</small></span><span class="pill" aria-hidden="true"></span></button>
   </div>

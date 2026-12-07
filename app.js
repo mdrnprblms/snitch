@@ -286,6 +286,15 @@ addEventListener('keydown', e => { if (e.key === 'Escape') $('#mapOpts').hidden 
 const applyFont = () => { document.body.classList.toggle('tight', store.prefs.tight !== false); $('#fontRow').setAttribute('aria-checked', store.prefs.tight !== false); };
 $('#fontRow').addEventListener('click', () => { store.prefs.tight = store.prefs.tight === false; persist(); applyFont(); });
 applyFont();
+// logo ideas, for comparing (all three are drawn on the same canvas, so they sit in the same place)
+const LOGO_IMGS = $$('img[src="logo.webp"]');
+const applyLogo = () => {
+  const pick = ['logo2.webp', 'logo3.webp'].includes(store.prefs.logo) ? store.prefs.logo : 'logo.webp';
+  LOGO_IMGS.forEach(i => i.setAttribute('src', pick));
+  $$('#logoPick button').forEach(b => b.setAttribute('aria-pressed', b.dataset.logo === pick));
+};
+$$('#logoPick button').forEach(b => b.addEventListener('click', () => { store.prefs.logo = b.dataset.logo; persist(); applyLogo(); }));
+applyLogo();
 $('#demoRow').setAttribute('aria-checked', DEMO);
 $('#demoRow').addEventListener('click', () => { store.prefs.demo = !DEMO; persist(); location.reload(); });
 if (!DEMO && BACKEND.mode === 'local') setTimeout(() => toast('No real posts yet. Turn on Demo data in Map options to preview.'), 900);
@@ -1077,6 +1086,7 @@ function paintLanding(){
   const member = !!BACKEND.user();
   $('#signUp').hidden = member; $('#guestNote').hidden = member;
   $('#asGuest').textContent = member ? 'Open the map' : 'View the map as a guest';
+  $('#asGuest').className = member ? 'cta' : 'ghost';   // one filled button: whichever is the main action
 }
 const leaveLanding = to => {
   let ok = agreed; try { ok = ok || !!sessionStorage.getItem('snitchSeen'); } catch (e) {}

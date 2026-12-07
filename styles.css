@@ -304,20 +304,33 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
 .ghost.block{width:100%;margin-top:8px}
 .ghost.block[hidden]{display:none}
 
-/* landing: the visible figure is about 76% of the screen height and the lettering below is exactly as wide.
-   Both images have transparent margins, so they are sized and shifted to line up what you can see. */
-#landing.on{overflow:hidden auto;padding:0 1.5rem max(2rem,env(safe-area-inset-bottom))}
-#landing .mark{width:min(100%,39vh);width:min(100%,39svh);margin:max(1rem,env(safe-area-inset-top)) auto 0;display:flow-root}
+/* landing: everything from the top of the figure to the last button fits the screen. The text and buttons take
+   what they need and the figure fills the rest, with the lettering below exactly as wide.
+   Both images have transparent margins, so they are sized and shifted to line up what you can see.
+   2.445 is the height of the two together as a multiple of their width. */
+#landing.on{display:flex;flex-direction:column;overflow:hidden auto;padding:0 1.5rem max(1rem,env(safe-area-inset-bottom))}
+#landing .mark{flex:1 0 12rem;container-type:size;margin-top:max(.5rem,env(safe-area-inset-top))}
+#landing .art{width:min(100cqw,40.9cqh);margin:0 auto;display:flow-root}
 #landing .mark img{display:block;height:auto;max-width:none}
 #landing .mark .f{width:136.4%;margin:-18% 0 -22% -15.9%}
 #landing .mark .l{width:117.2%;margin:-6% 0 -18% -8.3%}
-#landing .about{max-width:26rem;margin:1.5rem auto 0;display:grid;gap:.9rem;text-align:center}
+#landing .about{flex:none;width:100%;max-width:26rem;margin:.75rem auto 0;display:grid;gap:.75rem;text-align:center}
 #landing h1{margin:0;font-size:1.25rem;line-height:1.35;letter-spacing:-.01em;font-weight:600}
 #landing p{margin:0;line-height:1.5;color:#cfced6}
 #landing p.s{color:var(--grey)}
-#landing .cta{margin-top:.6rem}
+#landing .cta{margin-top:.25rem;justify-content:center;background:#007aff;color:#fff}
 #landing .ghost{width:100%;min-height:3.25rem}
 #landing [hidden]{display:none}
+/* shorter phones: tighter text, so the figure keeps a good size */
+@media (max-height:760px){
+  #landing .about{gap:.5rem;margin-top:.5rem}
+  #landing h1{font-size:1.0625rem}
+  #landing p{font-size:.875rem;line-height:1.4}
+  #landing .cta{min-height:3.25rem}
+  #landing .ghost{min-height:2.75rem}
+}
+.seglabel{margin:1rem 0 .5rem;font-weight:600}
+.seglabel small{display:block;font-weight:400;color:var(--grey);font-size:.8125rem}
 .rulesh{margin-top:2rem}
 
 /* wide screens: keep the heat creeping in from both sides */
@@ -355,3 +368,5 @@ h1[tabindex="-1"]:focus{outline:none}
 @media (min-width:900px){@keyframes scrimIn{from{opacity:0;-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}}}
 @media (prefers-reduced-transparency:reduce){.screen.page.on{background:#060019;-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+#mapOpts{max-height:calc(100% - 1rem);overflow-y:auto}
