@@ -104,11 +104,11 @@ Standing gate for every review: Apple HIG basics (44px targets, 11px minimum tex
 
 ## M10 Security and privacy hardening
 
-- [~] Data export and account deletion: built; needs m10.sql run and a live test
-- [~] Draft DPIA: docs/DPIA.md; owner items and a solicitor still open
-- [~] Cookie and storage notice
-- [~] Abuse tests: 191 database checks and a live probe; fake references cannot be verified
-- [~] Secrets scan clean across 66 commits; Maps key restrictions confirmed
+- [x] Data export and account deletion, tested live (7 Dec 2026)
+- [x] Draft DPIA written: docs/DPIA.md; its owner items and the solicitor review are still open
+- [x] Cookie and storage notice
+- [x] Abuse tests: 191 database checks and a live probe; fake references cannot be verified (accepted, risk H)
+- [x] Secrets scan clean across 66 commits; Maps key restrictions confirmed
 - Independent review in reviews/M10.md: must-fix findings closed; risks A to I accepted by the owner (7 Dec 2026)
 - Review gate: independent security checklist pass; every finding closed or accepted in writing
 
