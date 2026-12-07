@@ -28,7 +28,7 @@ Standing gate for every review: Apple HIG basics (44px targets, 11px minimum tex
 
 - [x] `reviews/` folder and review template
 - [x] Demo switch: all made-up stories and Ring streaks load only when `demo` is on (Map options > Demo data)
-- [ ] Split `index.html` data from logic if it can be done without a build step
+- [x] Split `index.html` into styles.css, app.js, streets.js, policy.js, backend.js
 - [ ] Decide naming for post types and categories (bike theft, hit and run, lost property, car damage, other)
 - Review gate: demo mode looks identical to today; real mode shows an empty, inviting map
 
@@ -41,15 +41,15 @@ Standing gate for every review: Apple HIG basics (44px targets, 11px minimum tex
 
 ## M2 Accounts and backend (free tier)
 
-- [x] Pick the free backend: Supabase chosen; schema in supabase/schema.sql written but not run (needs the project)
-- [x] Email magic-link sign-in: code in backend.js and Account > Sign in, untested until the project exists
-- [x] Profiles, row-level security written in schema.sql; rate limits still to do
+- [x] Free backend: Supabase project live, schema and grants run
+- [x] Email magic-link sign-in works live (Account > Sign in)
+- [x] Profiles and row-level security in place, checked with two accounts; rate limits still to do (M6)
 - [~] `store` (balance, saved, purchases) is still in localStorage; posts and sign-in are on the backend. Moving the rest is optional until payments exist
 - Review gate: row-level security tested with two accounts; no key beyond the public anon key in the page
 
 ## M3 Real posts
 
-- [x] Create, edit (title), mark done, delete and 30-day expiry of posts: code written, needs a live test while signed in
+- [x] Create, edit (title), mark done, delete and 30-day expiry of posts, tested live
 - [x] Map shows real posts when signed in, demo posts only when Demo data is on; day and time picker now reaches back a year
 - [x] Crime reference check on the page and in the database (bike theft, hit and run, car damage)
 - [x] Locations rounded to about 100 m by the database; exact location is never stored
