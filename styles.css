@@ -71,6 +71,14 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .add{right:20px;color:var(--pink)}
 .fab svg.i{color:var(--on-pink);width:26px;height:26px;stroke-width:1.5}
 .figure{left:16px;top:12px;height:68px;width:auto;pointer-events:none}
+/* time button sits above the Snitch button, same white style; the top tag says LIVE or the chosen time */
+.clockfab{right:20px;bottom:117px;border-radius:16px;background:var(--pink);color:var(--on-pink)}
+.livetag{top:84px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;height:26px;padding:0 12px;border-radius:13px;white-space:nowrap;background:rgba(20,19,27,.72);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid #ffffff1f;color:#fff;font-size:11px;font-weight:700;letter-spacing:.4px;pointer-events:none}
+.livetag .dot{display:none;width:7px;height:7px;border-radius:50%;background:#ff4a24}
+.livetag.live .dot{display:block}
+@media (prefers-reduced-transparency:reduce){.livetag{background:#1b1a22;-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* many bubbles close together become one numbered circle */
+.cluster{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;padding:0 6px;border-radius:50%;background:#f2f2f2;color:#0b0a12;border:1px solid #fff;font-size:14px;font-weight:700;box-shadow:0 3px 12px #0008;cursor:pointer}
 .cap{bottom:34px;width:62px;text-align:center;font-size:9px;font-weight:700;letter-spacing:.4px}
 
 /* account, wallet and forms: one scrolling column, sized in rem so text can grow */
@@ -162,10 +170,6 @@ h1{font-size:2.75rem;line-height:1.02;letter-spacing:-.12rem;margin-bottom:.75re
 #explore>#sheet,#explore>#timer{background:rgba(20,19,27,.84)}
 @media (prefers-reduced-transparency:reduce){#explore>.round,#explore>#sheet,#explore>#timer{background:#1b1a22;-webkit-backdrop-filter:none;backdrop-filter:none}}
 .sheet:focus{outline:none}
-.clock{left:calc(50% - 28px);bottom:56px;width:56px;height:56px}
-.clock svg.i{width:26px;height:26px}
-.cap.mid{left:calc(50% - 40px);width:80px;bottom:30px}
-.cap.mid.live::before{content:"";display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:#ff4a24;vertical-align:1px}
 .timer .kind{margin-bottom:0}
 .timer h2{margin-bottom:0}
 #time{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:.4rem 0 0;background:none;cursor:ew-resize}

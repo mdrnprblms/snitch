@@ -131,11 +131,10 @@
     <button class="go" id="liveBtn" hidden>Back to live</button>
   </div>
   <div class="abs badge" id="badge" hidden>HIGH INTEREST</div>
-  <button class="abs fab find" data-go="find" aria-label="Find a snitch"><svg class="shape" viewBox="0 0 62 57" aria-hidden="true"><path d="M16 0H46C55 0 62 7 62 16V34C62 43 55 50 46 50H16L2 56.6Q0 57.4 0 55V16C0 7 7 0 16 0Z"/></svg><span>?</span></button>
   <button class="abs fab add" data-go="submit" aria-label="Submit a snitch"><svg class="shape" viewBox="0 0 62 57" aria-hidden="true"><path transform="matrix(-1 0 0 1 62 0)" d="M16 0H46C55 0 62 7 62 16V34C62 43 55 50 46 50H16L2 56.6Q0 57.4 0 55V16C0 7 7 0 16 0Z"/></svg><svg class="i"><use href="#plus"/></svg></button>
-  <button class="abs round clock" id="clockBtn" aria-label="Choose a time" aria-haspopup="dialog" aria-expanded="false"><svg class="i"><use href="#clk"/></svg></button>
-  <span class="abs cap mid" id="clockCap">LIVE</span>
-  <span class="abs cap" style="left:20px">FIND</span><span class="abs cap" style="right:20px">SNITCH</span>
+  <button class="abs fab clockfab" id="clockBtn" aria-label="Choose a time" aria-haspopup="dialog" aria-expanded="false"><svg class="i"><use href="#clk"/></svg></button>
+  <div class="abs livetag live" id="liveTag" role="status"><span class="dot" aria-hidden="true"></span><span id="liveTxt">LIVE</span></div>
+  <span class="abs cap" style="right:20px">SNITCH</span>
 </section>
 
 <!-- Submit a snitch -->

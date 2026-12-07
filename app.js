@@ -728,7 +728,7 @@ function loadGoogleMap(key){
     ]);
     const stylesNow = () => store.prefs.light ? (transportOn ? LIGHT_TRANSPORT : LIGHT_STYLES) : (transportOn ? TRANSPORT_STYLES : STYLES);
     const map = new google.maps.Map($('#gmap'), {
-      center:{lat:51.5130,lng:-0.1332}, zoom:15, minZoom:12, maxZoom:17,
+      center:{lat:51.5130,lng:-0.1332}, zoom:15, minZoom:5, maxZoom:17,
       restriction:{latLngBounds:UK, strictBounds:false},
       disableDefaultUI:true, keyboardShortcuts:false, clickableIcons:false, gestureHandling:'greedy', backgroundColor:'#08080a',
       styles:STYLES
@@ -765,7 +765,7 @@ function loadGoogleMap(key){
           i.v += (i.target - i.v)*k;
           if (Math.abs(i.target - i.v) < .01) i.v = i.target; else moving = true;
         });
-        drawHeat(canvas, [...shown.values()]);
+        drawHeat(canvas, map.getZoom() >= 11 ? [...shown.values()] : []);   // heat only when zoomed in; further out the numbered circles tell the story
         if (moving) frame = requestAnimationFrame(step);
       };
       step(last + (instant ? 220 : 16));
@@ -773,8 +773,8 @@ function loadGoogleMap(key){
     const badge = $('#badge');
     const overlay = new google.maps.OverlayView();
 
-    const make = p => {
-      if (!p.bubble) return {p, ask:null, shape:lobes(p.id), v:0, target:0, x:0, y:0, r:0};
+    const ensureAsk = item => {
+      const p = item.p;
       const ask = Object.assign(document.createElement('button'), {type:'button', className:'ask'});
       ask.innerHTML = `<span class="on-air"><svg viewBox="0 0 22 18"><circle cx="11" cy="9" r="2.6" fill="currentColor" stroke="none"/><path d="M7 5a6 6 0 0 0 0 8m8-8a6 6 0 0 1 0 8M4 2a10 10 0 0 0 0 14M18 2a10 10 0 0 1 0 14"/></svg>LIVE</span>? <span>£${p.price}</span>`;
       const mark = p.ring ? DOORBELL : p.meet ? HEART : p.sale ? CAMERA : null;
@@ -786,24 +786,63 @@ function loadGoogleMap(key){
       ask.addEventListener('click', () => openSheet(p));
       google.maps.OverlayView.preventMapHitsFrom(ask);
       overlay.getPanes().floatPane.append(ask);
-      return {p, ask, shape:lobes(p.id), v:0, target:0, x:0, y:0, r:0};
+      item.ask = ask;
+      return ask;
     };
+    const make = p => ({p, ask:null, shape:lobes(p.id), v:0, target:0, x:0, y:0, r:0, px:0, py:0});
 
+    // numbered circles: bubbles within 46 screen pixels of each other merge, at every zoom level (never at the closest zoom)
+    const clusterEls = [];
+    const fmtN = n => n >= 1000 ? (n/1000).toFixed(n < 10000 ? 1 : 0).replace('.0', '') + 'k' : String(n);
+    const makeCluster = () => {
+      const el = Object.assign(document.createElement('button'), {type:'button', className:'cluster'});
+      el.addEventListener('click', () => { closeSheet(); map.setCenter({lat:+el.dataset.lat, lng:+el.dataset.lng}); map.setZoom(Math.min(17, map.getZoom() + 2)); });
+      google.maps.OverlayView.preventMapHitsFrom(el);
+      overlay.getPanes().floatPane.append(el); clusterEls.push(el);
+      return el;
+    };
     const paint = () => {
-      let top = null;
-      const view = map.getBounds();
+      const view = map.getBounds(), R = map.getZoom() >= 17 ? 0 : 46;
+      const active = [];
       shown.forEach(item => {
-        const {p, ask} = item, v = visible(p) ? heatAt(p, hour) : 0;
+        const v = visible(item.p) ? heatAt(item.p, hour) : 0;
         item.target = v;
-        if (ask) ask.classList.toggle('on', v > 0);
-        // keep the label away from the screen edges
-        const y = v ? overlay.getProjection().fromLatLngToContainerPixel(new google.maps.LatLng(p.lat, p.lng)).y : 0;
-        if (v && p.bubble && view && view.contains(p) && y > 210 && y < $('#gmap').clientHeight - 190){
-          const c = view.getCenter(), d = Math.hypot(p.lat - c.lat(), (p.lng - c.lng())*.62);
-          const score = v - d*60;
-          if (!top || score > top.score) top = {p, score};
+        if (item.p.bubble && v > 0) active.push(item); else if (item.ask) item.ask.classList.remove('on');
+      });
+      const cells = new Map(), groups = [];
+      active.forEach(it => {
+        let g = null;
+        if (R){
+          const gx = Math.floor(it.px / R), gy = Math.floor(it.py / R);
+          search: for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++){
+            for (const cg of cells.get((gx + dx) + ',' + (gy + dy)) || []) if (Math.hypot(cg.x - it.px, cg.y - it.py) < R){ g = cg; break search; }
+          }
+          if (!g){ g = {x:it.px, y:it.py, items:[], lat:0, lng:0, sx:0, sy:0}; const k = gx + ',' + gy; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(g); groups.push(g); }
+        } else { g = {x:it.px, y:it.py, items:[], lat:0, lng:0, sx:0, sy:0}; groups.push(g); }
+        g.items.push(it); g.lat += it.p.lat; g.lng += it.p.lng; g.sx += it.px; g.sy += it.py;
+      });
+      let top = null, used = 0;
+      groups.forEach(g => {
+        if (g.items.length === 1){
+          const item = g.items[0], p = item.p, ask = item.ask || ensureAsk(item);
+          Object.assign(ask.style, {left:item.px + 'px', top:item.py + 'px'});
+          ask.classList.add('on');
+          // keep the label away from the screen edges
+          const y = overlay.getProjection().fromLatLngToContainerPixel(new google.maps.LatLng(p.lat, p.lng)).y;
+          if (view && view.contains(p) && y > 210 && y < $('#gmap').clientHeight - 190){
+            const c = view.getCenter(), d = Math.hypot(p.lat - c.lat(), (p.lng - c.lng())*.62);
+            const score = item.target - d*60;
+            if (!top || score > top.score) top = {p, score};
+          }
+        } else {
+          const n = g.items.length, el = clusterEls[used++] || makeCluster(), size = n < 10 ? 44 : n < 100 ? 48 : n < 1000 ? 52 : 56;
+          g.items.forEach(i => { if (i.ask) i.ask.classList.remove('on'); });
+          el.textContent = fmtN(n); el.dataset.lat = g.lat / n; el.dataset.lng = g.lng / n;
+          el.setAttribute('aria-label', n + ' snitches here. Tap to zoom in');
+          Object.assign(el.style, {left:(g.sx / n) + 'px', top:(g.sy / n) + 'px', width:size + 'px', height:size + 'px', display:''});
         }
       });
+      for (let i = used; i < clusterEls.length; i++) clusterEls[i].style.display = 'none';
       animate();
       badge.hidden = !top;
       if (top){
@@ -828,14 +867,14 @@ function loadGoogleMap(key){
         if (!near){ if (item){ item.ask?.remove(); shown.delete(p.id); } return; }
         if (!item){ item = make(p); shown.set(p.id, item); }
         const c = px(p.lat, p.lng), r = Math.abs(px(p.lat + .0018*p.size, p.lng).y - c.y);
-        Object.assign(item, {x:(c.x-origin.x)/SCALE, y:(c.y-origin.y)/SCALE, r:r/SCALE});
+        Object.assign(item, {x:(c.x-origin.x)/SCALE, y:(c.y-origin.y)/SCALE, r:r/SCALE, px:c.x, py:c.y});
         if (item.ask) Object.assign(item.ask.style, {left:c.x+'px', top:c.y+'px'});
       });
       void $('#gmap').offsetWidth; // so new bubbles fade in
       paint();
     };
     overlay.onAdd = () => { overlay.getPanes().overlayLayer.append(canvas); overlay.getPanes().floatPane.append(badge); };
-    overlay.onRemove = () => { cancelAnimationFrame(frame); shown.forEach(i => i.ask?.remove()); shown.clear(); canvas.remove(); badge.remove(); };
+    overlay.onRemove = () => { cancelAnimationFrame(frame); shown.forEach(i => i.ask?.remove()); clusterEls.forEach(e => e.remove()); shown.clear(); canvas.remove(); badge.remove(); };
     overlay.setMap(map);
     map.addListener('idle', () => overlay.draw());
     refresh = paint;
@@ -893,8 +932,8 @@ function render(h, d = dayAgo){
   $('#time').style.setProperty('--p', (h/23*100) + '%');
   $('#time').setAttribute('aria-valuetext', live ? 'Live, ' + t : t);
   $('#timerTitle').textContent = live ? 'Live now' : dayWord + ' at ' + t;
-  $('#clockCap').textContent = live ? 'LIVE' : (d ? dayDate(d).toLocaleDateString([], {day:'numeric', month:'short'}) + ' ' : '') + t;
-  $('#clockCap').classList.toggle('live', live);
+  $('#liveTxt').textContent = live ? 'LIVE' : (d ? dayDate(d).toLocaleDateString([], {day:'numeric', month:'short'}) : 'Today') + ' ' + t;
+  $('#liveTag').classList.toggle('live', live);
   $('#liveBtn').hidden = live;
   $('#clockBtn').setAttribute('aria-label', 'Choose a time, currently ' + (live ? 'live' : dayWord + ' ' + t));
   $('#explore').classList.toggle('live-now', live);

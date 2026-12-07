@@ -9,10 +9,10 @@ document.head.append=n=>{if(!String(n.src).includes('maps.googleapis'))return ap
 class LL{constructor(a,b){this.a=a;this.b=b}lat(){return this.a}lng(){return this.b}}
 const Q=new URLSearchParams(location.search);
 let Z=+Q.get("z")||16, CLAT=+Q.get("lat")||51.513, CLNG=+Q.get("lng")||-0.1332; // ?lat=&lng= recentres the stand-in map
-let el;const W=()=>el.clientWidth,H=()=>el.clientHeight;
-const B=()=>({s:CLAT-H()*.000027/2,n:CLAT+H()*.000027/2,w:CLNG-W()*.000043/2,e:CLNG+W()*.000043/2});
-const px=p=>({x:(p.b-B().w)/.000043,y:(B().n-p.a)/.000027});
-window.google={maps:{LatLng:LL,Map:class{constructor(e){el=e;e.classList.add('gm-style');this.L=[]}addListener(n,f){if(n==="idle")this.L.push(f)}setZoom(z){Z=z}getZoom(){return Z}getCenter(){return new LL(CLAT,CLNG)}setCenter(c){CLAT=c.lat;CLNG=c.lng;setTimeout(()=>this.L.forEach(f=>f()),30)}setOptions(){}getBounds(){const b=B();return{getSouthWest:()=>new LL(b.s,b.w),getNorthEast:()=>new LL(b.n,b.e),getCenter:()=>new LL(CLAT,CLNG),contains:p=>p.lat>b.s&&p.lat<b.n&&p.lng>b.w&&p.lng<b.e}}},
+const K=()=>Math.pow(2,16-Z);let el;const W=()=>el.clientWidth,H=()=>el.clientHeight;
+const B=()=>({s:CLAT-H()*.000027*K()/2,n:CLAT+H()*.000027*K()/2,w:CLNG-W()*.000043*K()/2,e:CLNG+W()*.000043*K()/2});
+const px=p=>({x:(p.b-B().w)/(.000043*K()),y:(B().n-p.a)/(.000027*K())});
+window.google={maps:{LatLng:LL,Map:class{constructor(e){el=e;e.classList.add('gm-style');this.L=[]}addListener(n,f){if(n==="idle")this.L.push(f)}setZoom(z){Z=z;setTimeout(()=>this.L.forEach(f=>f()),30)}getZoom(){return Z}getCenter(){return new LL(CLAT,CLNG)}setCenter(c){CLAT=c.lat;CLNG=c.lng;setTimeout(()=>this.L.forEach(f=>f()),30)}setOptions(){}getBounds(){const b=B();return{getSouthWest:()=>new LL(b.s,b.w),getNorthEast:()=>new LL(b.n,b.e),getCenter:()=>new LL(CLAT,CLNG),contains:p=>p.lat>b.s&&p.lat<b.n&&p.lng>b.w&&p.lng<b.e}}},
 TransitLayer:class{setMap(){}},Polyline:class{setMap(){}},OverlayView:class{static preventMapHitsFrom(){}getPanes(){return{overlayLayer:el,floatPane:el}}getProjection(){return{fromLatLngToDivPixel:px,fromLatLngToContainerPixel:px}}setMap(){this.onAdd();this.draw()}}}};</script>`;
 const types = {".css":"text/css", ".js":"text/javascript", ".webp":"image/webp", ".html":"text/html; charset=utf-8", ".md":"text/plain"};
 http.createServer((q, r) => {
@@ -22,7 +22,7 @@ http.createServer((q, r) => {
   const file = require("path").join(dir, name);
   if (!file.startsWith(require("path").join(dir)) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { r.statusCode = 404; return r.end("not found"); }
   const ext = require("path").extname(file);
-  r.setHeader("content-type", types[ext] || "application/octet-stream");
+  r.setHeader("content-type", types[ext] || "application/octet-stream"); r.setHeader("cache-control", "no-store");
   if (name === "index.html") return r.end(fs.readFileSync(file, "utf8").replace("<script src=\"config.js\"></script>", stub));
   r.end(fs.readFileSync(file));
 }).listen(8766, "127.0.0.1");
