@@ -271,6 +271,65 @@ function heatAt(p, h, d = dayAgo){
   document.documentElement.style.setProperty('--grain', 'url(' + c2.toDataURL() + ')');
 }
 
+// the landing page's two heat blobs: noise bends each circle out of shape, and each slowly swells and shrinks.
+// Drawn at a quarter of the screen's size (the glow is soft, so it scales up cleanly)
+const landingGlow = (() => {
+  const page = $('#landing'), c = page.querySelector('.glow'), g = c.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)'), wide = matchMedia('(min-width: 900px)');
+  // colour from the centre (0) to the edge (1)
+  const ramp = Object.assign(document.createElement('canvas'), {width:256, height:1}).getContext('2d');
+  const grad = ramp.createLinearGradient(0, 0, 256, 0);
+  [[0,'#ffd24a'], [.22,'#ff9a2a'], [.4,'#d8453f'], [.65,'#7a2bb0'], [.85,'rgba(60,10,110,.35)'], [1,'rgba(60,10,110,0)']].forEach(s => grad.addColorStop(...s));
+  ramp.fillStyle = grad; ramp.fillRect(0, 0, 256, 1);
+  const lut = ramp.getImageData(0, 0, 256, 1).data;
+  const hash = (x, y) => {
+    let n = Math.imul(x, 0x27d4eb2d) ^ Math.imul(y, 0x165667b1);
+    n = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d);
+    return ((n ^ (n >>> 13)) >>> 0) / 4294967296;
+  };
+  const noise = (x, y) => {
+    const ix = Math.floor(x), iy = Math.floor(y), u = x - ix, v = y - iy, fx = u*u*(3 - 2*u), fy = v*v*(3 - 2*v);
+    const a = hash(ix, iy), b = hash(ix+1, iy), d = hash(ix, iy+1), e = hash(ix+1, iy+1);
+    return a + (b-a)*fx + (d-a)*fy + (a-b-d+e)*fx*fy;
+  };
+  const fbm = (x, y) => (noise(x, y)*4 + noise(x*2, y*2)*2 + noise(x*4, y*4)) / 7;
+  let frame = 0, last = 0;
+  function draw(ms){
+    const W = page.clientWidth, H = page.clientHeight, w = Math.ceil(W/4), h = Math.ceil(H/4);
+    if (!w || !h) return;
+    if (c.width !== w || c.height !== h){ c.width = w; c.height = h; }
+    const img = g.createImageData(w, h), t = ms/1000;
+    // [centre x, centre y, radius, seconds per pulse, noise seed], in screen pixels
+    const blobs = wide.matches ? [[W+60, 230, 290, 9, 3], [-50, 600, 260, 11, 41]] : [[W*1.18, 190, 230, 9, 3], [W*-.12, 560, 200, 11, 41]];
+    for (const [cx, cy, radius, period, seed] of blobs){
+      const R = radius * (1 + .18*Math.sin(t*2*Math.PI/period + seed)), reach = R*1.8, k = 1.4/radius, drift = t*.07;
+      for (let y = Math.max(0, Math.floor((cy-reach)/4)); y < Math.min(h, (cy+reach)/4); y++){
+        for (let x = Math.max(0, Math.floor((cx-reach)/4)); x < Math.min(w, (cx+reach)/4); x++){
+          const dx = x*4 - cx, dy = y*4 - cy;
+          const wx = fbm(dx*k + seed + drift, dy*k) - .5, wy = fbm(dx*k + 19, dy*k + seed - drift) - .5;
+          const d = Math.hypot(dx + wx*R*1.25, dy + wy*R*1.25) / R;
+          if (d >= 1) continue;
+          const i = (d*255 | 0) * 4, p = (y*w + x) * 4;
+          if (lut[i+3] <= img.data[p+3]) continue;
+          img.data[p] = lut[i]; img.data[p+1] = lut[i+1]; img.data[p+2] = lut[i+2]; img.data[p+3] = lut[i+3];
+        }
+      }
+    }
+    g.putImageData(img, 0, 0);
+  }
+  // about 30 frames a second, and only while the landing page is showing; one still frame with reduced motion
+  function loop(ms){
+    frame = 0;
+    if (!page.classList.contains('on')) return;
+    if (ms - last > 32){ last = ms; draw(ms); }
+    if (!still.matches) frame = requestAnimationFrame(loop);
+  }
+  const start = () => { if (!page.classList.contains('on')) return; draw(performance.now()); if (!frame) frame = requestAnimationFrame(loop); };
+  addEventListener('resize', start);
+  still.addEventListener('change', start);
+  return start;
+})();
+
 let hour = 23, dayAgo = 0, refresh = () => {}, goTo = null, setTransport = null, transportOn = false;
 let pendingFly = null, flyTo = (lat, lng, z) => { pendingFly = [lat, lng, z]; }, mapCentre = () => ({lat:CITIES[0].lat, lng:CITIES[0].lng}), redraw = () => {}, applyLook = () => {};
 let area = CITIES[0], replyTo = null, theMap = null;
@@ -1097,7 +1156,7 @@ function show(){
   $$('.screen').forEach(s => { s.inert = s.id !== id; });
   $('#accept').checked = seen;
   if (id === 'welcome') $('#welcome').scrollTop = 0;
-  if (id === 'landing'){ $('#landing').scrollTop = 0; paintLanding(); }
+  if (id === 'landing'){ $('#landing').scrollTop = 0; paintLanding(); landingGlow(); }
   $('#enterTxt').textContent = next === 'signin' ? 'I understand, sign up' : 'I understand, show the map';
   if (id === 'sub') renderSub(h);
   if (id === 'account') renderAccount();
