@@ -55,7 +55,7 @@ const BACKEND = (() => {
       const old = ok(await client.from('posts').select(POST + ',author').eq('status', 'open').gt('expires_at', new Date().toISOString()));
       return old.map(({ author, ...r }) => ({ ...r, mine:!!current && author === current.id }));
     },
-    createPost: async p => { await need(); const { data, error } = await client.from('posts').insert({ ...p, author:current.id }).select(POST).single(); if (error) throw error; return { ...data, mine:true }; },
+    createPost: async p => { await need(); const { data, error } = await client.from('posts').insert({ ...p, author:current.id }).select(p.path ? POST + ',path,street' : POST).single(); if (error) throw error; return { ...data, mine:true }; },
     updatePost: async (id, patch) => { await need(); const { data, error } = await client.from('posts').update(patch).eq('id', id).select(POST).single(); if (error) throw error; return data; },
     deletePost: async id => { await need(); const { error } = await client.from('posts').delete().eq('id', id); if (error) throw error; },
     report: async r => { await need(); const { error } = await client.from('reports').insert({ ...r, reporter:current.id }); if (error) throw error; },

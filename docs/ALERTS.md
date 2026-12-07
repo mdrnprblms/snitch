@@ -39,6 +39,5 @@ To stop all texts at once: update public.app_settings set sms_daily_cap = 0;
 
 ## Checking it works
 Set an alert area with one account, then post an "I want footage" request inside it from another.
-Brevo shows what it received under Transactional, Logs. If nothing arrives there, this shows what Supabase got back:
-
-    select status_code, content, created from net._http_response order by created desc limit 5;
+Brevo shows what it received under Transactional, Logs. If nothing arrives, run supabase/check-alerts.sql in the SQL
+editor: it shows each step and what Brevo replied.

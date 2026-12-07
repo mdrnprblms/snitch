@@ -184,6 +184,106 @@ create or replace function private.html_escape(t text) returns text language sql
 $$;
 revoke execute on function private.html_escape(text) from public, anon, authenticated;
 
+-- ---------- posts along a street ----------
+-- A post can cover up to 500 m of street instead of one spot: path is [[lat, lng], ...] and street an optional name.
+-- Run this file again if m10.sql or m10-risks.sql is ever re-run, as they reset what members may read and write.
+alter table public.posts add column if not exists path jsonb;
+alter table public.posts add column if not exists street text;
+grant insert (path, street) on public.posts to authenticated;
+grant select (path, street) on public.posts to authenticated;
+
+create or replace function public.check_post_path() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare i integer; n integer; pt jsonb; la double precision; ln double precision; prev_la double precision; prev_ln double precision;
+  clean jsonb := '[]'; total double precision := 0; walked double precision := 0; seg double precision; t double precision;
+begin
+  if new.path is null then new.street := null; return new; end if;
+  if jsonb_typeof(new.path) <> 'array' then raise exception 'bad_street'; end if;
+  n := jsonb_array_length(new.path);
+  if n < 2 or n > 30 then raise exception 'bad_street'; end if;
+  for i in 0 .. n - 1 loop
+    pt := new.path -> i;
+    if jsonb_typeof(pt) <> 'array' then raise exception 'bad_street'; end if;
+    if jsonb_array_length(pt) <> 2 or jsonb_typeof(pt -> 0) <> 'number' or jsonb_typeof(pt -> 1) <> 'number' then raise exception 'bad_street'; end if;
+    la := round((pt ->> 0)::numeric, 4); ln := round((pt ->> 1)::numeric, 4);   -- about 10 m
+    if la not between 49.5 and 61.5 or ln not between -9 and 2.5 then raise exception 'bad_street'; end if;
+    if i > 0 then total := total + private.metres(prev_la, prev_ln, la, ln); end if;
+    clean := clean || jsonb_build_array(jsonb_build_array(la, ln));
+    prev_la := la; prev_ln := ln;
+  end loop;
+  -- not so short that it pins down one building
+  if total < 45 or total > 530 then raise exception 'street_length'; end if;
+  new.path := clean;
+  new.street := nullif(left(trim(coalesce(new.street, '')), 60), '');
+  if new.street ~* '[<>@/:]|www\.' then raise exception 'bad_street'; end if;
+  -- the post's own point is half way along
+  for i in 1 .. n - 1 loop
+    prev_la := (clean -> (i - 1) ->> 0)::float8; prev_ln := (clean -> (i - 1) ->> 1)::float8;
+    la := (clean -> i ->> 0)::float8; ln := (clean -> i ->> 1)::float8;
+    seg := private.metres(prev_la, prev_ln, la, ln);
+    if walked + seg >= total / 2 and seg > 0 then
+      t := (total / 2 - walked) / seg;
+      new.lat := prev_la + (la - prev_la) * t; new.lng := prev_ln + (ln - prev_ln) * t;
+      exit;
+    end if;
+    walked := walked + seg;
+  end loop;
+  return new;
+end $$;
+drop trigger if exists posts_path on public.posts;
+create trigger posts_path before insert on public.posts for each row execute function public.check_post_path();
+
+-- a street name is the poster's own words too, so it gets the same automatic check as a title
+create or replace function public.flag_street() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if public.identifying(new.street) is not null
+     and not exists (select 1 from public.reports where auto and status = 'open' and post_id = new.id and reply_id is null) then
+    insert into public.reports (auto, post_id, reported_user, reason, details, snapshot)
+    values (true, new.id, new.author, 'naming', 'Automatic check: street name looks like ' || public.identifying(new.street), new.street);
+  end if;
+  return null;
+end $$;
+drop trigger if exists posts_street_flag on public.posts;
+create trigger posts_street_flag after insert on public.posts for each row when (new.street is not null) execute function public.flag_street();
+
+-- how far a place is from a post: from its spot, or from the nearest part of its street
+create or replace function private.reach(a_lat double precision, a_lng double precision, p_lat double precision, p_lng double precision, path jsonb)
+returns double precision language sql immutable as $$
+  select case when path is null then private.metres(a_lat, a_lng, p_lat, p_lng) else (
+    select min(sqrt(power(sx + t * dx, 2) + power(sy + t * dy, 2))) from (
+      select sx, sy, dx, dy, case when dx * dx + dy * dy = 0 then 0 else greatest(0, least(1, -(sx * dx + sy * dy) / (dx * dx + dy * dy))) end as t
+        from (select sx, sy, ex - sx as dx, ey - sy as dy from (
+          select ((s.value ->> 1)::float8 - a_lng) * 111320 * cos(radians(a_lat)) as sx, ((s.value ->> 0)::float8 - a_lat) * 111320 as sy,
+                 ((e.value ->> 1)::float8 - a_lng) * 111320 * cos(radians(a_lat)) as ex, ((e.value ->> 0)::float8 - a_lat) * 111320 as ey
+            from jsonb_array_elements(path) with ordinality s
+            join jsonb_array_elements(path) with ordinality e on e.ordinality = s.ordinality + 1
+        ) ends) segments
+    ) closest
+  ) end
+$$;
+revoke execute on function private.reach(double precision, double precision, double precision, double precision, jsonb) from public, anon, authenticated;
+
+create or replace function public.map_posts() returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); staff boolean;
+begin
+  if me is null then raise exception 'not_allowed'; end if;
+  perform pg_advisory_xact_lock(hashtext(me::text || 'map'));
+  delete from public.rate_events where user_id = me and kind = 'map' and at < now() - interval '1 hour';
+  if (select count(*) from public.rate_events where user_id = me and kind = 'map') >= 200 then raise exception 'rate_limited'; end if;
+  insert into public.rate_events (user_id, kind) values (me, 'map');
+  staff := public.is_moderator();
+  return coalesce((select jsonb_agg(to_jsonb(x) - 'created_at' order by x.created_at desc) from (
+      select p.id, p.kind, p.category, p.title, p.price_pence, p.lat, p.lng, p.path, p.street, p.happened_at, p.expires_at, p.status, p.created_at,
+             p.author = me as mine
+        from public.posts p
+       where p.status = 'open' and p.expires_at > now() and (p.author = me or staff or not public.blocked_with(p.author))
+       order by p.created_at desc limit 1000) x), '[]'::jsonb);
+end $$;
+revoke execute on function public.map_posts() from public, anon;
+grant execute on function public.map_posts() to authenticated;
+
 -- ---------- alert areas ----------
 create table if not exists public.alert_areas (
   id uuid primary key default gen_random_uuid(),
@@ -239,12 +339,12 @@ begin
   link := 'https://imgoingtosnit.ch/?post=' || p.id;
   for r in
     select * from (
-      select distinct on (x.user_id) x.user_id, x.label, round(private.metres(x.lat, x.lng, p.lat, p.lng))::int as distance
+      select distinct on (x.user_id) x.user_id, x.label, round(private.reach(x.lat, x.lng, p.lat, p.lng, p.path))::int as distance
         from public.alert_areas x join public.profiles pr on pr.id = x.user_id
        where x.user_id <> p.author and not pr.banned and private.is_in(x.user_id)
-         and private.metres(x.lat, x.lng, p.lat, p.lng) <= x.radius_m
+         and private.reach(x.lat, x.lng, p.lat, p.lng, p.path) <= x.radius_m
          and not exists (select 1 from public.blocks b where (b.blocker = x.user_id and b.blocked = p.author) or (b.blocker = p.author and b.blocked = x.user_id))
-       order by x.user_id, private.metres(x.lat, x.lng, p.lat, p.lng)
+       order by x.user_id, private.reach(x.lat, x.lng, p.lat, p.lng, p.path)
     ) near_by order by distance limit 200
   loop
     -- no more than 20 alerts a day, and no more than 3 caused by the same person. Counted where deleting a post or

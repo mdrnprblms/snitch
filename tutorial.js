@@ -12,7 +12,7 @@ const markSetup = () => { store.prefs.alertSetup = true; persist(); };
 const wantsSetup = () => BACKEND.mode === 'supabase' && !store.prefs.alertSetup && !TUTORIAL.later && !pendingArea() && !pendingRequest() && !new URLSearchParams(location.search).has('spot');
 
 async function startSetup(){
-  if (TUTORIAL.starting || ALERTS.picking || location.hash !== '#explore' || !wantsSetup()) return;
+  if (TUTORIAL.starting || ALERTS.picking || (typeof STREET !== 'undefined' && STREET.picking) || location.hash !== '#explore' || !wantsSetup()) return;
   TUTORIAL.starting = true;
   try {
     await BACKEND.ready;

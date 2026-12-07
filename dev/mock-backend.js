@@ -27,7 +27,7 @@ const BACKEND = (() => {
     // alerts and the pilot: just enough to try the screens. Nothing is sent
     myAlerts:() => run(d => {
       const x = d.alert || (d.alert = {}), a = x[me()] || (x[me()] = {areas:[], email:true, sms:false, phone:null, pending:false, seen:[]});
-      const far = (p, r) => 111320 * Math.hypot(p.lat - r.lat, (p.lng - r.lng) * .62);
+      const far = (p, r) => Math.min(...(p.path || [[p.lat, p.lng]]).map(([lat, lng]) => 111320 * Math.hypot(lat - r.lat, (lng - r.lng) * .62)));
       const recent = d.posts.filter(p => p.kind === 'ask' && p.status === 'open' && p.author !== me()).map(p => { const r = a.areas.find(v => far(p, v) <= v.radius_m);
         return r && {id:p.id, post_id:p.id, label:r.label, distance_m:Math.round(far(p, r)), seen:a.seen.includes(p.id), category:p.category, title:p.title, lat:p.lat, lng:p.lng, happened_at:p.happened_at}; }).filter(Boolean);
       return {...a, recent, email_ready:true, sms_ready:true, can_text:true};

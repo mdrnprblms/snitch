@@ -30,6 +30,7 @@ try {
     -- stand-ins for Supabase's vault and for pg_net: nothing leaves the browser, requests are just written down
     create schema vault; create table vault.decrypted_secrets (name text, decrypted_secret text);
     create schema net; create table net.sent (n serial, url text, body jsonb, headers jsonb);
+    create table net._http_response (id serial, status_code int, content text, error_msg text, created timestamptz default now());
     create function net.http_post(url text, body jsonb default '{}', params jsonb default '{}', headers jsonb default '{}', timeout_milliseconds int default 5000)
       returns bigint language sql as $f$ insert into net.sent (url, body, headers) values (url, body, headers) returning n::bigint $f$;`);
   for (const f of ['schema.sql', 'm4.sql', 'm5.sql', 'm6.sql', 'm7.sql', 'm10.sql', 'm10-risks.sql', 'm11.sql']) { await db.exec(await sql(f)); check('runs: ' + f, true); }
@@ -570,6 +571,33 @@ try {
     await refused('a crime cannot be in the future', F, at('Bike will be taken', 'ask', '3 days', 'bike_theft', "'1234567/26'"), 'future_crime');
     const ch = (await allowed('anyone can ask whether emails and texts are switched on', null, 'select public.alert_channels() as r')).rows[0];
     check('and learns only that', ch && Object.keys(ch.r).sort().join() === 'email,sms');
+  }
+  { // ---------- posts along a street ----------
+    const S = 'f9999999-0000-0000-0000-000000000001', W = 'f9999999-0000-0000-0000-000000000002', Q = 'f9999999-0000-0000-0000-000000000003';
+    await db.exec(`reset role; insert into auth.users (id, email) values ('${S}', 'st-s@example.test'), ('${W}', 'st-w@example.test'), ('${Q}', 'st-q@example.test');
+      update public.profiles set terms_version = public.terms_version() where id in ('${S}', '${W}', '${Q}')`);
+    // a street running east for about 480 m; W watches 200 m around its far end, Q 200 m around a place 450 m north of it
+    const line = '[[52.2000, -1.5000], [52.2000, -1.4930]]';
+    await allowed('watch the far end of a street', W, "select public.save_area(null, 'End', 52.2010, -1.4930, 200)");
+    await allowed('watch somewhere off it', Q, "select public.save_area(null, 'Off', 52.2040, -1.4965, 200)");
+    const ask = (title, path, street = 'null') => `insert into public.posts (author, kind, category, title, lat, lng, path, street)
+      values ('${S}', 'ask', 'other', '${title}', 52.2, -1.5, '${path}', ${street}) returning lat, lng, path, street`;
+    const made = (await allowed('a request can cover a street', S, ask('Anyone on this road', line, "'Mill Road'"))).rows[0];
+    check('its point is half way along', made && Math.abs(made.lng - -1.4965) < .0011 && made.street === 'Mill Road');
+    const got = async who => (await allowed('read alerts', who, 'select public.my_alerts() as r')).rows[0].r.recent;
+    const w = await got(W);
+    check('someone whose circle touches only one end is told', w.length === 1 && w[0].distance_m > 90 && w[0].distance_m < 140);
+    check('someone off the street is not', (await got(Q)).length === 0);
+    const map = (await allowed('the map sends the street', W, 'select public.map_posts() as r')).rows[0].r.find(p => p.title === 'Anyone on this road');
+    check('with its shape and name', map && map.path.length === 2 && map.street === 'Mill Road');
+    await refused('no more than 500 m', S, ask('Too long a road', '[[52.2, -1.50], [52.2, -1.48]]'), 'street_length');
+    await refused('not so short it marks one door', S, ask('One doorway', '[[52.2, -1.5000], [52.2, -1.4999]]'), 'street_length');
+    await refused('a street is a list of places', S, ask('Nonsense', '[1, 2]'), 'bad_street');
+    await refused('no links in the name', S, ask('Linked road', line, "'www.example.com'"), 'bad_street');
+    await refused('a street cannot be moved afterwards', S, "update public.posts set path = null where title = 'Anyone on this road'", 'permission denied');
+    await db.exec('reset role');
+    const rows = (await db.query(await sql('check-alerts.sql'))).rows;
+    check('the email check runs', rows.length === 7);
   }
 } catch (e) { check('test run', false, e.message); }
 

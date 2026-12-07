@@ -181,6 +181,14 @@
     <button class="ghost block" id="areaRemove" type="button" hidden>Remove this area</button>
     <div class="duo" id="areaMore" hidden><button class="ghost" id="areaLater" type="button">Not now</button><button class="ghost" id="areaHave" type="button">I have an account</button></div>
   </div>
+  <div class="abs sheet" id="streetSheet" role="dialog" aria-labelledby="streetTitle" tabindex="-1" hidden>
+    <button class="abs round shut" id="streetShut" aria-label="Cancel"><svg class="i" aria-hidden="true"><use href="#x"/></svg></button>
+    <p class="kind">Street</p>
+    <h2 id="streetTitle">Trace the street</h2>
+    <p class="s">Tap one end, then the other. Add a tap at each bend. <b id="streetLen" aria-live="polite">0 m of 500 m</b></p>
+    <button class="go" id="streetUse" type="button">Use this street</button>
+    <button class="ghost block" id="streetUndo" type="button">Undo last tap</button>
+  </div>
   <div class="abs badge" id="badge" hidden>High interest</div>
   <button class="abs fab add" data-go="submit" aria-label="Submit a snitch"><svg class="shape" viewBox="0 0 62 57" aria-hidden="true"><path transform="matrix(-1 0 0 1 62 0)" d="M16 0H46C55 0 62 7 62 16V34C62 43 55 50 46 50H16L2 56.6Q0 57.4 0 55V16C0 7 7 0 16 0Z"/></svg><svg class="i"><use href="#plus"/></svg></button>
   <button class="abs fab clockfab" id="clockBtn" aria-label="Choose a time" aria-haspopup="dialog" aria-expanded="false"><svg class="i"><use href="#clk"/></svg></button>
@@ -213,7 +221,7 @@
     </div>
     <div class="fields">
       <label class="field wide">What happened<select id="postCat" aria-label="What happened">
-        <option value="bike_theft">Bike theft</option><option value="hit_and_run">Hit and run</option><option value="car_damage">Car damage</option><option value="lost_property">Lost property</option><option value="other">Other</option>
+        <option value="bike_theft">Bike theft</option><option value="hit_and_run">Hit and run</option><option value="car_damage">Car damage</option><option value="lost_property">Lost property</option><option value="other" selected>Other</option>
       </select></label>
       <label class="field wide">Title<input id="postTitle" maxlength="60" placeholder="What happened, or what do you need?"></label>
       <label class="field" id="priceField">Tip (£), coming soon<input id="postPrice" type="number" min="1" max="500" value="10" inputmode="numeric"></label>
@@ -222,7 +230,18 @@
     <p class="s" id="policeNote">Report a crime to the police first. Footage of a crime is only shared once the police have been told, with the reference number above.</p>
     <label class="check" id="crimeSwearRow"><input type="checkbox" id="crimeSwear"><span id="crimeSwearText"></span></label>
   </div>
-  <button class="card place" data-cities><svg class="i" aria-hidden="true"><use href="#pin"/></svg><span class="grow"><span class="s">Pinned where the map is centred</span><b class="t areaName">London</b></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
+  <div class="card" id="whereCard" hidden>
+    <div class="seg" role="group" aria-label="Where">
+      <button type="button" data-where="spot" aria-pressed="true">One spot</button>
+      <button type="button" data-where="street" aria-pressed="false">Along a street</button>
+    </div>
+    <div id="streetBox" hidden>
+      <p class="s">Mark up to 500 m of street. Anyone whose alert area touches any part of it is told.</p>
+      <button type="button" class="row" id="traceBtn">Trace it on the map</button>
+      <div class="fields"><label class="field wide">Street name, optional<input id="streetName" maxlength="60" autocomplete="off"></label></div>
+    </div>
+  </div>
+  <button class="card place" id="spotCard" data-cities><svg class="i" aria-hidden="true"><use href="#pin"/></svg><span class="grow"><span class="s">Pinned where the map is centred</span><b class="t areaName">London</b></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <div class="foot">
     <p>A little context. A whole different perspective.</p>
     <button class="cta" id="shareBtn">Share snitch<svg class="i" aria-hidden="true"><use href="#arrow"/></svg></button>
@@ -311,5 +330,6 @@
 <script src="alerts.js"></script>
 <script src="pilot.js"></script>
 <script src="tutorial.js"></script>
+<script src="street.js"></script>
 </body>
 </html>

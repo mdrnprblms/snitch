@@ -225,8 +225,8 @@ const kindOf = p => p.ring ? 'Ring doorbell' : p.meet ? 'Meet cute' : p.free ? (
 // which bubbles the filter chips and settings let through
 let filter = 'all';
 const visible = p => {
-  if (p.gone) return false;
-  const q = p.sid != null ? SPOTS[p.sid] : p;
+  if (p.gone || (p.of && p.of.gone)) return false;
+  const q = p.of || (p.sid != null ? SPOTS[p.sid] : p);   // heat along a street follows its bubble
   if (store.prefs.noring && q.ring) return false;
   return filter === 'all' || (filter === 'ring' ? !!q.ring : filter === 'free' ? !!q.free : filter === 'sale' ? q.sale && !q.free : !q.sale && !q.free);
 };
@@ -488,7 +488,7 @@ function openSheet(p){
   const time = String(hour).padStart(2,'0') + ':' + String((p.id * 17) % 60).padStart(2,'0'), when = dayAgo ? fmtDay(dayAgo) : 'today';
   $('#sheetMeta').textContent = p.meet ? 'Posted ' + when + ' at ' + time + ' · Free to reply' : p.free ? (p.sale ? 'Filmed ' : 'Asked ') + when + ' at ' + time + ' · Free' : (p.sale ? 'Filmed ' : 'Asked ') + when + ' at ' + time + ' · ' + (p.sale ? 'Tip ' : 'Reward ') + '£' + p.price + ' (coming soon)';
   if (!p.real && !p.meet && w.tone && hour === 23 && !dayAgo) $('#sheetMeta').textContent = (w.dir === 'next' ? 'For ' : p.sale ? 'Filmed ' : 'Asked ') + fmtStamp(at) + ' · ' + (p.free ? 'Free' : (p.sale ? 'Tip ' : 'Reward ') + '£' + p.price + ' (coming soon)');
-  if (p.real) $('#sheetMeta').textContent = (p.sale ? 'Filmed ' : 'For ') + fmtStamp(p.at) + ' · ' + (p.free ? 'Free' : (p.sale ? 'Tip ' : 'Reward ') + '£' + p.price + ' (coming soon)') + ' · Expires ' + p.exp.toLocaleDateString([], {day:'numeric', month:'short'}) + ' · Location approximate';
+  if (p.real) $('#sheetMeta').textContent = (p.sale ? 'Filmed ' : 'For ') + fmtStamp(p.at) + ' · ' + (p.free ? 'Free' : (p.sale ? 'Tip ' : 'Reward ') + '£' + p.price + ' (coming soon)') + ' · Expires ' + p.exp.toLocaleDateString([], {day:'numeric', month:'short'}) + (p.path ? ' · Covers ' + Math.min(500, Math.round(pathLength(p.path))) + ' m of street' : ' · Location approximate');
   if (p.broad) $('#sheetMeta').textContent += ' · Location approximate';
   $('#sheetGo').textContent = p.meet ? 'Reply with a selfie' : p.free ? (p.sale ? 'Get this snitch for free' : 'Send a snitch, no reward') : p.sale ? 'Tip £' + p.price + (p.ring ? ' for this footage' : ' for this snitch') : (p.ring ? 'Send Ring footage for a £' : 'Send a snitch for a £') + p.price + ' tip';
   const done = store.done.includes(p.id);
@@ -747,19 +747,46 @@ function syncWhen(){
 }
 function renderSubmit(){
   $('#postCard').hidden = !!replyTo;
+  $('#whereCard').hidden = !!replyTo || BACKEND.mode !== 'supabase';
   $('#replyBanner').hidden = !replyTo;
   if (replyTo){
     $('#replyBanner').textContent = 'Answering: ' + replyTo.story[0];
     $('#replyBanner').append(mk('small', '', replyTo.price ? money(replyTo.price) + ' tip, coming soon: no money moves' : 'No reward, a free favour'));
   }
 }
+// ---------- posts along a street (traced in street.js) ----------
+const STREET = {on:false, picking:false, points:[], path:null, line:null, hooked:false, ids:0};
+const STREET_MIN = 50, STREET_MAX = 500;   // metres
+const metresBetween = (a, b) => 111320 * Math.hypot(b[0] - a[0], (b[1] - a[1]) * Math.cos(a[0] * Math.PI / 180));
+const pathLength = pts => pts.slice(1).reduce((n, p, i) => n + metresBetween(pts[i], p), 0);
+// the place a given distance along the line
+function pathPoint(pts, d){
+  for (let i = 1; i < pts.length; i++){
+    const a = pts[i - 1], b = pts[i], seg = metresBetween(a, b);
+    if (d <= seg) return seg ? [a[0] + (b[0] - a[0]) * d / seg, a[1] + (b[1] - a[1]) * d / seg] : a;
+    d -= seg;
+  }
+  return pts[pts.length - 1];
+}
+const pathMiddle = pts => pathPoint(pts, pathLength(pts) / 2);
+// soft heat all the way along a street post, drawn like any other spot. The bubble sits half way
+function streetHeat(p){
+  if (!p.path) return [];
+  const len = pathLength(p.path), n = Math.max(2, Math.round(len / 45));
+  return Array.from({length:n + 1}, (_, k) => {
+    const [lat, lng] = pathPoint(p.path, len * k / n);
+    return {id:500000 + ++STREET.ids, lat, lng, of:p, bubble:false, real:true, at:p.at, exp:p.exp, size:.45, fall:.85, chance:1, curve:p.curve, rolls:p.rolls};
+  });
+}
+
 // real posts from the database (only when signed in): one spot per post, ids kept above the demo ids
 const realSpot = r => {
-  const own = !!r.mine;
-  return {id:1000000 + parseInt(r.id.slice(0, 13).replace('-', ''), 16), uid:r.id, lat:r.lat, lng:r.lng, bubble:true, real:true, own, size:.6, chance:1, curve:NIGHT, rolls:Array(24).fill(0),
+  const own = !!r.mine, path = r.path || null, mid = path ? pathMiddle(path) : [r.lat, r.lng];
+  return {path, street:r.street || null, id:1000000 + parseInt(r.id.slice(0, 13).replace('-', ''), 16), uid:r.id, lat:mid[0], lng:mid[1], bubble:true, real:true, own, size:.6, chance:1, curve:NIGHT, rolls:Array(24).fill(0),
     sale:r.kind !== 'ask', free:r.kind === 'free', gift:r.kind === 'free', price:Math.round(r.price_pence / 100), at:new Date(r.happened_at), exp:new Date(r.expires_at),
-    story:[r.title, CATS[r.category] + (own ? ' · Your post' : '')]};
+    story:[r.title, CATS[r.category] + (path ? ' · Along ' + (r.street || 'a street') : '') + (own ? ' · Your post' : '')]};
 };
+const placeSpot = p => SPOTS.push(p, ...streetHeat(p));
 const friendly = e => {
   const m = String((e && e.message) || e);
   if (/terms_needed/.test(m)){ recordTerms(); return 'Accept the rules and Terms of use, then try again'; }
@@ -770,6 +797,9 @@ const friendly = e => {
     : /duplicate_post/.test(m) ? 'You already have a post with that title'
     : /posts_title_check/.test(m) ? 'Titles need 3 to 60 characters'
     : /future_crime/.test(m) ? 'A crime report must be about something that has already happened'
+    : /street_length/.test(m) ? 'Mark between 50 and 500 m of street'
+    : /bad_street/.test(m) ? 'That street name or line will not work. Try again'
+    : /column.*(path|street)|(path|street).*column/.test(m) ? 'Street posts are not set up in the database yet'
     : /post_time/.test(m) ? 'Choose a date from the last five years to the next 90 days'
     : /posts_lat_check|posts_lng_check/.test(m) ? 'Posts must be in the UK'
     : /row-level security|permission denied/.test(m) ? (typeof MOD !== 'undefined' && MOD.status.banned ? 'Your account is banned. See Account notices' : 'You cannot do that right now')
@@ -806,13 +836,13 @@ BACKEND.ready.then(() => { if (agreed || (() => { try { return sessionStorage.ge
 // real posts onto the map, once each
 function addReal(rows){
   const have = new Set(SPOTS.filter(p => p.real && !p.gone).map(p => p.uid));
-  rows.forEach(r => { if (!have.has(r.id)) SPOTS.push(realSpot(r)); });
+  rows.forEach(r => { if (!have.has(r.id)) placeSpot(realSpot(r)); });
   refresh(); redraw();
 }
 // after blocking or removing something: ask again, and take off the map whatever is no longer sent
 async function reloadPosts(){
   const rows = await BACKEND.listPosts(), keep = new Set(rows.map(r => r.id));
-  SPOTS.forEach(p => { if (p.real && !keep.has(p.uid)) p.gone = true; });
+  SPOTS.forEach(p => { if (p.real && !p.of && !keep.has(p.uid)) p.gone = true; });
   refresh(); redraw();
 }
 BACKEND.ready.then(async () => {
@@ -860,11 +890,15 @@ $('#shareBtn').addEventListener('click', () => {
     if (ahead > AHEAD_DAYS * 864e5){ toast('Choose a date within the next 90 days'); return; }
     if (ahead > 0 && crime){ toast('A crime report must be about something that has already happened'); return; }
     if (!checkIdentifying(title)) return;
-    const c0 = mapCentre(), btn = $('#shareBtn'); btn.disabled = true;
-    BACKEND.createPost({kind:postKind, category:cat, title, price_pence:price * 100, lat:c0.lat, lng:c0.lng, happened_at:when.toISOString(), crime_ref:crime ? ref : null})
+    if (STREET.on && !STREET.path){ toast('Trace the street on the map first'); $('#traceBtn').focus(); return; }
+    const name = $('#streetName').value.trim();
+    if (STREET.on && name && !checkIdentifying(name)) return;
+    const along = STREET.on ? {path:STREET.path, street:name || null} : {};
+    const mid = STREET.on && pathMiddle(STREET.path), c0 = mid ? {lat:mid[0], lng:mid[1]} : mapCentre(), btn = $('#shareBtn'); btn.disabled = true;
+    BACKEND.createPost({kind:postKind, category:cat, title, price_pence:price * 100, lat:c0.lat, lng:c0.lng, happened_at:when.toISOString(), crime_ref:crime ? ref : null, ...along})
       .then(r => {
-        const p = realSpot(r); SPOTS.push(p); $('#postTitle').value = ''; $('#crimeRef').value = ''; $('#crimeSwear').checked = false;
-        logAct('Posted: ' + title, 0); redraw(); toast('Posted. Your location is rounded to about 100 m');
+        const p = realSpot(r); placeSpot(p); resetStreet(); $('#postTitle').value = ''; $('#postCat').value = 'other'; $('#postCat').dispatchEvent(new Event('change')); $('#crimeRef').value = ''; $('#crimeSwear').checked = false;
+        logAct('Posted: ' + title, 0); redraw(); toast(p.path ? 'Posted along the street' : 'Posted. Your location is rounded to about 100 m');
         openSpotOnMap(p, 23, 0);   // the live view shows every open post, past or coming up
       }).catch(e => toast(friendly(e))).finally(() => { btn.disabled = false; });
     return;
