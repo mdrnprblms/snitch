@@ -47,13 +47,13 @@ function pilotRender(kind, body){
   const head = t => body.append(mk('h2', 'part', t));
   $('#subTitle').textContent = {invite:'Invite code', feedback:'Feedback and help', pilot:'Pilot'}[kind];
   $('#subClose').dataset.go = kind === 'pilot' ? 'moderate' : 'account';
-  if (!BACKEND.user()){ note('Sign in first.'); body.append(act('SIGN IN', 'cta', () => location.hash = 'signin')); return true; }
+  if (!BACKEND.user()){ note('Sign in first.'); body.append(act('Sign in', 'cta', () => location.hash = 'signin')); return true; }
 
   if (kind === 'invite'){
     note('SNITCH is being tried out with a small group first. Enter the code you were given to post, reply and set alerts.');
     const [f, i] = field('Invite code', 12);
     i.autocapitalize = 'characters'; i.autocomplete = 'off';
-    body.append(f, act('JOIN', 'cta', () => BACKEND.redeemInvite(i.value)
+    body.append(f, act('Join', 'cta', () => BACKEND.redeemInvite(i.value)
       .then(ok => { if (!ok) return toast('That code does not work. Check it and try again'); toast('You are in'); i.blur(); location.hash = 'explore'; return refreshPilot().then(() => { if (typeof applyPendingArea === 'function') applyPendingArea(); }); })
       .catch(e => toast(pilotError(e)))));
     return true;
@@ -62,7 +62,7 @@ function pilotRender(kind, body){
   if (kind === 'feedback'){
     note('Tell us what is broken, confusing or missing, or ask for help. A moderator reads it and may reply to your email address. To report a post or person, use its Report button instead. If anyone is in danger, call 999.');
     const [f, i] = field('Your message', 1000, 6);
-    const send = act('SEND', 'cta', () => {
+    const send = act('Send', 'cta', () => {
       if (i.value.trim().length < 3) return toast('Write a few words first');
       send.disabled = true;
       BACKEND.sendFeedback(i.value.trim()).then(() => { toast('Sent. Thank you'); i.blur(); location.hash = 'account'; })
@@ -96,7 +96,7 @@ function pilotRender(kind, body){
   [1, 5, 20, 100].forEach(n => { const o = mk('option', '', String(n)); o.value = n; pick.append(o); });
   uses.append(pick);
   const [nf, name] = field('Who it is for (only moderators see this)', 60);
-  body.append(uses, nf, act('MAKE A CODE', 'cta', () => BACKEND.modCreateInvite(+pick.value, name.value.trim() || null)
+  body.append(uses, nf, act('Make a code', 'cta', () => BACKEND.modCreateInvite(+pick.value, name.value.trim() || null)
     .then(code => { PILOT.newCode = code; name.blur(); return loadPilot(); }).catch(e => toast(pilotError(e)))));
   f.invites.forEach(v => {
     const card = mk('article', 'case');

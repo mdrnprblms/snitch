@@ -19,7 +19,7 @@ function dataRender(kind, body){
   if (BACKEND.user()){
     head('Download');
     note('A file with your account, posts, conversations, alert areas, feedback, reports and warnings. Footage is not in it, because SNITCH never has it.');
-    const get = act('DOWNLOAD MY DATA', 'cta', () => {
+    const get = act('Download my data', 'cta', () => {
       get.disabled = true;
       BACKEND.exportData().then(data => {
         let device = null; try { device = JSON.parse(localStorage.getItem('snitchState')); } catch (e) {}
@@ -43,10 +43,10 @@ function dataRender(kind, body){
     head('Delete your account');
     note('This removes your sign-in, posts, conversations, messages, alert areas and phone number for good, including for the people you were talking to. It cannot be undone.');
     note('Kept: reports (up to 12 months), the moderators’ log and, if the account is banned, warned or reported, a scrambled copy of your email address so that still applies (up to 24 months). A scrambled copy is also kept with your recent activity counts for about two days.');
-    const [f, i] = field('Type DELETE to confirm', 6);
+    const [f, i] = field('Type delete to confirm', 6);
     i.autocapitalize = 'characters'; i.autocomplete = 'off';
     const go = act('Delete my account', 'row danger', () => {
-      if (i.value.trim() !== 'DELETE') return toast('Type DELETE, in capitals, to confirm');
+      if (i.value.trim().toLowerCase() !== 'delete') return toast('Type delete to confirm');
       go.disabled = true;
       BACKEND.deleteAccount().then(clearDevice).then(() => { toast('Your account has been deleted'); setTimeout(restart, 1500); })
         .catch(e => { toast(failed(e)); go.disabled = false; });

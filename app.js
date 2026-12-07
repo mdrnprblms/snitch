@@ -251,7 +251,7 @@ function realHeat(p, h, d){
 // past is blue and the future green, deeper the further away. Within three hours counts as now
 function whenLook(at){
   const ms = at - Date.now(), a = Math.abs(ms), hr = 36e5, day = 864e5;
-  if (a <= 3 * hr) return {tone:'', dir:'', level:0, label:'LIVE'};
+  if (a <= 3 * hr) return {tone:'', dir:'', level:0, label:'Live'};
   const dir = ms < 0 ? 'past' : 'next', level = a <= 2 * day ? 1 : a <= 14 * day ? 2 : 3;
   const n = a < 2 * day ? Math.round(a / hr) + 'h' : a < 14 * day ? Math.round(a / day) + 'd' : a < 70 * day ? Math.round(a / (7 * day)) + 'w' : a < 730 * day ? Math.round(a / (30.4 * day)) + 'mo' : Math.round(a / (365 * day)) + 'y';
   return {tone:dir + level, dir, level, label:ms < 0 ? n + ' ago' : 'in ' + n};
@@ -478,7 +478,7 @@ const CAMERA = new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/20
 let openSpot = null, opener = null;
 function openSheet(p){
   openSpot = p;
-  $('#sheetKind').textContent = (p.ring ? 'RING DOORBELL · ' : '') + (p.meet ? 'MEET CUTE · FREE' : p.free ? (p.sale ? 'FREE FOOTAGE' : 'FREE FAVOUR') : p.sale ? 'HAS FOOTAGE' : 'SNITCH WANTED');
+  $('#sheetKind').textContent = (p.ring ? 'Ring doorbell · ' : '') + (p.meet ? 'Meet cute · Free' : p.free ? (p.sale ? 'Free footage' : 'Free favour') : p.sale ? 'Has footage' : 'Snitch wanted');
   $('#sheetTitle').textContent = p.story[0];
   $('#sheetText').textContent = p.story[1];
   const at = timeOf(p), w = whenLook(at), tag = $('#sheetLive');
@@ -655,13 +655,13 @@ function renderSub(kind){
     if (BACKEND.mode === 'local') note('Accounts are not connected yet. In this demo everything stays in your browser.');
     else if (u){
       note('Signed in as ' + u.email + '.');
-      const o = mk('button', 'cta', 'SIGN OUT'); o.type = 'button';
+      const o = mk('button', 'cta', 'Sign out'); o.type = 'button';
       o.addEventListener('click', () => BACKEND.signOut().then(() => { toast('Signed out'); renderSub('signin'); }).catch(e => toast(e.message)));
       body.append(o);
     } else {
       note('Enter your email and we will send you a one-time sign-in link. No password needed. The same link creates your account if you are new. You must be 18 or over.');
       const f = mk('label', 'field wide', 'Email'); const i = mk('input'); i.type = 'email'; i.autocomplete = 'email'; i.placeholder = 'you@example.com'; f.append(i);
-      const b = mk('button', 'cta', 'EMAIL ME A LINK'); b.type = 'button';
+      const b = mk('button', 'cta', 'Email me a link'); b.type = 'button';
       b.addEventListener('click', () => {
         if (!i.checkValidity() || !i.value) return toast('Enter a valid email address');
         BACKEND.signIn(i.value.trim()).then(() => toast('Check your email for the sign-in link')).catch(e => toast(e.message));
@@ -781,7 +781,7 @@ function ownRow(p){
   const gone = () => { p.gone = true; refresh(); redraw(); renderSub('mine'); };
   act('Edit title', () => {
     const f = mk('label', 'field wide', 'Title'), i = mk('input'); i.value = p.story[0]; i.maxLength = 60; f.append(i);
-    const s = mk('button', 'go', 'SAVE'); s.type = 'button';
+    const s = mk('button', 'go', 'Save'); s.type = 'button';
     s.addEventListener('click', () => {
       const t = i.value.trim(); if (t.length < 3) return toast('Titles need at least 3 characters');
       if (!checkIdentifying(t)) return;
@@ -975,10 +975,10 @@ function loadGoogleMap(key){
     const ensureAsk = item => {
       const p = item.p;
       const ask = Object.assign(document.createElement('button'), {type:'button', className:'ask'});
-      ask.innerHTML = `<span class="on-air"><svg viewBox="0 0 22 18"><circle cx="11" cy="9" r="2.6" fill="currentColor" stroke="none"/><path d="M7 5a6 6 0 0 0 0 8m8-8a6 6 0 0 1 0 8M4 2a10 10 0 0 0 0 14M18 2a10 10 0 0 1 0 14"/></svg>LIVE</span>? <span>£${p.price}</span>`;
+      ask.innerHTML = `<span class="on-air"><svg viewBox="0 0 22 18"><circle cx="11" cy="9" r="2.6" fill="currentColor" stroke="none"/><path d="M7 5a6 6 0 0 0 0 8m8-8a6 6 0 0 1 0 8M4 2a10 10 0 0 0 0 14M18 2a10 10 0 0 1 0 14"/></svg>Live</span>? <span>£${p.price}</span>`;
       const mark = p.ring ? DOORBELL : p.meet ? HEART : p.sale ? CAMERA : null;
       if (mark) ask.childNodes[1].replaceWith(mark.cloneNode(true), ' ');
-      if (p.free){ ask.classList.add('free'); ask.lastElementChild.textContent = 'FREE'; }
+      if (p.free){ ask.classList.add('free'); ask.lastElementChild.textContent = 'Free'; }
       else if (p.sale) ask.classList.add('sale');
       const what = p.meet ? 'Free meet-cute' : p.free ? (p.sale ? 'Free footage' : 'Free favour') : p.sale ? 'Has footage' : 'Wanted';
       ask.dataset.name = `${p.broad ? 'Approximate area, ' : ''}${p.ring ? 'Ring doorbell, ' : ''}${what}, ${p.free ? 'free' : '£' + p.price}: ${p.story[0]}`;
@@ -1171,7 +1171,7 @@ function render(h, d = dayAgo){
   $('#time').style.setProperty('--p', (h/23*100) + '%');
   $('#time').setAttribute('aria-valuetext', live ? 'Live, ' + t : t);
   $('#timerTitle').textContent = live ? 'Live now' : dayWord + ' at ' + t;
-  $('#liveTxt').textContent = live ? 'LIVE' : (d ? dayDate(d).toLocaleDateString([], {day:'numeric', month:'short'}) : 'Today') + ' ' + t;
+  $('#liveTxt').textContent = live ? 'Live' : (d ? dayDate(d).toLocaleDateString([], {day:'numeric', month:'short'}) : 'Today') + ' ' + t;
   $('#liveTag').classList.toggle('live', live);
   $('#liveBtn').hidden = live;
   $('#clockBtn').setAttribute('aria-label', 'Choose a time, currently ' + (live ? 'live' : dayWord + ' ' + t));

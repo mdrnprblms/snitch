@@ -19,7 +19,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .locate{left:20px;top:118px;background:var(--surface)}
 .me{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#3d8bff;border:2px solid #fff;box-shadow:0 0 0 6px #3d8bff44}
 .round{width:42px;height:42px;border-radius:50%;display:grid;place-items:center}
-.badge{width:113px;height:28px;border-radius:14px;background:var(--paper);color:var(--ink);font-size:9px;font-weight:700;letter-spacing:.4px;display:grid;place-items:center;}
+.badge{width:113px;height:28px;border-radius:14px;background:var(--paper);color:var(--ink);font-size:11px;font-weight:700;letter-spacing:0;display:grid;place-items:center;}
 
 /* hot areas: they fade in and out in place */
 #gmap{left:0;top:0;width:100%;height:100%;background:#08080a;z-index:0}
@@ -32,7 +32,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .heatmap{position:absolute;pointer-events:none}
 .ask{position:absolute;opacity:0}
 .ask{height:23px;padding:0 7px;gap:4px;white-space:nowrap;transform:translate(-50%,-50%);border-radius:10px;background:#f2f2f2;color:#0b0a12;font-size:11px;font-weight:700;display:flex;align-items:center;box-shadow:0 3px 10px #0007;visibility:hidden;transition:opacity .7s,visibility .7s}
-.ask .on-air{display:none;position:absolute;left:50%;bottom:calc(100% + 3px);transform:translateX(-50%);align-items:center;gap:3px;padding:2px 5px;border-radius:4px;background:#d12c00;color:#fff;font-size:8px;line-height:10px;letter-spacing:.5px}
+.ask .on-air{display:none;position:absolute;left:50%;bottom:calc(100% + 3px);transform:translateX(-50%);align-items:center;gap:3px;padding:2px 5px;border-radius:4px;background:#d12c00;color:#fff;font-size:8px;line-height:10px;letter-spacing:0}
 .on-air svg{width:11px;height:9px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
 .live-now .ask .on-air{display:flex}
 .live-now .badge{margin-top:-58px}
@@ -64,7 +64,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .sheet[hidden]{display:none}
 @keyframes rise{from{transform:translateY(24px);opacity:0}}
 .shut{position:absolute;right:12px;top:12px;width:34px;height:34px;border:1px solid var(--line)}
-.kind{display:flex;gap:8px;align-items:center;font-size:10px;font-weight:700;letter-spacing:.8px;color:var(--grey)}
+.kind{display:flex;gap:8px;align-items:center;font-size:12px;font-weight:700;letter-spacing:0;color:var(--grey)}
 .onair{padding:2px 6px;border-radius:4px;background:#d12c00;color:#fff}
 .onair[hidden]{display:none}
 .onair[data-when]{background:var(--w);color:var(--wt)}
@@ -86,7 +86,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .figure{left:16px;top:12px;height:68px;width:auto;pointer-events:none}
 /* time button sits above the Snitch button, same white style; the top tag says LIVE or the chosen time */
 .clockfab{right:20px;bottom:117px;border-radius:16px;background:var(--pink);color:var(--on-pink)}
-.livetag{top:84px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;height:26px;padding:0 12px;border-radius:13px;white-space:nowrap;background:rgba(20,19,27,.72);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid #ffffff1f;color:#fff;font-size:11px;font-weight:700;letter-spacing:.4px;pointer-events:none}
+.livetag{top:84px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;height:26px;padding:0 12px;border-radius:13px;white-space:nowrap;background:rgba(20,19,27,.72);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid #ffffff1f;color:#fff;font-size:11px;font-weight:700;letter-spacing:0;pointer-events:none}
 .livetag .dot{display:none;width:7px;height:7px;border-radius:50%;background:#ff4a24}
 .livetag.live .dot{display:block}
 @media (prefers-reduced-transparency:reduce){.livetag{background:#1b1a22;-webkit-backdrop-filter:none;backdrop-filter:none}}
@@ -104,7 +104,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .bar{display:flex;align-items:center;justify-content:space-between;padding-top:.7rem}
 .bar img{width:190px;margin-left:-15px}
 .bar .close{border:1px solid var(--line)}
-.eyebrow{margin-top:.75rem;font-size:.75rem;font-weight:600;letter-spacing:.05rem;color:var(--pink)}
+.eyebrow{margin-top:.75rem;font-size:.75rem;font-weight:600;letter-spacing:0;color:var(--pink)}
 h1{font-size:2.75rem;line-height:1.02;letter-spacing:-.12rem;margin-bottom:.75rem}
 .card{position:relative;border:1px solid var(--line);border-radius:18px;padding:1.1rem}
 .card.sel{border-color:var(--pink);background:var(--blush)}
@@ -219,7 +219,7 @@ h1.sm{font-size:2rem;line-height:1.1;letter-spacing:-.06rem;margin-bottom:.1rem}
 .key .ask{position:relative;opacity:1;visibility:visible;transform:none;display:inline-flex;pointer-events:none}
 .key .ask::after{display:none}
 .heatbar{display:block;width:100%;height:8px;border-radius:4px;background:linear-gradient(90deg,#4b2a9c,#a5289a,#e8452f,#f9a01b,#ffe94d,#fffbe6)}
-.tag{flex:none;width:5.6rem;padding:.3rem 0;border-radius:8px;text-align:center;font-size:.75rem;letter-spacing:.04rem;border:1px solid}
+.tag{flex:none;width:5.6rem;padding:.3rem 0;border-radius:8px;text-align:center;font-size:.75rem;letter-spacing:0;border:1px solid}
 .tag.yes{color:#0b0a12;background:#8fe3a8;border-color:#8fe3a8}
 .tag.warn{color:#ffd479;border-color:#ffd479}
 .tag.no{color:#ff9a8a;border-color:#ff9a8a}

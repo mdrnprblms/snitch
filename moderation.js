@@ -56,7 +56,7 @@ function modRender(kind, body){
   $('#subClose').dataset.go = kind === 'report' ? (MOD.target ? MOD.target.back : 'explore') : 'account';
   const note = t => body.append(mk('p', 's', t));
   const head = t => body.append(mk('h2', 'part', t));
-  if (!BACKEND.user()){ note('Sign in first.'); body.append(act('SIGN IN', 'cta', () => location.hash = 'signin')); return true; }
+  if (!BACKEND.user()){ note('Sign in first.'); body.append(act('Sign in', 'cta', () => location.hash = 'signin')); return true; }
 
   if (kind === 'report'){
     const t = MOD.target;
@@ -69,7 +69,7 @@ function modRender(kind, body){
     });
     const [f, details] = field('Anything else the moderator should know (optional)', 500, 3);
     note('The moderator sees what you report. If you report a conversation, they can read its messages. Footage is never stored, so say what was in it. If anyone is in danger, call 999.');
-    const send = act('SEND REPORT', 'cta', () => {
+    const send = act('Send report', 'cta', () => {
       const chosen = pick.querySelector('input:checked');
       if (!chosen) return toast('Choose what is wrong');
       send.disabled = true;
@@ -91,7 +91,7 @@ function modRender(kind, body){
     if ((s.banned || s.warnings.length) && !(s.appeal && s.appeal.status === 'open')){
       head('Appeal');
       const [f, i] = field('Why should this be looked at again?', 500, 4);
-      body.append(f, act('SEND APPEAL', 'cta', () => {
+      body.append(f, act('Send appeal', 'cta', () => {
         if (!i.value.trim()) return toast('Write a few words first');
         BACKEND.appeal(i.value.trim()).then(() => { toast('Appeal sent'); i.blur(); return refreshStatus(); }).catch(e => toast(modError(e)));
       }));

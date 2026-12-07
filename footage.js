@@ -187,7 +187,7 @@ const FOOTAGE = (() => {
         clearTimeout(p.timer);
         ch.send('done');
         let blob = new Blob(parts, {type:head.type});
-        const mark = 'PRIVATE · ' + who(myId()) + ' · ' + new Date().toLocaleString('en-GB', {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'});
+        const mark = 'Private · ' + who(myId()) + ' · ' + new Date().toLocaleString('en-GB', {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'});
         try { if (head.type.startsWith('image/')) blob = await watermarked(blob, mark); }
         catch (err) { return fail(p, 'The photo could not be opened.'); }
         p.mode = 'got'; p.url = URL.createObjectURL(blob); p.type = blob.type; p.mark = mark;
@@ -264,7 +264,7 @@ const FOOTAGE = (() => {
         prepare(f).then(blob => { p.file = blob; p.url = URL.createObjectURL(blob); set(p, 'check'); })
           .catch(e => toast(/Choose|over/.test(e.message) ? e.message : 'That file could not be read'));
       });
-      n.append(input); button('CHOOSE FOOTAGE', 'cta', () => input.click());
+      n.append(input); button('Choose footage', 'cta', () => input.click());
     } else if (p.mode === 'check'){
       const post = r.posts || {}, crimePost = CRIME.includes(post.category);
       note('This is exactly what ' + them + ' will get (' + mb(p.file.size) + '). Check all of it. Location tags are removed from photos and from MP4 and MOV videos.');
@@ -283,7 +283,7 @@ const FOOTAGE = (() => {
         i.addEventListener('input', () => { swear.checked = false; });
       }
       note(IP);
-      button('OFFER TO SEND', 'cta', () => {
+      button('Offer to send', 'cta', () => {
         if (!ok.checked) return toast('Tick the box to confirm you may share it');
         const shows = crimePost || crime.checked, number = !crimePost && shows ? ref.value.trim() : null;
         if (!crimePost && shows && !/^[A-Za-z0-9/-]{6,20}$/.test(number)) return toast('Report it to the police first, then add the reference number');
@@ -303,14 +303,14 @@ const FOOTAGE = (() => {
       button('Send something else', 'row', back);
     } else if (p.mode === 'failed'){
       note(p.why);
-      if (p.iHold && p.file) button('TRY AGAIN', 'cta', () => set(p, 'check'));
+      if (p.iHold && p.file) button('Try again', 'cta', () => set(p, 'check'));
       button(p.iHold ? 'Cancel' : 'OK', 'row', back);
     } else if (p.mode === 'got'){
       note('Sent to you privately. Do not repost or forward it, or use it to identify anyone. If it shows a crime, give it to the police.');
       // a photo already has the mark drawn in
       n.append(viewer(p.url, p.type, p.type.startsWith('video/') && p.mark));
       note('It disappears when you leave SNITCH unless you save it.' + (p.type.startsWith('image/') ? ' The saved photo keeps the mark.' : ' The mark is on screen only: a saved video is the original file.'));
-      const a = mk('a', 'cta', 'SAVE TO THIS DEVICE');
+      const a = mk('a', 'cta', 'Save to this device');
       a.href = p.url; a.download = 'snitch-private.' + ({'image/jpeg':'jpg', 'video/mp4':'mp4', 'video/quicktime':'mov', 'video/webm':'webm'}[p.type] || 'bin');
       n.append(a);
       button('Report this footage', 'row', () => reportFor({offer_id:p.from, reply_id:r.id}, 'Footage from ' + them));
@@ -319,7 +319,7 @@ const FOOTAGE = (() => {
       note(them + ' is offering you a ' + o.media + ' (' + mb(Number(o.bytes)) + ')' + (o.shows_crime ? ', marked as showing a crime' : '') + '. The offer ends at ' + clock(o.expires_at) + '.');
       const [l, c] = tick('It is for me only. I will not repost it, forward it or use it to identify anyone.');
       n.append(l); note(IP);
-      button('RECEIVE', 'cta', () => c.checked ? receive(p, o) : toast('Tick the box first'));
+      button('Receive', 'cta', () => c.checked ? receive(p, o) : toast('Tick the box first'));
       button('Report this offer', 'row', () => reportFor({offer_id:o.id, reply_id:r.id}, 'Footage offered by ' + them));
     } else note('Footage from ' + them + ' appears here when they send it. You both need the app open.');
   }

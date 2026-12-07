@@ -165,13 +165,13 @@ const LIVE = (() => {
   }
   function buildHost(h){
     const n = h.node;
-    const badge = mk('p', 's'); badge.append(mk('span', 'onair', 'LIVE'), ' until ' + new Date(h.ends).toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'}) + '. Keep this screen open.');
+    const badge = mk('p', 's'); badge.append(mk('span', 'onair', 'Live'), ' until ' + new Date(h.ends).toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'}) + '. Keep this screen open.');
     const video = document.createElement('video'); video.muted = true; video.autoplay = true; video.playsInline = true; video.srcObject = h.camera;
     video.setAttribute('aria-label', 'Your camera');
     const box = mk('div', 'viewer'); box.append(video);
     h.list = mk('div', 'footage');
     n.append(badge, box, mk('p', 's', 'Viewers see this ' + h.delay + ' seconds late. A moderator can see it straight away and can end it.'),
-      act('END STREAM', 'cta', () => stopHosting('Your stream has ended.')), h.list);
+      act('End stream', 'cta', () => stopHosting('Your stream has ended.')), h.list);
     h.video = video;
     drawViewers(h);
   }
@@ -260,7 +260,7 @@ const LIVE = (() => {
     $('#subTitle').textContent = {live:'Live streams', golive:'Go live', watch:'Watching'}[kind];
     $('#subClose').dataset.go = kind === 'live' ? 'explore' : 'live';
     const note = t => body.append(mk('p', 's', t));
-    if (!BACKEND.user()){ note('Sign in to watch or start a live stream.'); body.append(act('SIGN IN', 'cta', () => location.hash = 'signin')); return true; }
+    if (!BACKEND.user()){ note('Sign in to watch or start a live stream.'); body.append(act('Sign in', 'cta', () => location.hash = 'signin')); return true; }
 
     if (kind === 'live'){
       if (problem) note(problem);
@@ -271,24 +271,24 @@ const LIVE = (() => {
         const text = mk('span', '', s.title);
         text.append(mk('small', '', (s.mine ? 'Yours' : who(s.host)) + ' · since ' + new Date(s.started_at).toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'})));
         const b = act('', 'row', () => { if (s.mine) return toast('That is your own stream'); target = {id:s.id, host:s.host, title:s.title}; location.hash = 'watch'; });
-        b.append(text, mk('span', 'onair', 'LIVE'));
+        b.append(text, mk('span', 'onair', 'Live'));
         body.append(b);
       });
       body.append(mk('h2', 'part', 'Your own'));
       note('Up to ' + info.viewers + ' people can watch, for up to ' + info.minutes + ' minutes. Nothing is recorded.');
-      if (info.approved) body.append(act('GO LIVE', 'cta', () => { ended = ''; location.hash = 'golive'; }));
+      if (info.approved) body.append(act('Go live', 'cta', () => { ended = ''; location.hash = 'golive'; }));
       else if (info.requested) note('Your request to go live is waiting for a moderator.');
       else {
         note('A moderator has to approve your account before you can go live.');
         const [f, i] = field('What would you stream? (optional)', 300, 2);
-        body.append(f, act('ASK TO GO LIVE', 'cta', () => BACKEND.askToStream(i.value.trim() || null).then(() => { toast('Request sent'); i.blur(); return refresh(); }).catch(e => toast(liveError(e)))));
+        body.append(f, act('Ask to go live', 'cta', () => BACKEND.askToStream(i.value.trim() || null).then(() => { toast('Request sent'); i.blur(); return refresh(); }).catch(e => toast(liveError(e)))));
       }
       return true;
     }
 
     if (kind === 'golive'){
       if (host){ body.append(host.node); host.video.play().catch(() => {}); return true; }
-      if (ended){ note(ended); body.append(act('DONE', 'cta', () => { ended = ''; location.hash = 'live'; })); return true; }
+      if (ended){ note(ended); body.append(act('Done', 'cta', () => { ended = ''; location.hash = 'live'; })); return true; }
       if (!info || !info.approved){ note('A moderator has to approve your account before you can go live.'); return true; }
       note('Read this before you start. Breaking these gets your stream ended and your account banned.');
       const ticks = ['I am somewhere I am allowed to film, and I will not film anywhere people expect privacy.',
@@ -298,7 +298,7 @@ const LIVE = (() => {
       const [f, title] = field('What is this stream? (no names)', 60);
       body.append(f);
       note('It appears where the map is centred, rounded to about 100 m. Up to ' + info.viewers + ' viewers, ' + info.minutes + ' minutes.' + (window.SNITCH_TURN ? '' : ' Viewers connect straight to your device, so they may be able to see your internet (IP) address.'));
-      const go = act('START STREAMING', 'cta', () => {
+      const go = act('Start streaming', 'cta', () => {
         if (!ticks.every(t => t.checked)) return toast('Tick all three first');
         if (title.value.trim().length < 3) return toast('Add a short title');
         if (!navigator.mediaDevices || !HTMLCanvasElement.prototype.captureStream) return toast('This browser cannot stream');
@@ -315,7 +315,7 @@ const LIVE = (() => {
     note('Streamed by ' + who(target.host) + '. Do not record or repost it.');
     if (target.over){
       note(target.over);
-      body.append(act('TRY AGAIN', 'cta', () => { target.over = ''; renderSub('watch'); }));
+      body.append(act('Try again', 'cta', () => { target.over = ''; renderSub('watch'); }));
     } else {
       if (!watch || watch.id !== target.id){ stopWatching(); startWatching(); }
       body.append(watch.node);

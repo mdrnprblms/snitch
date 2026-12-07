@@ -79,13 +79,13 @@ function startPick(area, intro){
     if (!intro) touchedMap = true;   // finding your location must not move the map away from what you are choosing
     $('#explore').classList.add('picking');
     $('#areaSheet').hidden = false;
-    $('#areaKind').textContent = intro ? 'STEP 1 · ALERTS' : 'ALERT AREA';
+    $('#areaKind').textContent = intro ? 'Step 1 · Alerts' : 'Alert area';
     $('#areaTitle').textContent = intro ? 'Set it and forget it' : area ? 'Change this area' : 'Where should we watch?';
     $('#areaName').value = area ? area.label : ['Home', 'Work', 'Other'][count] || 'Other';
     $('#areaIntro').hidden = !intro; $('#areaMore').hidden = !intro; $('#areaNameField').hidden = !!intro;
     $('#areaHave').hidden = !!BACKEND.user();
     $('#areaHow').textContent = intro ? 'Drag the map to your home.' : 'Drag the map to the middle of your area.';
-    $('#areaSave').textContent = intro ? 'WATCH THIS AREA' : 'SAVE AREA';
+    $('#areaSave').textContent = intro ? 'Watch this area' : 'Save area';
     $('#areaShut').setAttribute('aria-label', intro ? 'Not now' : 'Cancel');
     $('#areaRemove').hidden = !area;
     $('#areaRadius').value = Math.max(0, RADII.findIndex(r => r[0] >= ALERTS.picking.radius));
@@ -142,7 +142,7 @@ function alertsRender(kind, body){
     $('#subTitle').textContent = 'Stop alerts'; $('#subClose').dataset.go = 'landing';
     if (!ALERTS.stop){ note('Use the link in an alert email, or turn alerts off under Account, Alerts.'); return true; }
     note('Stop alert emails and texts from SNITCH? Your areas are kept, and you can turn them back on under Account, Alerts.');
-    const b = act('STOP ALERTS', 'cta', () => {
+    const b = act('Stop alerts', 'cta', () => {
       b.disabled = true;
       BACKEND.stopAlerts(ALERTS.stop).then(() => { ALERTS.stop = null; body.replaceChildren(mk('p', 's', 'Done. No more alert emails or texts will be sent.')); })
         .catch(e => { toast(alertError(e)); b.disabled = false; });
@@ -155,7 +155,7 @@ function alertsRender(kind, body){
   note('Pick a place. When someone asks for footage there, SNITCH tells you, so you do not need to keep checking the map.');
   if (!BACKEND.user()){
     note('Choose your distance first, then add your email.');
-    body.append(act(pendingArea() ? 'FINISH SETTING UP' : 'CHOOSE MY DISTANCE', 'cta', () => pendingArea() ? location.hash = 'setup' : startPick(null, true)),
+    body.append(act(pendingArea() ? 'Finish setting up' : 'Choose my distance', 'cta', () => pendingArea() ? location.hash = 'setup' : startPick(null, true)),
       act('I already have an account', 'row', () => location.hash = 'signin'));
     return true;
   }
@@ -164,7 +164,7 @@ function alertsRender(kind, body){
 
   head('Your areas');
   d.areas.forEach(a => body.append(row(a.label, radiusName(a.radius_m) + ' around the spot you chose · tap to change', () => startPick(a))));
-  if (d.areas.length < 3) body.append(act(d.areas.length ? 'ADD ANOTHER AREA' : 'CHOOSE AN AREA', 'cta', () => startPick(null)));
+  if (d.areas.length < 3) body.append(act(d.areas.length ? 'Add another area' : 'Choose an area', 'cta', () => startPick(null)));
 
   if (d.areas.length){
     head('How we tell you');
@@ -196,7 +196,7 @@ function alertsRender(kind, body){
       if (d.pending){
         const [cf, c] = field('The 6 digit code we texted', 6);
         c.inputMode = 'numeric'; c.autocomplete = 'one-time-code';
-        body.append(cf, act('CONFIRM NUMBER', 'cta', () => BACKEND.confirmPhoneCode(c.value.trim())
+        body.append(cf, act('Confirm number', 'cta', () => BACKEND.confirmPhoneCode(c.value.trim())
           .then(ok => { if (!ok) return toast('That code is wrong or too old'); toast('Number confirmed. Texts are on'); c.blur(); return loadAlerts(); })
           .catch(e => toast(alertError(e)))));
       }

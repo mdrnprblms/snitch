@@ -69,7 +69,7 @@ function setupRender(kind, body){
 
   if (waiting && !u){
     $('#subTitle').textContent = 'Where should we tell you?';
-    step('STEP 2 · YOUR EMAIL');
+    step('Step 2 · Your email');
     note('Your area: ' + radiusName(waiting.radius) + ' around the spot you chose. Add your email so that alerts can reach you when SNITCH is closed.');
     if (TUTORIAL.channels && !TUTORIAL.channels.email) note('Alert emails are not switched on yet. Until they are, requests in your area show under the bell when you open SNITCH.');
     if (TUTORIAL.sentTo){
@@ -79,7 +79,7 @@ function setupRender(kind, body){
     }
     const [f, i] = field('Email', 120);
     i.type = 'email'; i.autocomplete = 'email'; i.placeholder = 'you@example.com';
-    const go = act(TUTORIAL.sentTo ? 'SEND IT AGAIN' : 'EMAIL ME A LINK', 'cta', () => {
+    const go = act(TUTORIAL.sentTo ? 'Send it again' : 'Email me a link', 'cta', () => {
       const email = i.value.trim();
       if (!email || !i.checkValidity()) return toast('Enter a valid email address');
       go.disabled = true;
@@ -94,7 +94,7 @@ function setupRender(kind, body){
   if (waiting){
     $('#subTitle').textContent = 'Saving your area';
     note(TUTORIAL.failed ? 'Your area has not been saved yet.' : 'One moment…');
-    if (TUTORIAL.failed) body.append(act('TRY AGAIN', 'cta', applyPendingArea));
+    if (TUTORIAL.failed) body.append(act('Try again', 'cta', applyPendingArea));
     else applyPendingArea();
     return true;
   }
@@ -103,7 +103,7 @@ function setupRender(kind, body){
   if (!u || (d && !d.areas.length)){
     $('#subTitle').textContent = 'Set up alerts';
     note('Choose how far around you to watch. Then SNITCH tells you when someone there needs footage.');
-    body.append(act('CHOOSE MY DISTANCE', 'cta', () => startPick(null, true)));
+    body.append(act('Choose my distance', 'cta', () => startPick(null, true)));
     return true;
   }
   $('#subTitle').textContent = 'You’re set';
@@ -121,7 +121,7 @@ function setupRender(kind, body){
   body.append(row('Add Work, or change the distance', 'Up to three areas', () => location.hash = 'alerts'));
   body.append(mk('h2', 'part', 'Keep SNITCH handy'));
   note('Add it to your home screen: on iPhone, tap Share, then Add to Home Screen. On Android, open the browser menu, then Add to Home screen.');
-  body.append(act('DONE', 'cta', () => location.hash = 'explore'));
+  body.append(act('Done', 'cta', () => location.hash = 'explore'));
   return true;
 }
 

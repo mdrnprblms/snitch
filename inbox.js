@@ -69,7 +69,7 @@ const field = (label, max, rows) => {
 function threadRow(r){
   const last = chatOf(r).slice(-1)[0];
   const t = mk('span', '', titleOf(r));
-  t.append(mk('small', '', (unread(r) ? 'NEW · ' : '') + STATUS[r.status] + ' · ' + (last ? last.body : r.message)));
+  t.append(mk('small', '', (unread(r) ? 'New · ' : '') + STATUS[r.status] + ' · ' + (last ? last.body : r.message)));
   const b = act('', 'row', () => { INBOX.thread = r.id; location.hash = 'thread'; });
   b.append(t, mk('span', '', '›'));
   return b;
@@ -91,7 +91,7 @@ function inboxRender(kind, body){
   $('#subTitle').textContent = {inbox:'Inbox', thread:'Conversation', compose:'Reply', blocked:'Blocked and muted'}[kind];
   $('#subClose').dataset.go = kind === 'thread' ? 'inbox' : kind === 'compose' ? 'explore' : 'account';
   const note = t => body.append(mk('p', 's', t));
-  if (!myId()){ note('Sign in to reply to posts and see your inbox.'); body.append(act('SIGN IN', 'cta', () => location.hash = 'signin')); return true; }
+  if (!myId()){ note('Sign in to reply to posts and see your inbox.'); body.append(act('Sign in', 'cta', () => location.hash = 'signin')); return true; }
 
   if (kind === 'compose'){
     const p = INBOX.composeFor;
@@ -99,7 +99,7 @@ function inboxRender(kind, body){
     body.append(mk('h2', 'part', p.story[0]));
     note((p.sale ? 'Ask about this footage.' : 'Say what you have.') + ' No names, phone numbers, emails or links: you can chat once the reply is accepted. Footage of a crime needs a police reference first.');
     const [f, i] = field('Your reply', 280, 4);
-    const send = act('SEND REPLY', 'cta', () => {
+    const send = act('Send reply', 'cta', () => {
       const text = i.value.trim();
       if (!text) return toast('Write a short reply first');
       if (CONTACTS.test(text)) return toast('Leave out phone numbers, emails and links until you are accepted');
@@ -141,13 +141,13 @@ function inboxRender(kind, body){
   bubble(r.sender === myId(), r.message, r.created_at);
   chatOf(r).forEach(m => bubble(m.sender === myId(), m.body, m.created_at));
   const change = (status, done) => BACKEND.setReply(r.id, status).then(() => refreshInbox()).then(() => { toast(done); renderSub('thread'); }).catch(e => toast(inboxError(e)));
-  if (r.status === 'pending' && iOwn) body.append(act('ACCEPT', 'cta', () => change('accepted', 'Accepted')), act('Decline', 'row', () => change('declined', 'Declined')));
+  if (r.status === 'pending' && iOwn) body.append(act('Accept', 'cta', () => change('accepted', 'Accepted')), act('Decline', 'row', () => change('declined', 'Declined')));
   if (r.status === 'pending' && !iOwn) body.append(act('Withdraw my reply', 'row', () => change('withdrawn', 'Withdrawn')));
   if (r.status !== 'accepted') FOOTAGE.drop(r.id);
   if (r.status === 'accepted'){
     body.append(FOOTAGE.panel(r));
     const [f, i] = field('Message', 500, 2);
-    body.append(f, act('SEND', 'cta', () => {
+    body.append(f, act('Send', 'cta', () => {
       const text = i.value.trim(); if (!text) return;
       BACKEND.sendMessage(r.id, text).then(() => { i.value = ''; i.blur(); return refreshInbox(); }).then(() => renderSub('thread')).catch(e => toast(inboxError(e)));
     }));
