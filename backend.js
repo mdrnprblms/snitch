@@ -11,7 +11,8 @@ const BACKEND = (() => {
       listPosts:() => Promise.resolve([]), createPost:notReady('Posting'), updatePost:notReady('Editing'), deletePost:notReady('Deleting'),
       report:notReady('Reporting'), block:notReady('Blocking'), unblock:notReady('Blocking'), mute:notReady('Muting'), unmute:notReady('Muting'),
       loadInbox:() => Promise.resolve({replies:[], messages:[], mutes:[], blocks:[]}), sendReply:notReady('Replying'), setReply:notReady('Replying'), sendMessage:notReady('Messaging'),
-      createOffer:notReady('Sending footage'), setOffer:notReady('Sending footage'), offerOpen:notReady('Sending footage'), signal:notReady('Sending footage')
+      createOffer:notReady('Sending footage'), setOffer:notReady('Sending footage'), offerOpen:notReady('Sending footage'), signal:notReady('Sending footage'),
+      myStatus:notReady('Accounts'), appeal:notReady('Appealing'), modQueue:notReady('Moderating'), modAct:notReady('Moderating'), modUnban:notReady('Moderating'), modUphold:notReady('Moderating')
     };
   }
   let client = null, current = null; const listeners = [];
@@ -65,6 +66,12 @@ const BACKEND = (() => {
     sendReply: async (post_id, message) => { await need(); ok(await client.from('replies').insert({ post_id, message, sender:current.id })); },
     setReply: async (id, status) => { await need(); ok(await client.from('replies').update({ status }).eq('id', id).select('id').single()); },
     sendMessage: async (reply_id, body) => { await need(); ok(await client.from('messages').insert({ reply_id, body, sender:current.id })); },
+    myStatus: async () => { await need(); return ok(await client.rpc('my_status')); },
+    appeal: async body => { await need(); ok(await client.from('appeals').insert({ user_id:current.id, body })); },
+    modQueue: async () => { await need(); return ok(await client.rpc('mod_queue')); },
+    modAct: async (report, action, note) => { await need(); ok(await client.rpc('mod_act', { report, action, note })); },
+    modUnban: async target => { await need(); ok(await client.rpc('mod_unban', { target })); },
+    modUphold: async appeal => { await need(); ok(await client.rpc('mod_uphold', { appeal })); },
     createOffer: async o => { await need(); return ok(await client.from('footage_offers').insert({ ...o, sender:current.id }).select('id,expires_at').single()); },
     setOffer: async (id, status) => { await need(); ok(await client.from('footage_offers').update({ status }).eq('id', id)); },
     offerOpen: async id => { await need(); return ok(await client.from('footage_offers').select('id').eq('id', id).eq('status', 'open').gt('expires_at', new Date().toISOString())).length > 0; },

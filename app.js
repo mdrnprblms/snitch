@@ -389,7 +389,7 @@ function openSheet(p){
   const done = store.done.includes(p.id);
   $('#sheetGo').disabled = done;
   if (done) $('#sheetGo').textContent = 'Done: see Activity';
-  $('#sheetBlock').hidden = !(p.real && !p.own);
+  $('#sheetBlock').hidden = $('#sheetReport').hidden = !(p.real && !p.own);
   if (p.real && typeof inboxSheet === 'function') inboxSheet(p);
   $('#sheetSave').textContent = store.saved.includes(p.id) ? 'Saved' : 'Save';
   $('#sheetSave').setAttribute('aria-pressed', store.saved.includes(p.id));
@@ -503,6 +503,7 @@ function spotRow(p, note, hr, day){
 function renderSub(kind){
   const body = $('#subBody'); body.replaceChildren();
   if (typeof inboxRender === 'function' && inboxRender(kind, body)) return;
+  if (typeof modRender === 'function' && modRender(kind, body)) return;
   const titles = {saved:'Saved', mine:'My snitches', buys:'Received', alerts:'Notifications', settings:'Settings', results:'Results', activity:'Activity'};
   if (POLICY[kind]) titles[kind] = POLICY[kind].title;
   titles.signin = BACKEND.user() ? 'Your account' : 'Sign up or sign in';
@@ -622,9 +623,11 @@ const realSpot = r => {
 const friendly = e => {
   const m = String((e && e.message) || e);
   return /crime_ref_needed/.test(m) ? 'That crime reference number is not valid'
+    : /rate_limited/.test(m) ? 'That is a lot in a short time. Try again later'
+    : /duplicate_post/.test(m) ? 'You already have a post with that title'
     : /posts_title_check/.test(m) ? 'Titles need 3 to 60 characters'
     : /posts_lat_check|posts_lng_check/.test(m) ? 'Posts must be in the UK'
-    : /row-level security|permission denied/.test(m) ? 'You cannot do that right now'
+    : /row-level security|permission denied/.test(m) ? (typeof MOD !== 'undefined' && MOD.status.banned ? 'Your account is banned. See Account notices' : 'You cannot do that right now')
     : m;
 };
 // your own real posts, with edit, done and delete
@@ -637,6 +640,7 @@ function ownRow(p){
     const s = mk('button', 'go', 'SAVE'); s.type = 'button';
     s.addEventListener('click', () => {
       const t = i.value.trim(); if (t.length < 3) return toast('Titles need at least 3 characters');
+      if (!checkIdentifying(t)) return;
       BACKEND.updatePost(p.uid, {title:t}).then(() => { p.story[0] = t; refresh(); redraw(); renderSub('mine'); toast('Saved'); }).catch(e => toast(friendly(e)));
     });
     wrap.replaceChildren(f, s); i.focus();
@@ -683,6 +687,7 @@ $('#shareBtn').addEventListener('click', () => {
     if (crime && !/^[A-Za-z0-9/-]{6,20}$/.test(ref)){ toast('Add the police crime reference number first'); $('#crimeRef').focus(); return; }
     const when = new Date($('input[aria-label="Date filmed"]').value + 'T' + ($('input[aria-label="Time filmed"]').value || '00:00'));
     if (isNaN(when) || when > new Date()){ toast('Choose a date and time that has already happened'); return; }
+    if (!checkIdentifying(title)) return;
     const c0 = mapCentre(), btn = $('#shareBtn'); btn.disabled = true;
     BACKEND.createPost({kind:postKind, category:cat, title, price_pence:price * 100, lat:c0.lat, lng:c0.lng, happened_at:when.toISOString(), crime_ref:crime ? ref : null})
       .then(r => {
@@ -1010,7 +1015,7 @@ var agreed = false;     // rules accepted (kept for the browser session where st
 function show(){
   const h = location.hash.slice(1);
   let seen = agreed; try { seen = seen || !!sessionStorage.getItem('snitchSeen'); } catch (e) {}
-  const SUBS = ['saved','mine','buys','alerts','settings','results','activity','rules','privacy','terms','signin','inbox','thread','compose','blocked'];
+  const SUBS = ['saved','mine','buys','alerts','settings','results','activity','rules','privacy','terms','signin','inbox','thread','compose','blocked','report','moderate','notices'];
   const id = SUBS.includes(h) ? 'sub' : ['landing','welcome','explore','submit','find','account','wallet'].includes(h) ? h : 'landing';
   // nobody sees the map before accepting the rules, including from a shared or bookmarked link
   if (!seen && !['landing', 'welcome'].includes(id) && !['rules', 'privacy', 'terms'].includes(h)){
@@ -1096,7 +1101,7 @@ const dq = Math.min(365, Math.max(0, +new URLSearchParams(location.search).get('
 // Only the app's own addresses are replaced: a sign-in link carries its token here and must be left alone.
 {
   const h = location.hash.slice(1);
-  if (/^(welcome|explore|submit|find|account|wallet|saved|mine|buys|alerts|settings|results|activity|rules|privacy|terms|signin|inbox|thread|compose|blocked)$/.test(h)){
+  if (/^(welcome|explore|submit|find|account|wallet|saved|mine|buys|alerts|settings|results|activity|rules|privacy|terms|signin|inbox|thread|compose|blocked|report|moderate|notices)$/.test(h)){
     if (h !== 'welcome') startAt = h;
     history.replaceState(null, '', location.pathname + location.search + '#landing');
   }

@@ -73,10 +73,10 @@ Standing gate for every review: Apple HIG basics (44px targets, 11px minimum tex
 
 ## M6 Moderation and safety
 
-- [ ] Report buttons on posts, replies and footage
-- [ ] Simple admin page: queue, warn, remove, ban, appeal
-- [ ] Naming and number-plate patterns flagged in post text
-- [ ] Audit log of moderator actions; rate limits and spam checks
+- [~] Report buttons on posts, conversations and footage: built (moderation.js, supabase/m6.sql); needs m6.sql run and a live test
+- [~] Moderator page (Account > Moderation): queue, warn, remove, ban, unban, appeals from Account notices
+- [~] Post titles and first replies that look like names, plates, postcodes, addresses or accounts are flagged. A plain first name alone is not caught: reports cover that
+- [~] Audit log of moderator actions; limits (10 posts a day, 20 replies an hour, 20 messages a minute, 20 footage offers an hour, 20 reports a day) and no repeat posts
 - Review gate: a reported post can be removed and its author banned end to end
 
 ## M7 Livestreams (moderated)

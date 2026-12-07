@@ -112,7 +112,7 @@
     <p class="meta" id="sheetMeta"></p>
     <button class="go" id="sheetGo"></button>
     <div class="duo"><button class="ghost" id="sheetSave" aria-pressed="false">Save</button><button class="ghost" id="sheetShare">Share link</button></div>
-    <button class="ghost block" id="sheetBlock" type="button" hidden>Block this person</button>
+    <div class="duo report"><button class="ghost" id="sheetReport" type="button" hidden>Report</button><button class="ghost block" id="sheetBlock" type="button" hidden>Block this person</button></div>
   </div>
   <div class="abs sheet" id="mapOpts" role="dialog" aria-labelledby="layersTitle" tabindex="-1" hidden>
     <button class="abs round shut" id="layersShut" aria-label="Close map options"><svg class="i"><use href="#x"/></svg></button>
@@ -224,6 +224,8 @@
   <div class="who"><span class="ico"><svg class="i" aria-hidden="true"><use href="#user"/></svg></span><span>Demo user<small id="acWho">Not signed in</small></span></div>
   <button class="row" data-go="signin"><span id="acSignin">Sign in<small>Accounts need the backend</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <button class="row" data-go="inbox"><span>Inbox<small id="acInbox">Replies and messages</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
+  <button class="row" data-go="notices" id="acNotices" hidden><span>Account notices<small></small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
+  <button class="row" data-go="moderate" id="acModerate" hidden><span>Moderation<small>Reports, appeals and bans</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <button class="row" data-go="saved"><span>Saved<small id="acSaved">Bubbles you have bookmarked</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <button class="row" data-go="mine"><span>My snitches<small id="acMine">Videos you have shared</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <button class="row" data-go="buys"><span>Received<small id="acBuys">Footage you have received</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
@@ -260,5 +262,6 @@
 <script src="app.js"></script>
 <script src="footage.js"></script>
 <script src="inbox.js"></script>
+<script src="moderation.js"></script>
 </body>
 </html>

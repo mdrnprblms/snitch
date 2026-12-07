@@ -102,6 +102,7 @@ function inboxRender(kind, body){
       const text = i.value.trim();
       if (!text) return toast('Write a short reply first');
       if (CONTACTS.test(text)) return toast('Leave out phone numbers, emails and links until you are accepted');
+      if (!checkIdentifying(text)) return;
       send.disabled = true;
       BACKEND.sendReply(p.uid, text).then(() => refreshInbox()).then(() => { toast('Reply sent'); location.hash = 'inbox'; })
         .catch(e => toast(inboxError(e))).finally(() => { send.disabled = false; });
@@ -152,6 +153,7 @@ function inboxRender(kind, body){
   }
   const muted = INBOX.mutes.includes(them);
   body.append(act(muted ? 'Unmute ' + who(them) : 'Mute ' + who(them) + ' (no new-message alerts)', 'row', () => (muted ? BACKEND.unmute(them) : BACKEND.mute(them)).then(() => refreshInbox()).then(() => renderSub('thread')).catch(e => toast(inboxError(e)))));
+  body.append(act('Report this conversation', 'row', () => reportFor({reply_id:r.id}, 'Conversation with ' + who(them) + ' about: ' + titleOf(r))));
   body.append(act('Block ' + who(them), 'row danger', () => blockPerson(them, () => location.hash = 'inbox')));
   return true;
 }

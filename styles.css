@@ -335,3 +335,14 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
 .viewer img,.viewer video{display:block;width:100%;max-height:60vh;object-fit:contain}
 .mark-over{position:absolute;inset:0 0 3.5rem 0;display:grid;align-content:space-around;justify-items:center;pointer-events:none;overflow:hidden}
 .mark-over span{transform:rotate(-20deg);white-space:nowrap;font-size:.75rem;font-weight:700;color:#fff6;text-shadow:0 1px 2px #0009}
+
+/* M6: reporting and moderation */
+.duo.report .ghost{margin-top:8px}
+.duo.report:not(:has(button:not([hidden]))){display:none}
+#sheetReport[hidden],#acNotices[hidden],#acModerate[hidden]{display:none}
+.reasons{border:0;margin:.75rem 0 0;padding:0;display:grid}
+.reasons .tick{align-items:center}
+#subBody>.reasons,#subBody>.case{flex:none}
+.case{margin-top:.75rem;padding:.9rem;border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column}
+.case>.field,.case>.row{margin-top:.6rem;flex:none}
+.case>.field textarea{height:3rem}

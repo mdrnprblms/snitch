@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <title>SNITCH database rules test</title>
 <!-- DEV ONLY (never deployed). Run `node dev/serve.js`, then open http://127.0.0.1:8766/dev/db-test.html
-     Loads schema.sql, m4.sql and m5.sql into a throwaway Postgres in the browser (PGlite) and tries to break the rules.
+     Loads schema.sql, m4.sql, m5.sql and m6.sql into a throwaway Postgres in the browser (PGlite) and tries to break the rules.
      It stands in for Supabase's auth schema and roles, so it is close to the real thing but not identical. -->
 <body style="font:14px/1.5 monospace;white-space:pre-wrap">Running…
 <script type="module">
@@ -27,12 +27,13 @@ try {
     create schema auth; create table auth.users (id uuid primary key);
     create function auth.uid() returns uuid language sql stable as $f$ select nullif(current_setting('app.uid', true), '')::uuid $f$;
     grant usage on schema auth, public to anon, authenticated;`);
-  for (const f of ['schema.sql', 'm4.sql', 'm5.sql']) { await db.exec(await sql(f)); check('runs: ' + f, true); }
-  for (const f of ['m4.sql', 'm5.sql']) { await db.exec(await sql(f)); check('runs a second time: ' + f, true); }
+  for (const f of ['schema.sql', 'm4.sql', 'm5.sql', 'm6.sql']) { await db.exec(await sql(f)); check('runs: ' + f, true); }
+  for (const f of ['m6.sql']) { await db.exec(await sql(f)); check('runs a second time: ' + f, true); }
   await db.exec(`insert into auth.users values ('${A}'), ('${B}'), ('${C}')`);
 
+  let n = 0;
   const post = async (kind, category, ref) => (await as(A, `insert into public.posts (author, kind, category, title, lat, lng, crime_ref)
-    values ('${A}', '${kind}', '${category}', 'A test post', 51.51312, -0.13329, ${ref ? `'${ref}'` : 'null'}) returning id, lat`)).rows[0];
+    values ('${A}', '${kind}', '${category}', 'A test post ${++n}', 51.51312, -0.13329, ${ref ? `'${ref}'` : 'null'}) returning id, lat`)).rows[0];
   const ask = await post('ask', 'other'), sale = await post('sale', 'other'), crime = await post('ask', 'bike_theft', '1234567/26');
   check('location is rounded to about 100 m', String(ask.lat) === '51.513', String(ask.lat));
   await refused('crime post without a reference', A, `insert into public.posts (author, kind, category, title, lat, lng) values ('${A}', 'ask', 'hit_and_run', 'No ref here', 51.5, -0.1)`, 'crime_ref_needed');
@@ -75,6 +76,81 @@ try {
   await refused('after a block, B cannot message', B, msg(B, r1));
   await refused('after a block, A cannot message', A, msg(A, r1));
   await refused('after a block, B cannot offer footage', B, offer(B, r1));
+
+  // ---------- M6 ----------
+  const M = 'd'.repeat(8) + '-0000-0000-0000-000000000000';
+  const [E, F] = ['e', 'f'].map(c => c.repeat(8) + '-0000-0000-0000-000000000000');
+  await db.exec(`insert into auth.users values ('${M}'), ('${E}'), ('${F}'); update public.profiles set is_moderator = true where id = '${M}'`);
+  const mkpost = (who, title) => `insert into public.posts (author, kind, category, title, lat, lng) values ('${who}', 'ask', 'other', '${title}', 51.5, -0.1) returning id`;
+  const report = (who, cols, vals) => `insert into public.reports (reporter, ${cols}, reason) values ('${who}', ${vals}, 'harassment')`;
+  const queue = async () => (await as(M, 'select public.mod_queue() as q')).rows[0].q;
+  const status = async who => (await as(who, 'select public.my_status() as s')).rows[0].s;
+
+  await refused('people cannot see who is banned', C, 'select banned from public.profiles', 'permission denied');
+  await refused('people cannot make themselves moderator', C, `update public.profiles set is_moderator = true where id = '${C}'`, 'permission denied');
+  await allowed('people can change their own name', C, `update public.profiles set display_name = 'Sam' where id = '${C}'`);
+  await refused('ordinary person cannot open the queue', C, 'select public.mod_queue()', 'not_moderator');
+  await refused('guest cannot open the queue', null, 'select public.mod_queue()', 'permission denied');
+
+  const bad = (await allowed('E posts', E, mkpost(E, 'Something unpleasant'))).rows[0].id;
+  const other = (await allowed('E posts again', E, mkpost(E, 'A second post by E'))).rows[0].id;
+  await refused('the same post twice is refused', E, mkpost(E, 'A second post by E'), 'duplicate_post');
+  const er = (await allowed('E replies to F', F, mkpost(F, 'F wants footage'))).rows[0].id;
+  const rid = (await as(E, `insert into public.replies (post_id, sender, message) values ('${er}', '${E}', 'I saw it') returning id`)).rows[0].id;
+  await as(F, `update public.replies set status = 'accepted' where id = '${rid}'`);
+  await as(E, `insert into public.messages (reply_id, sender, body) values ('${rid}', '${E}', 'rude message')`);
+
+  await allowed('F reports E’s post', F, report(F, 'post_id', `'${bad}'`));
+  await refused('the same report twice', F, report(F, 'post_id', `'${bad}'`), 'report_exists');
+  await refused('E cannot report their own post', E, report(E, 'post_id', `'${bad}'`), 'report_own');
+  await refused('outsider cannot report a conversation', C, report(C, 'reply_id', `'${rid}'`), 'report_not_found');
+  await refused('page cannot choose who is accused', F, `insert into public.reports (reporter, post_id, reported_user, reason) values ('${F}', '${other}', '${C}', 'spam')`, 'permission denied');
+  await refused('page cannot forge an automatic flag', F, `insert into public.reports (reporter, post_id, reason, auto) values ('${F}', '${other}', 'spam', true)`, 'permission denied');
+  await allowed('F reports the conversation', F, report(F, 'reply_id', `'${rid}'`));
+  check('reporter cannot read reports', (await as(F, 'select id from public.reports')).rows.length === 0);
+
+  let q = await queue();
+  const onPost = q.reports.find(r => r.post_id === bad && !r.reply_id), onChat = q.reports.find(r => r.reply_id === rid);
+  check('queue shows the reported post and who wrote it', onPost?.reported_user === E && onPost.snapshot === 'Something unpleasant');
+  check('queue shows a reported conversation', onChat?.chat?.[0]?.body === 'rude message' && onChat.chat[0].reported === true);
+
+  const act = (id, action, note) => `select public.mod_act('${id}', '${action}', ${note ? `'${note}'` : 'null'})`;
+  await refused('ordinary person cannot act', F, act(onPost.id, 'ban'), 'not_moderator');
+  await refused('a warning needs a note', M, act(onChat.id, 'warn'), 'note_needed');
+  await allowed('moderator warns E', M, act(onChat.id, 'warn', 'Keep it civil'));
+  check('E sees the warning', (await status(E)).warnings[0]?.note === 'Keep it civil');
+  await allowed('moderator removes the post and bans E', M, act(onPost.id, 'ban', 'Repeated abuse'));
+  check('E is banned', (await status(E)).banned === true);
+  check('the reported post is gone from F’s map', (await as(F, `select id from public.posts where id = '${bad}'`)).rows.length === 0);
+  check('E’s other posts are gone too', (await as(F, `select id from public.posts where author = '${E}'`)).rows.length === 0);
+  check('the conversation is gone for F', (await as(F, `select id from public.replies where id = '${rid}'`)).rows.length === 0);
+  check('its messages are gone for F', (await as(F, `select id from public.messages where reply_id = '${rid}'`)).rows.length === 0);
+  await refused('banned person cannot post', E, mkpost(E, 'Back again'));
+  await refused('banned person cannot undo the removal', E, `update public.posts set status = 'open' where id = '${bad}'`);
+  await refused('banned person cannot report', E, report(E, 'post_id', `'${er}'`));
+  await allowed('banned person can appeal', E, `insert into public.appeals (user_id, body) values ('${E}', 'Please look again')`);
+  await refused('one open appeal at a time', E, `insert into public.appeals (user_id, body) values ('${E}', 'Again')`);
+  q = await queue();
+  check('queue shows the appeal and the ban', q.appeals[0]?.user_id === E && q.banned.includes(E));
+  await allowed('moderator lifts the ban', M, `select public.mod_unban('${E}', 'Second chance')`);
+  check('E can post again', (await status(E)).banned === false);
+  q = await queue();
+  check('every action is in the log', ['warn', 'ban', 'unban'].every(a => q.log.some(l => l.action === a)), JSON.stringify(q.log.map(l => l.action)));
+  await refused('the log cannot be edited', M, 'delete from public.mod_log', 'permission denied');
+  await refused('moderator cannot change posts outside the logged actions', M, `update public.posts set status = 'removed' where id = '${er}'`);
+
+  // automatic flags
+  const flagged = async title => { await as(C, mkpost(C, title)); return (await queue()).reports.some(r => r.auto && r.snapshot === title); };
+  for (const t of ['Blue van AB12 CDE hit me', 'Man at 14 Acacia Road', 'His name is Dave', 'Find @some_account', 'Anyone at SW1A 1AA'])
+    check('flags: ' + t, await flagged(t));
+  for (const t of ['Did anyone film the parade?', 'Crash on the A40 bus lane', 'Lost cat near the station'])
+    check('leaves alone: ' + t, !await flagged(t));
+
+  // rate limit: C has made 8 posts above, the 11th in a day is refused
+  await allowed('ninth post', C, mkpost(C, 'Number nine'));
+  await allowed('tenth post', C, mkpost(C, 'Number ten'));
+  await as(C, `delete from public.posts where title = 'Number ten'`);
+  await refused('eleventh post in a day, even after deleting one', C, mkpost(C, 'Number eleven'), 'rate_limited');
 } catch (e) { check('test run', false, e.message); }
 
 const bad = results.filter(r => !r.pass);

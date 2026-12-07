@@ -11,7 +11,8 @@ const POLICY = {
       ['Doorbell and home cameras', 'Make sure all doorbell footage you share complies with the terms and conditions of the product used to capture it. Only share your own property and the street in front of it.'],
       ['No targeting', 'Following, watching or repeatedly filming one person is harassment. If someone asks you to stop, stop.'],
       ['Live streams', 'Live streams are moderated. Moderators and the people watching can report a stream, and a moderator can end it at any time. Do not stream anywhere you are not allowed to film.'],
-      ['Reports and bans', 'Use the report button on anything that breaks these rules. Moderators review reports. If your account is banned you can appeal by contacting support.'],
+      ['Reports and bans', 'Use the report button on anything that breaks these rules. Moderators review reports and can warn you, remove what you posted or ban your account. You can appeal a warning or ban from Account notices.'],
+      ['Limits', 'To stop spam there are limits, such as 10 posts a day and 20 replies an hour.'],
       ['Age', 'You must be 18 or over to use SNITCH.']
     ]
   },
@@ -24,6 +25,7 @@ const POLICY = {
       ['How footage is sent', 'Footage goes straight from one device to the other, encrypted on the way, only after the person receiving it agrees. A direct connection can show each of you the other’s internet (IP) address, and a public connection service (run by Cloudflare) sees it while the two devices find each other. If a direct connection fails and a backup relay is needed, the encrypted data passes through a relay run by Metered, which cannot read the footage but does see both internet addresses. We keep a record that footage was offered: when, whether it was a photo or video, its size, whether it shows a crime and any crime reference number given. The record stays with the conversation.'],
       ['Location', 'Your posts are placed on the map using an approximate location. Exact locations are not shown to other people. If you allow it, your browser tells SNITCH where you are so the map can open on your area. We do not save that location. A new post is placed where the map is centred.'],
       ['Why we use it', 'To run your account, show posts, match people, keep the service safe and meet our legal duties. Our legal bases are providing the service you asked for, our legitimate interest in keeping people safe, and legal obligations.'],
+      ['Moderation', 'Post titles and first replies are checked automatically for things that look like names, number plates, addresses or accounts, and flagged to a moderator. Moderators see what is reported or flagged, and can read a conversation only when someone in it reports it. What moderators do is recorded in a log.'],
       ['Crime reference numbers', 'We keep these with the post so the police can be pointed to the right report. We do not check or store details of the crime itself.'],
       ['Who sees your data', 'Other users see your posts and display name. Moderators see reports. Our service providers host the app for us. We share data with the police only where the law requires it or where it is needed to prevent serious harm.'],
       ['How long we keep it', 'Posts expire after they are fulfilled or after 30 days. Reports are kept for 12 months. You can delete your account at any time and your posts and messages are removed.'],

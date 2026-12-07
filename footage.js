@@ -165,6 +165,7 @@ const FOOTAGE = (() => {
 
   // the person receiving: nothing arrives until they press Receive
   async function receive(p, o){
+    p.from = o.id;
     set(p, 'receiving');
     try {
       const pc = p.pc = rtc(), ch = pc.createDataChannel('footage');
@@ -307,12 +308,14 @@ const FOOTAGE = (() => {
       const a = mk('a', 'cta', 'SAVE TO THIS DEVICE');
       a.href = p.url; a.download = 'snitch-private.' + ({'image/jpeg':'jpg', 'video/mp4':'mp4', 'video/quicktime':'mov', 'video/webm':'webm'}[p.type] || 'bin');
       n.append(a);
+      button('Report this footage', 'row', () => reportFor({offer_id:p.from, reply_id:r.id}, 'Footage from ' + them));
       button('Remove from this screen', 'row', back);
     } else if (o){
       note(them + ' is offering you a ' + o.media + ' (' + mb(Number(o.bytes)) + ')' + (o.shows_crime ? ', marked as showing a crime' : '') + '. The offer ends at ' + clock(o.expires_at) + '.');
       const [l, c] = tick('It is for me only. I will not repost it, forward it or use it to identify anyone.');
       n.append(l); note(IP);
       button('RECEIVE', 'cta', () => c.checked ? receive(p, o) : toast('Tick the box first'));
+      button('Report this offer', 'row', () => reportFor({offer_id:o.id, reply_id:r.id}, 'Footage offered by ' + them));
     } else note('Footage from ' + them + ' appears here when they send it. You both need the app open.');
   }
 
