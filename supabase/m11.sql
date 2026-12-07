@@ -105,6 +105,7 @@ begin
   if auth.uid() is null then raise exception 'not_allowed'; end if;
   select * into s from public.app_settings;
   return jsonb_build_object('invite_required', s.invite_required, 'invited', private.is_in(auth.uid()),
+    'has_invite', exists (select 1 from public.profiles where id = auth.uid() and invited),
     'area', case when s.pilot_lat is not null then jsonb_build_object('name', s.pilot_name, 'lat', s.pilot_lat, 'lng', s.pilot_lng, 'radius_m', s.pilot_radius_m) end);
 end $$;
 
@@ -217,6 +218,7 @@ create table if not exists public.alerts (
   unique (user_id, post_id)
 );
 create index if not exists alerts_user_idx on public.alerts (user_id, created_at desc);
+create index if not exists rate_events_kind_idx on public.rate_events (kind, at);
 alter table public.alert_areas enable row level security;
 alter table public.alert_prefs enable row level security;
 alter table public.alerts      enable row level security;
@@ -230,6 +232,7 @@ declare p public.posts; r record; what text; happened text; near_text text; link
 begin
   select * into p from public.posts where id = post;
   if p.id is null or p.kind <> 'ask' or p.status <> 'open' then return; end if;
+  perform pg_advisory_xact_lock(hashtext('alerting'));   -- one post at a time: keeps the counts right and cannot deadlock
   what := case p.category when 'bike_theft' then 'Bike theft' when 'hit_and_run' then 'Hit and run' when 'car_damage' then 'Car damage'
                           when 'lost_property' then 'Lost property' else 'Other' end;
   happened := to_char(p.happened_at at time zone 'Europe/London', 'Dy FMDD Mon, HH24:MI');
@@ -246,7 +249,6 @@ begin
   loop
     -- no more than 20 alerts a day, and no more than 3 caused by the same person. Counted where deleting a post or
     -- an account does not clear it: rows belong to the poster and follow them if they sign up again (m10.sql)
-    perform pg_advisory_xact_lock(hashtext('alerted ' || r.user_id::text));
     continue when (select count(*) from public.rate_events e where e.kind = 'alerted:' || r.user_id and e.at > now() - interval '1 day') >= 20;
     continue when (select count(*) from public.rate_events e where e.user_id = p.author and e.kind = 'alerted:' || r.user_id and e.at > now() - interval '1 day') >= 3;
     a := null;
@@ -566,6 +568,9 @@ create or replace function public.purge_alerts() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
   perform private.purge_m11();
+  return null;
+exception when others then
+  raise warning 'clean-up failed: %', sqlerrm;   -- never stops someone posting
   return null;
 end $$;
 drop trigger if exists posts_purge_alerts on public.posts;

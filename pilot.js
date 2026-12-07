@@ -20,9 +20,10 @@ async function refreshPilot(){
   if (!BACKEND.user()) return;
   try {
     PILOT.info = await BACKEND.pilotInfo();
-    if (PILOT.info.invite_required && !PILOT.info.invited && heldInvite()){
+    // used even while the pilot is open to all, because text alerts need it
+    if (!PILOT.info.has_invite && heldInvite()){
       const ok = await BACKEND.redeemInvite(heldInvite()); dropInvite();
-      if (ok){ PILOT.info.invited = true; toast('Your invite code worked. Welcome'); }
+      if (ok){ PILOT.info.invited = PILOT.info.has_invite = true; toast('Your invite code worked. Welcome'); }
       else toast('That invite code has been used or cancelled');
     }
     paintInvite();

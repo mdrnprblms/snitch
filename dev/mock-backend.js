@@ -39,7 +39,7 @@ const BACKEND = (() => {
     confirmPhoneCode:code => run(d => { const a = d.alert[me()]; if (code !== '123456') return false; Object.assign(a, {phone:'•••• ' + a.number.slice(-3), pending:false, sms:true}); return true; }),
     removePhone:() => run(d => { Object.assign(d.alert[me()], {phone:null, sms:false, pending:false}); }),
     stopAlerts:() => Promise.resolve(),
-    pilotInfo:() => run(d => { const p = d.pilot || {}; return {invite_required:!!p.invite_required, invited:!p.invite_required || me() === C || (p.in || []).includes(me()), area:p.lat ? {name:p.area_name} : null}; }),
+    pilotInfo:() => run(d => { const p = d.pilot || {}; return {invite_required:!!p.invite_required, has_invite:(p.in || []).includes(me()), invited:!p.invite_required || me() === C || (p.in || []).includes(me()), area:p.lat ? {name:p.area_name} : null}; }),
     redeemInvite:code => run(d => { const p = d.pilot || (d.pilot = {}), v = (p.invites || []).find(x => x.code === code.toUpperCase().trim() && x.uses < x.max_uses); if (!v) return false; v.uses++; (p.in = p.in || []).push(me()); return true; }),
     sendFeedback:body => run(d => { (d.feedback = d.feedback || []).push({id:id(), body, created_at:now(), member:me().slice(0, 4), reply_to:'mock@example.test'}); }),
     modPilot:() => run(d => { const p = d.pilot || {}; return {invite_required:!!p.invite_required, area_name:p.area_name || null, lat:p.lat ?? null, lng:p.lng ?? null, radius_m:p.radius_m ?? null, invites:p.invites || [],

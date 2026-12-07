@@ -10,7 +10,7 @@ Rule: a milestone is done only when every box is ticked **and** its review gate 
 - Footage of a crime needs a **crime reference number** before it is shared.
 - Naming or identifying people is bannable and is in the rules.
 - Doorbell footage must comply with the terms of the product that captured it. That is the owner's responsibility.
-- The made-up stories **stay as demo data** while building. They go behind a demo switch (M0) and are removed at M11.
+- The made-up stories **stay as demo data** while building. They go behind a demo switch (M0) and are removed at M11 (done: local preview or ?demo=1 only).
 - Build as far as possible on free tiers. Paid items are held back: Apple developer account, escrow and payments, SMS verification.
 
 ## The loop
@@ -114,10 +114,11 @@ Standing gate for every review: Apple HIG basics (44px targets, 11px minimum tex
 
 ## M11 Closed pilot
 
-- [ ] Remove demo data from the live site
-- [ ] Invite codes for one small area
-- [ ] Analytics that respect the privacy notice: match rate within 48 hours, time to first reply
-- [ ] Feedback button and a support inbox
+- [x] Remove demo data from the live site
+- [~] Invite codes for one small area: built; needs m11.sql run, then switch on and pick the area
+- [~] Analytics that respect the privacy notice: match rate within 48 hours, time to first reply (Pilot page)
+- [~] Feedback button and a support inbox
+- [~] Area alerts, the main passive feature: in the app once m11.sql is run; email and text need Brevo (docs/ALERTS.md)
 - Go/no-go: match rate and safety reports reviewed with the owner
 
 ## M12 Go-live checklist

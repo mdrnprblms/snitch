@@ -517,6 +517,7 @@ try {
   const invite = await one(MD, "public.mod_create_invite(1, 'first tester')");
   check('invite codes are 8 clear characters', /^[A-HJ-NP-Z2-9]{8}$/.test(invite), invite);
   await db.exec(`reset role; insert into auth.users (id, email) values ('${N}', 'al-n@example.test'), ('${N2}', 'al-n2@example.test')`);
+  check('and has no invite on record', (await one(N, 'public.pilot_info()')).has_invite === false);
   check('a new member is not yet in', (await one(N, 'public.pilot_info()')).invited === false);
   await refused('and cannot post', N, wanted(N), 'invite_needed');
   await refused('or set an alert area', N, `select ${area('Home', 51.513, -0.133, 500)}`, 'invite_needed');
