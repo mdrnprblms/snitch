@@ -929,7 +929,7 @@ function loadGoogleMap(key){
     const STYLES = [
       {elementType:'geometry',stylers:[{color:'#08080a'}]},
       {elementType:'labels.text.fill',stylers:[{color:'#86868c'}]},
-      {elementType:'labels.text.stroke',stylers:[{color:'#08080a'}]},
+      {elementType:'labels.text.stroke',stylers:[{color:'#222226'}]},   // not the ground colour, or the cut-out would remove it
       {elementType:'labels.icon',stylers:[{visibility:'off'}]},
       {featureType:'poi',stylers:[{visibility:'off'}]},
       {featureType:'road',elementType:'geometry',stylers:[{color:'#303036'}]},
@@ -1141,13 +1141,26 @@ function loadGoogleMap(key){
       void $('#gmap').offsetWidth; // so new bubbles fade in
       paint();
     };
-    // Google gives no way to draw beneath its roads, so the heat's layer is blended with the map instead: it fills the dark
-    // ground while roads and names stay visible on top. It has to be the layer, not the canvas: a canvas only blends inside its layer
-    const underStreets = () => { const pane = overlay.getPanes()?.overlayLayer; if (pane) pane.style.mixBlendMode = store.prefs.light ? 'multiply' : 'screen'; };
+    // Heat under the streets. Google gives no way to draw beneath its roads, so in dark mode the near-black ground is cut
+    // out of the map tiles (filter #roadsOnly in index.html) and the heat's layer is put behind them. Light mode multiplies
+    // instead. Safari may not apply such a filter to map tiles, which would hide the heat, so there it is drawn see-through
+    // on top. ?under=1 tries the full effect anyway
+    const ua = navigator.userAgent, safari = /AppleWebKit/.test(ua) && !/Chrome\/|Chromium|Edg\//.test(ua) && !/[?&]under=1\b/.test(location.search);
+    const underStreets = () => {
+      const pane = overlay.getPanes()?.overlayLayer;
+      if (!pane || pane.classList.contains('gm-style')) return;   // the local preview's stand-in map has no layers
+      const tiles = [...pane.parentElement.children].find(c => c.style.zIndex === '0');
+      const dark = !store.prefs.light, cut = dark && !safari && !!tiles && !transportOn;   // transport lines share the heat's layer
+      if (tiles) tiles.style.filter = cut ? 'url(#roadsOnly)' : '';
+      pane.style.zIndex = cut ? '-1' : '101';
+      pane.style.mixBlendMode = dark ? '' : 'multiply';
+      pane.style.opacity = dark && !cut && !transportOn ? '.62' : '';
+    };
     overlay.onAdd = () => { overlay.getPanes().overlayLayer.append(canvas); overlay.getPanes().floatPane.append(badge); underStreets(); };
     overlay.onRemove = () => { cancelAnimationFrame(frame); shown.forEach(i => i.ask?.remove()); clusterEls.forEach(e => e.remove()); shown.clear(); canvas.remove(); badge.remove(); };
     overlay.setMap(map);
     map.addListener('idle', () => overlay.draw());
+    map.addListener('tilesloaded', () => underStreets());
     refresh = paint;
     setTransport = on => {
       map.setOptions({styles:stylesNow()});

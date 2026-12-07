@@ -21,6 +21,8 @@
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- makes the map's dark ground see-through, leaving roads and names, so the heat can sit beneath them -->
+  <filter id="roadsOnly" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  2.6 2.6 2.6 0 -0.3"/></filter>
   <symbol id="locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
   <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></symbol>
   <symbol id="city" viewBox="0 0 24 24"><path d="M4 21V9l6-3v15M10 21V4l10 4v13M2 21h20"/><path d="M14 11h2m-2 4h2" stroke-width="2"/></symbol>
