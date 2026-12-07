@@ -2,6 +2,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html{height:100%;overflow:hidden}
 body{font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;background:#060019;color:var(--ink);height:100vh;height:100dvh;overflow:hidden;display:grid;place-items:center;-webkit-font-smoothing:antialiased}
+body.tight{font-family:"Inter Tight",Inter,system-ui,sans-serif}
 button,input{font:inherit;color:inherit;border:0;background:none}
 button,label{cursor:pointer}
 :focus-visible{outline:2px solid var(--pink);outline-offset:2px}
@@ -77,8 +78,12 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .livetag .dot{display:none;width:7px;height:7px;border-radius:50%;background:#ff4a24}
 .livetag.live .dot{display:block}
 @media (prefers-reduced-transparency:reduce){.livetag{background:#1b1a22;-webkit-backdrop-filter:none;backdrop-filter:none}}
-/* many bubbles close together become one numbered circle */
-.cluster{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;padding:0 6px;border-radius:50%;background:#f2f2f2;color:#0b0a12;border:1px solid #fff;font-size:14px;font-weight:700;box-shadow:0 3px 12px #0008;cursor:pointer}
+/* many bubbles close together become one small bubble with a number; the invisible ::before keeps it easy to tap */
+#explore .ask.many{height:22px;padding:0 7px;gap:4px;border-radius:10px;font-size:11px}
+#explore .ask.many b{font-weight:700;font-variant-numeric:tabular-nums}
+#explore .ask.many>svg{width:11px;height:9px}
+#explore .ask.many::after{left:7px;width:6px;height:6px;bottom:-3px}
+#explore .ask.many::before{content:"";position:absolute;inset:-11px -6px}
 .cap{bottom:34px;width:62px;text-align:center;font-size:9px;font-weight:700;letter-spacing:.4px}
 
 /* account, wallet and forms: one scrolling column, sized in rem so text can grow */
@@ -283,3 +288,7 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
 #explore.light .shade.bottom{background:linear-gradient(#0000,#0005 40%,#0006)}
 /* desktop: keep the bottom popups phone-sized instead of stretching across the window */
 @media (min-width:900px){#explore>.sheet{left:calc(50% - 220px);right:auto;width:440px}}
+
+/* submit: even space between the cards */
+#submit .pagecard>.card,#submit .pagecard>.place,#submit .pagecard>.banner{margin-top:.75rem}
+#submit #policeNote{margin-top:.5rem}

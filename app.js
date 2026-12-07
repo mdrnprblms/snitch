@@ -283,6 +283,9 @@ const syncLayers = () => $('#layersBtn').setAttribute('aria-pressed', filter !==
 $('#layersBtn').addEventListener('click', () => { const was = !$('#mapOpts').hidden; closeSheet(); closeTimer(); closeCities(); $('#mapOpts').hidden = was; if (!was) $('#mapOpts').focus({preventScroll:true}); });
 $('#layersShut').addEventListener('click', () => $('#mapOpts').hidden = true);
 addEventListener('keydown', e => { if (e.key === 'Escape') $('#mapOpts').hidden = true; });
+const applyFont = () => { document.body.classList.toggle('tight', store.prefs.tight !== false); $('#fontRow').setAttribute('aria-checked', store.prefs.tight !== false); };
+$('#fontRow').addEventListener('click', () => { store.prefs.tight = store.prefs.tight === false; persist(); applyFont(); });
+applyFont();
 $('#demoRow').setAttribute('aria-checked', DEMO);
 $('#demoRow').addEventListener('click', () => { store.prefs.demo = !DEMO; persist(); location.reload(); });
 if (!DEMO && BACKEND.mode === 'local') setTimeout(() => toast('No real posts yet. Turn on Demo data in Map options to preview.'), 900);
@@ -791,18 +794,33 @@ function loadGoogleMap(key){
     };
     const make = p => ({p, ask:null, shape:lobes(p.id), v:0, target:0, x:0, y:0, r:0, px:0, py:0});
 
-    // numbered circles: bubbles within 46 screen pixels of each other merge, at every zoom level (never at the closest zoom)
+    // numbered bubbles: bubbles close together on screen merge, at every zoom level (never at the closest zoom)
     const clusterEls = [];
     const fmtN = n => n >= 1000 ? (n/1000).toFixed(n < 10000 ? 1 : 0).replace('.0', '') + 'k' : String(n);
     const makeCluster = () => {
-      const el = Object.assign(document.createElement('button'), {type:'button', className:'cluster'});
+      const el = Object.assign(document.createElement('button'), {type:'button', className:'ask many on'});
       el.addEventListener('click', () => { closeSheet(); map.setCenter({lat:+el.dataset.lat, lng:+el.dataset.lng}); map.setZoom(Math.min(17, map.getZoom() + 2)); });
       google.maps.OverlayView.preventMapHitsFrom(el);
       overlay.getPanes().floatPane.append(el); clusterEls.push(el);
       return el;
     };
+    // a cluster wears the icon and colour of the most common kind of bubble inside it
+    const lookOf = p => (p.free ? 'free' : p.sale ? 'sale' : 'wanted') + (p.ring ? ' ring' : p.meet ? ' meet' : p.sale ? ' camera' : ' ask');
+    const commonest = items => {
+      const seen = new Map(); let best = null, most = 0;
+      items.forEach(i => { const k = lookOf(i.p), n = (seen.get(k) || 0) + 1; seen.set(k, n); if (n > most){ most = n; best = i.p; } });
+      return best;
+    };
+    const dress = (el, p, count) => {
+      const key = lookOf(p) + ':' + count;
+      if (el.dataset.look === key) return;
+      el.dataset.look = key;
+      const mark = p.ring ? DOORBELL : p.meet ? HEART : p.sale ? CAMERA : null;
+      el.classList.toggle('free', !!p.free); el.classList.toggle('sale', !p.free && !!p.sale);
+      el.replaceChildren(mark ? mark.cloneNode(true) : document.createTextNode('?'), mk('b', '', count));
+    };
     const paint = () => {
-      const view = map.getBounds(), R = map.getZoom() >= 17 ? 0 : 46;
+      const view = map.getBounds(), z = map.getZoom(), R = z >= 17 ? 0 : z >= 15 ? 40 : 68;
       const active = [];
       shown.forEach(item => {
         const v = visible(item.p) ? heatAt(item.p, hour) : 0;
@@ -835,11 +853,11 @@ function loadGoogleMap(key){
             if (!top || score > top.score) top = {p, score};
           }
         } else {
-          const n = g.items.length, el = clusterEls[used++] || makeCluster(), size = n < 10 ? 44 : n < 100 ? 48 : n < 1000 ? 52 : 56;
+          const n = g.items.length, el = clusterEls[used++] || makeCluster(), lead = commonest(g.items);
           g.items.forEach(i => { if (i.ask) i.ask.classList.remove('on'); });
-          el.textContent = fmtN(n); el.dataset.lat = g.lat / n; el.dataset.lng = g.lng / n;
+          dress(el, lead, fmtN(n)); el.dataset.lat = g.lat / n; el.dataset.lng = g.lng / n;
           el.setAttribute('aria-label', n + ' snitches here. Tap to zoom in');
-          Object.assign(el.style, {left:(g.sx / n) + 'px', top:(g.sy / n) + 'px', width:size + 'px', height:size + 'px', display:''});
+          Object.assign(el.style, {left:(g.sx / n) + 'px', top:(g.sy / n) + 'px', display:''});
         }
       });
       for (let i = used; i < clusterEls.length; i++) clusterEls[i].style.display = 'none';

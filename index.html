@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SNITCH</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Inter+Tight:wght@400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -111,6 +111,7 @@
       <button type="button" data-f="ring" aria-pressed="false">Ring doorbell</button>
     </div>
     <button class="row" id="lightRow" type="button" role="switch" aria-checked="false"><span>Light map<small>A bright map instead of the dark one</small></span><span class="pill" aria-hidden="true"></span></button>
+    <button class="row" id="fontRow" type="button" role="switch" aria-checked="true"><span>Inter Tight typeface<small>For testing: off goes back to the previous font</small></span><span class="pill" aria-hidden="true"></span></button>
     <button class="row" id="demoRow" type="button" role="switch" aria-checked="true"><span>Demo data<small>Made-up bubbles to preview the app. Turn off to see real posts only</small></span><span class="pill" aria-hidden="true"></span></button>
     <button class="row" id="transitRow" type="button" role="switch" aria-checked="false"><span>Public transport<small>Tube, Elizabeth line, DLR and main bus routes</small></span><span class="pill" aria-hidden="true"></span></button>
   </div>
@@ -140,8 +141,6 @@
 <!-- Submit a snitch -->
 <section class="screen page" id="submit" aria-label="Submit a snitch"><div class="pagecard">
   <header class="bar"><img src="logo.webp" alt="SNITCH"><button class="round close" data-go="explore" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#x"/></svg></button></header>
-  <p class="eyebrow">SHARE THE MOMENT</p>
-  <h1>Right place.<br>Right now.</h1>
   <div class="card sel option">
     <button class="hit" aria-label="Submit a video" aria-pressed="true"></button>
     <div class="line"><span class="ico"><svg class="i" aria-hidden="true"><use href="#upload"/></svg></span><span><b class="t">Submit a video</b><span class="s">Choose from your camera roll</span></span><span class="radio"><svg class="i" aria-hidden="true"><use href="#check"/></svg></span></div>
