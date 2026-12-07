@@ -21,8 +21,10 @@ const BACKEND = (() => {
   return {
     mode:'supabase', ready:Promise.resolve(), user:() => ({id:me(), email:'mock@example.test'}), onAuth:() => {},
     signIn:() => Promise.resolve(), signOut:() => Promise.resolve(),
-    listPosts:() => run(d => d.posts.filter(p => p.status === 'open' && !blocked(d, me(), p.author))),
-    createPost:p => run(d => { if (d.banned.includes(me())) throw new Error('violates row-level security'); const row = {...p, id:id(), author:me(), status:'open', expires_at:new Date(Date.now() + 2592e6).toISOString()}; d.posts.push(row); return row; }),
+    listPosts:() => run(d => d.posts.filter(p => p.status === 'open' && !blocked(d, me(), p.author)).map(({author, ...p}) => ({...p, mine:author === me()}))),
+    acceptTerms:() => Promise.resolve(),
+    blockPoster:post => run(d => { d.blocks.push({by:me(), who:d.posts.find(p => p.id === post).author}); }),
+    createPost:p => run(d => { if (d.banned.includes(me())) throw new Error('violates row-level security'); const row = {...p, id:id(), author:me(), status:'open', expires_at:new Date(Date.now() + 2592e6).toISOString()}; d.posts.push(row); return {...row, mine:true}; }),
     updatePost:(i, patch) => run(d => Object.assign(d.posts.find(p => p.id === i), patch)),
     deletePost:i => run(d => { d.posts = d.posts.filter(p => p.id !== i); }),
     report:r => run(d => {

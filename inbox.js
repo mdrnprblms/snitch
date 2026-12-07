@@ -75,12 +75,13 @@ function threadRow(r){
   return b;
 }
 
-function blockPerson(id, after){
-  if (!confirm('Block ' + who(id) + '? You will not see each other’s posts or messages.')) return;
-  BACKEND.block(id).then(() => {
-    INBOX.replies.forEach(r => { if (otherOf(r) === id) FOOTAGE.drop(r.id); });
-    SPOTS.forEach(p => { if (p.real && p.author === id) p.gone = true; });
-    refresh(); redraw(); toast('Blocked'); return refreshInbox();
+// target is a member's id (from a conversation or stream) or {post} for whoever wrote a post, whose id we are not given
+function blockPerson(target, after){
+  const post = target.post;
+  if (!confirm('Block ' + (post ? 'the person who posted this' : who(target)) + '? You will not see each other’s posts or messages.')) return;
+  (post ? BACKEND.blockPoster(post) : BACKEND.block(target)).then(() => {
+    INBOX.replies.forEach(r => { if (post ? r.post_id === post : otherOf(r) === target) FOOTAGE.drop(r.id); });
+    toast('Blocked'); return Promise.all([reloadPosts(), refreshInbox()]);
   }).then(after).catch(e => toast(inboxError(e)));
 }
 
@@ -171,7 +172,7 @@ function inboxGo(p){
   if (mine){ INBOX.thread = mine.id; location.hash = 'thread'; return; }
   INBOX.composeFor = p; location.hash = 'compose';
 }
-$('#sheetBlock').addEventListener('click', () => { const p = openSpot; if (p && p.real && !p.own) blockPerson(p.author, closeSheet); });
+$('#sheetBlock').addEventListener('click', () => { const p = openSpot; if (p && p.real && !p.own) blockPerson({post:p.uid}, closeSheet); });
 
 BACKEND.ready.then(() => {
   if (!myId()) return;

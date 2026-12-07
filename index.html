@@ -2,6 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' blob: https://maps.googleapis.com https://maps.gstatic.com https://cdn.jsdelivr.net/npm/@supabase/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.googleusercontent.com; media-src 'self' blob:; connect-src 'self' data: blob: https://*.googleapis.com https://*.gstatic.com https://*.google.com https://api.tfl.gov.uk https://chcstlftjwhcbqkuohmp.supabase.co wss://chcstlftjwhcbqkuohmp.supabase.co; worker-src 'self' blob:; frame-src https://*.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SNITCH</title>
 <meta name="description" content="A UK map for requesting and sharing short videos and photos of places and incidents.">
@@ -12,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Inter+Tight:wght@400..700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Inter+Tight:wght@400..700&display=swap" rel="stylesheet" media="print" id="fonts">
 <link rel="preload" as="image" href="figure.webp">
 <link rel="preload" as="image" href="logo.webp">
 <link rel="stylesheet" href="styles.css">
@@ -82,19 +83,19 @@
     <div class="law"><b class="tag warn">CARE</b><div><b class="t">Doorbell cameras</b><span class="s">Only share footage of your own property and the street in front of it. Footage that reaches neighbours’ homes or gardens can breach their privacy. Make sure all doorbell footage you share complies with the terms and conditions of the product used to capture it.</span></div></div>
     <div class="law"><b class="tag no">NO</b><div><b class="t">Targeting one person</b><span class="s">Following, watching or repeatedly filming someone is harassment, even in public. If anyone asks you to stop, stop.</span></div></div>
     <div class="law"><b class="tag no">NO</b><div><b class="t">Naming or identifying people</b><span class="s">Never post names, addresses, number plates or faces of anyone you suspect. Doing so gets you banned. Take it to the police instead.</span></div></div>
-    <div class="law"><b class="tag warn">POLICE FIRST</b><div><b class="t">Crimes</b><span class="s">Report crimes to the police first and add the crime reference number. Footage of a crime is only shared once the police have been told.</span></div></div>
+    <div class="law"><b class="tag warn">POLICE FIRST</b><div><b class="t">Crimes</b><span class="s">Report crimes to the police first and add the crime reference number. Footage of a crime is only shared once the police have been told. A fake reference number is against the <a href="#terms">Terms of use</a>. We cannot check numbers, and the legal responsibility for sharing crime footage is yours.</span></div></div>
   </div>
   <p class="s fine">This is the law in England and Wales; Scotland and Northern Ireland differ in places. It is general information, not legal advice. Posting footage of people you can identify, with or without a tip, also brings privacy and data-protection duties. Transport data: Powered by TfL Open Data. Contains OS data © Crown copyright and database rights 2016 and Geomni UK Map data © and database rights 2019.</p>
 
-  <p class="storenote">SNITCH keeps your settings and sign-in on this device. It sets no advertising or tracking cookies. The map and fonts come from Google. <a href="#storage">Cookies and storage</a></p>
+  <p class="storenote">SNITCH keeps your settings and sign-in on this device. It sets no advertising or tracking cookies. The map and fonts come from Google. <a href="#storage">Cookies and storage</a> <a href="#terms">Terms of use</a></p>
 
   <label class="check" id="acceptRow">
     <input type="checkbox" id="accept" aria-describedby="acceptErr">
-    <span>I have read and accept these rules, and I will follow them whenever I use SNITCH.</span>
+    <span>I have read and accept these rules and the Terms of use, and I will follow them whenever I use SNITCH.</span>
   </label>
 
   <div class="foot">
-    <div class="err" id="acceptErr" role="alert" hidden>Please confirm you have read and accepted the rules to continue.</div>
+    <div class="err" id="acceptErr" role="alert" hidden>Please confirm you have read and accepted the rules and Terms of use to continue.</div>
     <button class="cta" id="enter"><span id="enterTxt">I understand, show the map</span><svg class="i" aria-hidden="true"><use href="#arrow"/></svg></button>
   </div>
 </div></section>
@@ -201,6 +202,7 @@
       <label class="field wide" id="crimeRefField">Crime reference number<input id="crimeRef" maxlength="20" placeholder="From the police, e.g. 1234567/26"></label>
     </div>
     <p class="s" id="policeNote">Report a crime to the police first. Footage of a crime is only shared once the police have been told, with the reference number above.</p>
+    <label class="check" id="crimeSwearRow"><input type="checkbox" id="crimeSwear"><span id="crimeSwearText"></span></label>
   </div>
   <button class="card place" data-cities><svg class="i" aria-hidden="true"><use href="#pin"/></svg><span class="grow"><span class="s">Pinned where the map is centred</span><b class="t areaName">London</b></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <div class="foot">

@@ -8,7 +8,7 @@ const BACKEND = (() => {
       mode:'local', ready:Promise.resolve(), user:() => null, onAuth:() => {},
       signIn:notReady('Signing in'), signOut:() => Promise.resolve(),
       listPosts:() => Promise.resolve([]), createPost:notReady('Posting'), updatePost:notReady('Editing'), deletePost:notReady('Deleting'),
-      report:notReady('Reporting'), block:notReady('Blocking'), unblock:notReady('Blocking'), mute:notReady('Muting'), unmute:notReady('Muting'),
+      report:notReady('Reporting'), block:notReady('Blocking'), blockPoster:notReady('Blocking'), acceptTerms:() => Promise.resolve(), unblock:notReady('Blocking'), mute:notReady('Muting'), unmute:notReady('Muting'),
       loadInbox:() => Promise.resolve({replies:[], messages:[], mutes:[], blocks:[]}), sendReply:notReady('Replying'), setReply:notReady('Replying'), sendMessage:notReady('Messaging'),
       createOffer:notReady('Sending footage'), setOffer:notReady('Sending footage'), offerOpen:notReady('Sending footage'), signal:notReady('Sending footage'),
       myStatus:notReady('Accounts'), appeal:notReady('Appealing'), modQueue:notReady('Moderating'), modAct:notReady('Moderating'), modUnban:notReady('Moderating'), modUphold:notReady('Moderating'),
@@ -19,7 +19,7 @@ const BACKEND = (() => {
   }
   let client = null, current = null; const listeners = [];
   // crime reference numbers are deliberately not readable, so columns are always named
-  const POST = 'id,kind,category,title,price_pence,lat,lng,happened_at,expires_at,status,author';
+  const POST = 'id,kind,category,title,price_pence,lat,lng,happened_at,expires_at,status';
   const ok = ({ data, error }) => { if (error) throw error; return data; };
   const ready = new Promise((resolve, reject) => {
     const s = document.createElement('script');
@@ -44,13 +44,18 @@ const BACKEND = (() => {
     signOut: async () => { await ready; await client.auth.signOut(); },
     listPosts: async () => {
       await ready;
-      const { data, error } = await client.from('posts').select(POST).eq('status', 'open').gt('expires_at', new Date().toISOString());
-      if (error) throw error; return data;
+      const { data, error } = await client.rpc('map_posts');
+      if (!error) return data;
+      if (error.code !== 'PGRST202') throw error;
+      // only until supabase/m10-risks.sql has been run: the old direct read
+      const old = ok(await client.from('posts').select(POST + ',author').eq('status', 'open').gt('expires_at', new Date().toISOString()));
+      return old.map(({ author, ...r }) => ({ ...r, mine:!!current && author === current.id }));
     },
-    createPost: async p => { await need(); const { data, error } = await client.from('posts').insert({ ...p, author:current.id }).select(POST).single(); if (error) throw error; return data; },
+    createPost: async p => { await need(); const { data, error } = await client.from('posts').insert({ ...p, author:current.id }).select(POST).single(); if (error) throw error; return { ...data, mine:true }; },
     updatePost: async (id, patch) => { await need(); const { data, error } = await client.from('posts').update(patch).eq('id', id).select(POST).single(); if (error) throw error; return data; },
     deletePost: async id => { await need(); const { error } = await client.from('posts').delete().eq('id', id); if (error) throw error; },
     report: async r => { await need(); const { error } = await client.from('reports').insert({ ...r, reporter:current.id }); if (error) throw error; },
+    blockPoster: async post => { await need(); ok(await client.rpc('block_poster', { post })); },
     block: async id => { await need(); ok(await client.from('blocks').upsert({ blocker:current.id, blocked:id }, { ignoreDuplicates:true })); },
     unblock: async id => { await need(); ok(await client.from('blocks').delete().eq('blocker', current.id).eq('blocked', id)); },
     mute: async id => { await need(); ok(await client.from('mutes').upsert({ muter:current.id, muted:id }, { ignoreDuplicates:true })); },
@@ -76,7 +81,12 @@ const BACKEND = (() => {
     modAct: async (report, action, note) => { await need(); ok(await client.rpc('mod_act', { report, action, note })); },
     modUnban: async target => { await need(); ok(await client.rpc('mod_unban', { target })); },
     modUphold: async appeal => { await need(); ok(await client.rpc('mod_uphold', { appeal })); },
-    exportData: async () => { await need(); return ok(await client.rpc('export_my_data')); },
+    exportData: async () => {
+      await need();
+      const data = ok(await client.rpc('export_my_data')), terms = await client.rpc('my_terms');
+      return terms.error ? data : { ...data, terms_accepted:terms.data };
+    },
+    acceptTerms: async version => { await need(); ok(await client.rpc('accept_terms', { version })); },
     // the sign-in no longer exists afterwards, so only this browser's copy of it needs removing
     deleteAccount: async () => { await need(); ok(await client.rpc('delete_my_account', { confirm:'DELETE' })); await client.auth.signOut({ scope:'local' }).catch(() => {}); },
     streamStatus: async () => { await need(); return ok(await client.rpc('stream_status')); },

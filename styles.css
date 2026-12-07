@@ -380,3 +380,5 @@ h1[tabindex="-1"]:focus{outline:none}
 /* M10 */
 .storenote{margin:.75rem 0 0;font-size:.8125rem;line-height:1.4;color:var(--grey)}
 .storenote a{color:inherit;display:flex;align-items:center;width:max-content;min-height:44px}
+.check[hidden],.tick[hidden]{display:none}
+.law a{color:inherit;text-decoration:underline}

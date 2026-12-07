@@ -1,4 +1,6 @@
 // In-app legal pages. DRAFT text: a solicitor must review all of it before launch (see MILESTONES.md, M12).
+// the date of the wording people accept. Change it (and terms_version() in the database) when the terms change
+const TERMS_VERSION = '2026-12-07';
 const POLICY = {
   rules: {
     title: 'Community rules',
@@ -7,7 +9,7 @@ const POLICY = {
       ['Film only where you may', 'Public places are fine. Ask first in private places that are open to the public. Never film where people expect privacy. The map key explains this in full.'],
       ['Footage stays private', 'Footage is never shown on the map. It is shared privately, directly between the two people involved. Do not repost or forward footage you have been sent.'],
       ['Never name or identify people', 'Do not post or share names, home addresses, number plates, social media accounts or faces of anyone you suspect of anything. Doing this gets you banned. Take it to the police.'],
-      ['Police first for crimes', 'If footage shows a crime, report it to the police first. You will need the crime reference number before the footage is shared. We do this so the police can always get access to it.'],
+      ['Police first for crimes', 'If footage shows a crime, report it to the police first. You will need the crime reference number before the footage is shared. We do this so the police can always get access to it. Never enter a false, invented or borrowed reference number: it breaks the terms and gets you banned. We cannot check numbers, so you are fully responsible for what you enter and what you share.'],
       ['Doorbell and home cameras', 'Make sure all doorbell footage you share complies with the terms and conditions of the product used to capture it. Only share your own property and the street in front of it.'],
       ['No targeting', 'Following, watching or repeatedly filming one person is harassment. If someone asks you to stop, stop.'],
       ['Live streams', 'A moderator has to approve your account before you can go live. Streams are limited to 5 viewers and 10 minutes, and viewers see them a few seconds late. Moderators and the people watching can report a stream, and a moderator can end it at any time. Do not stream anywhere you are not allowed to film, and do not record or repost someone else’s stream.'],
@@ -20,7 +22,7 @@ const POLICY = {
     title: 'Privacy notice',
     intro: 'This is how SNITCH handles your data. If you look around as a guest, what you do stays in your browser. The map itself is provided by Google.',
     parts: [
-      ['What we collect', 'Your email address, the posts you create (title, category, time, approximate location and any crime reference number), messages between you and other users, and reports made about you or by you.'],
+      ['What we collect', 'Your email address, the posts you create (title, category, time, approximate location and any crime reference number), messages between you and other users, reports made about you or by you, and when you accepted the rules and Terms of use.'],
       ['What we do not collect', 'Footage. Videos and photos are sent directly from one person to another and are not stored on our servers. We do not sell your data.'],
       ['How footage is sent', 'Footage goes straight from one device to the other, encrypted on the way, only after the person receiving it agrees. A direct connection can show each of you the other’s internet (IP) address, and a public connection service (run by Cloudflare) sees it while the two devices find each other. If a direct connection fails and a backup relay is needed, the encrypted data passes through a relay run by Metered, which cannot read the footage but does see both internet addresses. We keep a record that footage was offered: when, whether it was a photo or video, its size, whether it shows a crime and any crime reference number given. The record stays with the conversation.'],
       ['Live streams', 'A live stream goes from the streamer’s device to each viewer and is not recorded or stored by SNITCH. When the backup relay is set up, streams pass through it (run by Metered), encrypted, so streamers and viewers do not see each other’s internet (IP) address. We keep a stream’s title, approximate location and times, and who joined it, for 30 days, or as long as a report about it is kept.'],
@@ -41,7 +43,7 @@ const POLICY = {
     intro: 'SNITCH sets no cookies of its own, and has no advertising or analytics. It does keep a few things in your browser so that it works.',
     parts: [
       ['Your settings', 'Map options, saved bubbles and the sample wallet. Kept until you clear them.'],
-      ['Rules accepted', 'A note that you have accepted the rules. Forgotten when you close the browser.'],
+      ['Rules and terms accepted', 'A note that you have accepted the rules and Terms of use. Forgotten when you close the browser. If you have an account, we also record the date with it.'],
       ['Your sign-in', 'If you sign in, a token that keeps you signed in until you sign out.'],
       ['Offline copy', 'A copy of the app’s own pages and pictures, so it opens quickly and without a connection. No messages, footage or map data.'],
       ['Other companies', 'Your browser fetches the map from Google Maps, fonts from Google Fonts and, when accounts are on, a code library from jsDelivr. Public transport routes come from Transport for London when you turn them on. Each of them sees your internet (IP) address, and Google may store its own data under its privacy policy. Footage and live streams use the services named in the privacy notice.'],
@@ -55,11 +57,15 @@ const POLICY = {
       ['Who can use it', 'You must be 18 or over and be allowed to share what you share.'],
       ['What you share', 'You are responsible for the footage you share and for having the right to share it. Doorbell and camera footage must comply with the terms and conditions of the product used to capture it.'],
       ['What we do', 'SNITCH connects people. We do not review, store or check the footage that passes between users, and we are not responsible for what users share with each other.'],
-      ['Crimes', 'Report crimes to the police first. For footage of a crime we ask for a crime reference number before the footage is shared.'],
+      ['Crimes', 'Report crimes to the police first. For footage of a crime we ask for a crime reference number before the footage is shared. Asking for a number does not mean we have checked it, and entering one does not replace giving the footage to the police.'],
+      ['Fake crime reference numbers', 'Entering a false, invented or borrowed crime reference number, or one that belongs to a different incident, is against these terms. It will get your account banned and may be a criminal offence. SNITCH cannot verify any crime reference number and does not claim to.'],
+      ['Footage of a crime is your responsibility', 'If you share footage of a crime, as its owner or as the person sending it, you are fully responsible for the decision to share it and for everything that follows. That includes any legal issue caused by not giving the footage to the police, by entering a false or wrong crime reference number so that it can be shared, or by sharing something that affects an investigation, a trial or another person.'],
+      ['SNITCH accepts no responsibility for this', 'To the fullest extent the law allows, SNITCH accepts no responsibility or liability whatsoever for any claim, loss, prosecution, penalty or other consequence that comes from footage of a crime being shared without being given to the police, or from a false or wrong crime reference number. If a claim is brought against SNITCH because you did either of those things, you agree to cover the reasonable losses and costs it causes.'],
       ['Rules', 'You must follow the community rules. Naming or identifying people is a banning offence.'],
       ['Removing content and accounts', 'We can remove posts and ban accounts that break the rules or put people at risk, with or without notice.'],
       ['Tips and rewards', 'Tips are not live. Anything you see about money in the app is a preview.'],
-      ['Liability and law', 'We provide SNITCH as it is. These terms are governed by the law of England and Wales.']
+      ['Liability and law', 'We provide SNITCH as it is. Nothing in these terms limits liability for death or personal injury caused by negligence, for fraud, or for anything else the law does not allow to be limited, and your legal rights as a consumer are not affected. These terms are governed by the law of England and Wales.']
     ]
   }
 };
+const CRIME_SWEAR = 'This reference number is genuine and the police gave it for this incident. I know a fake one breaks the terms, SNITCH cannot check it, and I am fully responsible for any legal consequences. As far as the law allows, SNITCH accepts no responsibility.';

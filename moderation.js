@@ -149,9 +149,8 @@ function loadQueue(){
     .catch(e => toast(modError(e)));
 }
 // take what was just removed off the moderator's own map
-function hideRemoved(r, action){
-  SPOTS.forEach(p => { if (p.real && ((!r.reply_id && p.uid === r.post_id) || (action === 'ban' && p.author === r.reported_user))) p.gone = true; });
-  refresh(); redraw();
+function hideRemoved(){
+  reloadPosts().catch(() => {});
 }
 
 $('#sheetReport').addEventListener('click', () => {

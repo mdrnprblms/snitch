@@ -272,17 +272,22 @@ const FOOTAGE = (() => {
       const [okL, ok] = tick('I may share this, and it does not name anyone or follow one person.');
       n.append(okL);
       let crime = null, ref = null;
-      if (crimePost) note('This post is about a crime and already has a police reference.');
+      const [swearL, swear] = tick(crimePost
+        ? 'I am fully responsible for sharing this footage of a crime, including whether the police have it. As far as the law allows, SNITCH accepts no responsibility.'
+        : CRIME_SWEAR);
+      if (crimePost){ note('This post is about a crime and has a police reference, which SNITCH cannot check.'); n.append(swearL); }
       else {
         const [cL, c] = tick('This shows a crime.'); crime = c; n.append(cL);
-        const [f, i] = field('Police crime reference number', 20); ref = i; f.hidden = true; n.append(f);
-        c.addEventListener('change', () => { f.hidden = !c.checked; });
+        const [f, i] = field('Police crime reference number', 20); ref = i; f.hidden = true; swearL.hidden = true; n.append(f, swearL);
+        c.addEventListener('change', () => { f.hidden = swearL.hidden = !c.checked; swear.checked = false; });
+        i.addEventListener('input', () => { swear.checked = false; });
       }
       note(IP);
       button('OFFER TO SEND', 'cta', () => {
         if (!ok.checked) return toast('Tick the box to confirm you may share it');
         const shows = crimePost || crime.checked, number = !crimePost && shows ? ref.value.trim() : null;
         if (!crimePost && shows && !/^[A-Za-z0-9/-]{6,20}$/.test(number)) return toast('Report it to the police first, then add the reference number');
+        if (shows && !swear.checked) return toast('Tick the box about footage of a crime');
         offer(p, shows, number);
       });
       button('Cancel', 'row', back);

@@ -29,6 +29,16 @@ Left over: anyone faking the website address can still use the key up to the cap
 
 ## Stage 2: code and database only
 
+**Built 7 December 2026.** Needs supabase/m10-risks.sql run in the Supabase SQL editor. Two differences from below:
+- The map is not limited to the visible area, because a scraper could simply ask for the whole UK. Instead it is capped
+  at the newest 1,000 posts and 200 loads an hour. Loading by area is for when there are more posts than that.
+- Replying to a post, or blocking its writer, still reveals that one member's code, within the limits of 20 replies an
+  hour and 20 blocks a day. Live stream lists show the streamer's code.
+
+The same file records that each account accepted the rules and Terms of use (version 2026-12-07), and refuses posts,
+replies, messages, footage offers and streams without it. Stage 5's wording and tick box for crime references (H, steps 3
+and 4 in part) were also done early, at the owner's request.
+
 ### E. Content security policy and pinned deployment
 1. Add a `Content-Security-Policy` meta tag to index.html listing only what the app uses: itself, Google Maps,
    Google Fonts, cdn.jsdelivr.net, the Supabase project (https and wss), and later the CAPTCHA address.

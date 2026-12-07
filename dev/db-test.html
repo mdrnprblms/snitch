@@ -27,8 +27,10 @@ try {
     create schema auth; create table auth.users (id uuid primary key, email text);
     create function auth.uid() returns uuid language sql stable as $f$ select nullif(current_setting('app.uid', true), '')::uuid $f$;
     grant usage on schema auth, public to anon, authenticated;`);
-  for (const f of ['schema.sql', 'm4.sql', 'm5.sql', 'm6.sql', 'm7.sql', 'm10.sql']) { await db.exec(await sql(f)); check('runs: ' + f, true); }
-  for (const f of ['m6.sql', 'm7.sql', 'm10.sql']) { await db.exec(await sql(f)); check('runs a second time: ' + f, true); }
+  for (const f of ['schema.sql', 'm4.sql', 'm5.sql', 'm6.sql', 'm7.sql', 'm10.sql', 'm10-risks.sql']) { await db.exec(await sql(f)); check('runs: ' + f, true); }
+  for (const f of ['m6.sql', 'm7.sql', 'm10.sql', 'm10-risks.sql']) { await db.exec(await sql(f)); check('runs a second time: ' + f, true); }
+  // everyone in these tests has accepted the terms, except where a test says otherwise
+  await db.exec('alter table public.profiles alter column terms_version set default public.terms_version()');
   await db.exec(`insert into auth.users (id) values ('${A}'), ('${B}'), ('${C}')`);
 
   let n = 0;
@@ -122,7 +124,8 @@ try {
   await allowed('moderator removes the post and bans E', M, act(onPost.id, 'ban', 'Repeated abuse'));
   check('E is banned', (await status(E)).banned === true);
   check('the reported post is gone from F’s map', (await as(F, `select id from public.posts where id = '${bad}'`)).rows.length === 0);
-  check('E’s other posts are gone too', (await as(F, `select id from public.posts where author = '${E}'`)).rows.length === 0);
+  const left = (await db.query(`select id from public.posts where author = '${E}' and status <> 'removed'`)).rows.length;
+  check('E’s other posts are gone too', left === 0);
   check('the conversation is gone for F', (await as(F, `select id from public.replies where id = '${rid}'`)).rows.length === 0);
   check('its messages are gone for F', (await as(F, `select id from public.messages where reply_id = '${rid}'`)).rows.length === 0);
   await refused('banned person cannot post', E, mkpost(E, 'Back again'));
@@ -354,6 +357,49 @@ try {
   await as(V1, `update public.replies set status = 'withdrawn' where id = '${orr}'`);
   await db.exec('reset role');
   check('withdrawing the reply cancels the footage offer', (await db.query(`select status from public.footage_offers where reply_id = '${orr}'`)).rows[0]?.status === 'cancelled');
+
+  // ---------- stage 2: blocks, authors, map and terms ----------
+  const [S1, S2, S3] = ['d1', 'd2', 'd3'].map(c => c.repeat(4) + '-0000-0000-0000-000000000000');
+  await db.exec(`reset role; insert into auth.users (id, email) values ('${S1}', 's1@example.test'), ('${S2}', 's2@example.test'), ('${S3}', 's3@example.test')`);
+  const map = async who => (await as(who, 'select public.map_posts() as r')).rows[0].r;
+  const made = (await as(S1, ins(S1, 'Stage two first'))).rows[0].id;
+  const made2 = (await as(S1, ins(S1, 'Stage two second'))).rows[0].id;
+  let seen = await map(S2);
+  check('the map lists other people’s open posts', seen.some(p => p.id === made) && seen.some(p => p.id === made2));
+  check('without saying who wrote them', seen.every(p => !('author' in p) && !('crime_ref' in p) && !('created_at' in p)));
+  check('and marks nobody else’s as yours', seen.find(p => p.id === made).mine === false);
+  check('your own are marked', (await map(S1)).find(p => p.id === made)?.mine === true);
+  await refused('the author column cannot be read', S2, 'select author from public.posts', 'permission denied');
+  await refused('or filtered on', S2, `select id from public.posts where author = '${S1}'`, 'permission denied');
+  check('the table itself lists nobody else’s posts', (await as(S2, `select id from public.posts where id = '${made}'`)).rows.length === 0);
+  await refused('guests cannot use the map', null, 'select public.map_posts()', 'permission denied');
+  await refused('the block check cannot be asked about anyone', S2, `select public.blocked_with('${S1}')`, 'permission denied');
+  const rr = (await as(S2, `insert into public.replies (post_id, sender, message) values ('${made}', '${S2}', 'I saw it') returning id`)).rows[0].id;
+  check('a post you replied to can still be read', (await as(S2, `select title from public.posts where id = '${made}'`)).rows[0]?.title === 'Stage two first');
+  await allowed('the author can still edit it', S1, `update public.posts set title = 'Stage two edited' where id = '${made}' returning id, title`);
+
+  await allowed('block whoever wrote a post', S2, `select public.block_poster('${made2}')`);
+  seen = await map(S2);
+  check('all their posts leave your map', !seen.some(p => p.id === made || p.id === made2));
+  check('and yours leave theirs', (await as(S2, `select id from public.replies where id = '${rr}'`)).rows.length === 0);
+  await refused('replying to someone who blocked you looks like a closed post', S2, `insert into public.replies (post_id, sender, message) values ('${made2}', '${S2}', 'again')`, 'post_closed');
+  await refused('cannot block yourself through a post', S1, `select public.block_poster('${made}')`, 'post_closed');
+  await refused('guests cannot block', null, `select public.block_poster('${made}')`, 'permission denied');
+  for (let i = 0; i < 19; i++) await as(S2, `select public.block_poster('${made}')`);
+  await refused('twenty blocks a day', S2, `select public.block_poster('${made}')`, 'rate_limited');
+  await db.exec(`reset role; insert into public.rate_events (user_id, kind) select '${S3}', 'map' from generate_series(1, 200)`);
+  await refused('the map cannot be pulled without end', S3, 'select public.map_posts()', 'rate_limited');
+
+  // terms
+  await db.exec(`reset role; update public.profiles set terms_version = null where id = '${S3}'`);
+  await refused('no posting before accepting the terms', S3, ins(S3, 'Not accepted yet'), 'terms_needed');
+  await refused('no replying either', S3, `insert into public.replies (post_id, sender, message) values ('${made}', '${S3}', 'hello there')`, 'terms_needed');
+  await refused('an old version does not count', S3, "select public.accept_terms('2020-01-01')", 'terms_old');
+  await refused('acceptance cannot be written directly', S3, `update public.profiles set terms_version = public.terms_version() where id = '${S3}'`, 'permission denied');
+  await refused('guests cannot accept', null, "select public.accept_terms(public.terms_version())", 'permission denied');
+  await allowed('accepting the current terms', S3, "select public.accept_terms(public.terms_version())");
+  await allowed('then posting works', S3, ins(S3, 'Accepted now'));
+  check('the date is recorded', !!(await as(S3, 'select public.my_terms() as r')).rows[0].r.at);
 } catch (e) { check('test run', false, e.message); }
 
 const bad = results.filter(r => !r.pass);

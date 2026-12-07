@@ -27,6 +27,7 @@ locations. Misuse could lead to someone being identified, accused, followed or h
 | Reports, with a copy of the reported words | database, moderators only | safety | 12 months |
 | Warnings, moderators' log | database | fairness and accountability | 24 months |
 | Fingerprint (SHA-256) of the email, with any warnings, when a banned, warned or reported account is deleted | database, no user can read it | stop bans and reports being shaken off | up to 24 months |
+| Date and version of the rules and terms accepted | database, with the account | evidence of agreement | until the account is deleted |
 | Appeals | database | fairness | 24 months |
 | Email fingerprint beside recent activity counts, for any deleted account | database, no user can read it | daily limits cannot be reset | about 2 days |
 | Settings, sign-in token, offline copy | the user's browser | the app working | until cleared |

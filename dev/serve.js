@@ -24,6 +24,7 @@ http.createServer((q, r) => {
   if (!file.startsWith(require("path").join(dir)) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { r.statusCode = 404; return r.end("not found"); }
   const ext = require("path").extname(file);
   r.setHeader("content-type", types[ext] || "application/octet-stream"); r.setHeader("cache-control", "no-store");
-  if (name === "index.html") return r.end(fs.readFileSync(file, "utf8").replace("<script src=\"config.js\"></script>", stub));
+  if (name === "index.html") { const allow = "'sha256-" + require("crypto").createHash("sha256").update(stub.slice(8, -9)).digest("base64") + "'";
+    return r.end(fs.readFileSync(file, "utf8").replace("script-src 'self'", "script-src 'self' " + allow).replace("<script src=\"config.js\"></script>", stub)); }
   r.end(fs.readFileSync(file));
-}).listen(8766, "127.0.0.1");
+}).listen(+process.env.PORT || 8766, "127.0.0.1");

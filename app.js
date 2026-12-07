@@ -546,7 +546,8 @@ function renderSub(kind){
   if (POLICY[kind]) titles[kind] = POLICY[kind].title;
   titles.signin = BACKEND.user() ? 'Your account' : 'Sign up or sign in';
   $('#subTitle').textContent = titles[kind];
-  $('#subClose').dataset.go = kind === 'activity' ? 'wallet' : kind === 'results' ? 'find' : 'account';
+  let accepted = agreed; try { accepted = accepted || sessionStorage.getItem('snitchTerms') === TERMS_VERSION; } catch (e) {}
+  $('#subClose').dataset.go = !accepted && POLICY[kind] ? 'welcome' : kind === 'activity' ? 'wallet' : kind === 'results' ? 'find' : 'account';
   const note = t => body.append(mk('p', 's', t));
   const toggle = (label, sub, get, set) => {
     const b = mk('button', 'row'); b.type = 'button'; b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', get());
@@ -656,13 +657,14 @@ function renderSubmit(){
 }
 // real posts from the database (only when signed in): one spot per post, ids kept above the demo ids
 const realSpot = r => {
-  const me = BACKEND.user(), own = !!me && r.author === me.id;
-  return {id:1000000 + parseInt(r.id.slice(0, 13).replace('-', ''), 16), uid:r.id, author:r.author, lat:r.lat, lng:r.lng, bubble:true, real:true, own, size:.6, chance:1, curve:NIGHT, rolls:Array(24).fill(0),
+  const own = !!r.mine;
+  return {id:1000000 + parseInt(r.id.slice(0, 13).replace('-', ''), 16), uid:r.id, lat:r.lat, lng:r.lng, bubble:true, real:true, own, size:.6, chance:1, curve:NIGHT, rolls:Array(24).fill(0),
     sale:r.kind !== 'ask', free:r.kind === 'free', gift:r.kind === 'free', price:Math.round(r.price_pence / 100), at:new Date(r.happened_at), exp:new Date(r.expires_at),
     story:[r.title, CATS[r.category] + (own ? ' · Your post' : '')]};
 };
 const friendly = e => {
   const m = String((e && e.message) || e);
+  if (/terms_needed/.test(m)){ recordTerms(); return 'Accept the rules and Terms of use, then try again'; }
   return /crime_ref_needed/.test(m) ? 'That crime reference number is not valid'
     : /rate_limited/.test(m) ? 'That is a lot in a short time. Try again later'
     : /duplicate_post/.test(m) ? 'You already have a post with that title'
@@ -692,6 +694,20 @@ function ownRow(p){
   wrap.append(spotRow(p, 'your post'), acts);
   return wrap;
 }
+$('#crimeSwearText').textContent = CRIME_SWEAR;
+// the font stylesheet loads without holding up the page (kept out of the HTML so the security policy can bar inline scripts)
+{ const f = $('#fonts'), on = () => { f.media = 'all'; }; if (f.sheet) on(); else f.addEventListener('load', on); }
+// keeps the date of acceptance with the account; the database refuses posts and replies without it
+function recordTerms(){
+  if (BACKEND.mode === 'supabase' && BACKEND.user()) BACKEND.acceptTerms(TERMS_VERSION).catch(() => {});
+}
+BACKEND.ready.then(() => { if (agreed || (() => { try { return sessionStorage.getItem('snitchTerms') === TERMS_VERSION; } catch (e) { return false; } })()) recordTerms(); }).catch(() => {});
+// after blocking or removing something: ask again, and take off the map whatever is no longer sent
+async function reloadPosts(){
+  const rows = await BACKEND.listPosts(), keep = new Set(rows.map(r => r.id));
+  SPOTS.forEach(p => { if (p.real && !keep.has(p.uid)) p.gone = true; });
+  refresh(); redraw();
+}
 BACKEND.ready.then(async () => {
   if (BACKEND.mode !== 'supabase') return;
   const was = BACKEND.user() ? BACKEND.user().id : null;
@@ -709,7 +725,8 @@ BACKEND.ready.then(async () => {
   const sd = $('input[aria-label="Date filmed"]'), st = $('input[aria-label="Time filmed"]'), fd = $('input[aria-label="Date to find"]'), ft = $('input[aria-label="Time to find"]');
   [sd, fd].forEach(i => { i.value = today; i.max = today; i.min = isoDay(dayDate(365)); });
   st.value = hm; ft.value = hm;
-  const crime = () => { const c = CRIME_CATS.includes($('#postCat').value); $('#crimeRefField').hidden = !c; $('#policeNote').hidden = !c; };
+  const crime = () => { const c = CRIME_CATS.includes($('#postCat').value); $('#crimeRefField').hidden = !c; $('#policeNote').hidden = !c; $('#crimeSwearRow').hidden = !c; };
+  $('#crimeRef').addEventListener('input', () => { $('#crimeSwear').checked = false; });
   $('#postCat').addEventListener('change', crime); crime();
 }
 $('#shareBtn').addEventListener('click', () => {
@@ -727,13 +744,14 @@ $('#shareBtn').addEventListener('click', () => {
     if (!BACKEND.user()){ toast('Sign in to post a real snitch'); location.hash = 'signin'; return; }
     const cat = $('#postCat').value, ref = $('#crimeRef').value.trim(), crime = CRIME_CATS.includes(cat);
     if (crime && !/^[A-Za-z0-9/-]{6,20}$/.test(ref)){ toast('Add the police crime reference number first'); $('#crimeRef').focus(); return; }
+    if (crime && !$('#crimeSwear').checked){ toast('Tick the box to confirm the reference number is genuine'); $('#crimeSwear').focus(); return; }
     const when = new Date($('input[aria-label="Date filmed"]').value + 'T' + ($('input[aria-label="Time filmed"]').value || '00:00'));
     if (isNaN(when) || when > new Date()){ toast('Choose a date and time that has already happened'); return; }
     if (!checkIdentifying(title)) return;
     const c0 = mapCentre(), btn = $('#shareBtn'); btn.disabled = true;
     BACKEND.createPost({kind:postKind, category:cat, title, price_pence:price * 100, lat:c0.lat, lng:c0.lng, happened_at:when.toISOString(), crime_ref:crime ? ref : null})
       .then(r => {
-        const p = realSpot(r); SPOTS.push(p); $('#postTitle').value = ''; $('#crimeRef').value = '';
+        const p = realSpot(r); SPOTS.push(p); $('#postTitle').value = ''; $('#crimeRef').value = ''; $('#crimeSwear').checked = false;
         logAct('Posted: ' + title, 0); redraw(); toast('Posted. Your location is rounded to about 100 m');
         openSpotOnMap(p, when.getHours(), daysAgoOf(isoDay(when)));
       }).catch(e => toast(friendly(e))).finally(() => { btn.disabled = false; });
@@ -1058,7 +1076,7 @@ var agreed = false;     // rules accepted (kept for the browser session where st
 var lastRoute = null;
 function show(){
   const h = location.hash.slice(1);
-  let seen = agreed; try { seen = seen || !!sessionStorage.getItem('snitchSeen'); } catch (e) {}
+  let seen = agreed; try { seen = seen || sessionStorage.getItem('snitchTerms') === TERMS_VERSION; } catch (e) {}
   const SUBS = ['saved','mine','buys','alerts','settings','results','activity','rules','privacy','terms','signin','inbox','thread','compose','blocked','report','moderate','notices','live','golive','watch','data','storage'];
   const id = SUBS.includes(h) ? 'sub' : ['landing','welcome','explore','submit','find','account','wallet'].includes(h) ? h : 'landing';
   // nobody sees the map before accepting the rules, including from a shared or bookmarked link
@@ -1092,7 +1110,7 @@ function paintLanding(){
   $('#asGuest').className = member ? 'cta' : 'ghost';   // one filled button: whichever is the main action
 }
 const leaveLanding = to => {
-  let ok = agreed; try { ok = ok || !!sessionStorage.getItem('snitchSeen'); } catch (e) {}
+  let ok = agreed; try { ok = ok || sessionStorage.getItem('snitchTerms') === TERMS_VERSION; } catch (e) {}
   next = to; location.hash = ok ? to : 'welcome';
 };
 $('#signUp').addEventListener('click', () => leaveLanding('signin'));
@@ -1113,7 +1131,8 @@ $('#enter').addEventListener('click', () => {
     return;
   }
   agreed = true;
-  try { sessionStorage.setItem('snitchSeen', '1'); } catch (e) {}
+  recordTerms();
+  try { sessionStorage.setItem('snitchTerms', TERMS_VERSION); } catch (e) {}
   const to = next; next = 'explore';
   location.hash = to;
 });
