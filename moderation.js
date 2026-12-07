@@ -73,7 +73,7 @@ function modRender(kind, body){
       const chosen = pick.querySelector('input:checked');
       if (!chosen) return toast('Choose what is wrong');
       send.disabled = true;
-      BACKEND.report({post_id:t.post_id || null, reply_id:t.reply_id || null, offer_id:t.offer_id || null, reason:chosen.value, details:details.value.trim() || null})
+      BACKEND.report({post_id:t.post_id || null, reply_id:t.reply_id || null, offer_id:t.offer_id || null, ...(t.stream_id && {stream_id:t.stream_id}), reason:chosen.value, details:details.value.trim() || null})
         .then(() => { toast('Report sent'); MOD.target = null; location.hash = t.back; })
         .catch(e => { toast(modError(e)); send.disabled = false; });
     });
@@ -105,11 +105,12 @@ function modRender(kind, body){
   if (!q){ note('Loading…'); loadQueue(); return true; }
   const done = (p, message) => p.then(() => { toast(message); return loadQueue(); }).catch(e => toast(modError(e)));
 
+  LIVE.modSection(body);
   head('Reports (' + q.reports.length + ')');
   if (!q.reports.length) note('Nothing waiting.');
   q.reports.forEach(r => {
     const card = mk('article', 'case');
-    const what = r.offer_id ? 'Footage in a conversation' : r.reply_id ? (r.auto ? 'A reply' : 'A conversation') : 'A post';
+    const what = r.stream_id ? 'A live stream' : r.offer_id ? 'Footage in a conversation' : r.reply_id ? (r.auto ? 'A reply' : 'A conversation') : 'A post';
     card.append(mk('b', '', what + ' · ' + REASONS[r.reason]));
     card.append(mk('p', 's', who(r.reported_user) + (r.banned ? ' · banned' : '') + (r.warnings ? ' · ' + r.warnings + ' earlier warning' + (r.warnings > 1 ? 's' : '') : '') + ' · ' + fmtStamp(new Date(r.created_at))));
     if (r.snapshot) card.append(mk('div', 'msg', r.snapshot));
@@ -120,7 +121,7 @@ function modRender(kind, body){
     card.append(f,
       act('Dismiss', 'row', () => go('dismiss', 'Dismissed')),
       act('Warn', 'row', () => go('warn', 'Warning sent')),
-      act(r.reply_id ? 'Remove the conversation' : 'Remove the post', 'row danger', () => go('remove', 'Removed')),
+      act(r.stream_id ? 'End the stream' : r.reply_id ? 'Remove the conversation' : 'Remove the post', 'row danger', () => go('remove', 'Removed')),
       act('Remove and ban ' + who(r.reported_user), 'row danger', () => { if (confirm('Ban ' + who(r.reported_user) + '? All their posts and open conversations are removed.')) go('ban', 'Removed and banned'); }));
     body.append(card);
   });
@@ -137,7 +138,7 @@ function modRender(kind, body){
   q.banned.forEach(id => body.append(act('Unban ' + who(id), 'row', () => done(BACKEND.modUnban(id), 'Ban lifted'))));
   if (q.log.length) head('Recent actions');
   q.log.forEach(l => note(fmtStamp(new Date(l.created_at)) + ' · ' + l.action + ' · ' + who(l.target_user) + (l.note ? ' · ' + l.note : '')));
-  body.append(act('Check again', 'row', () => loadQueue()));
+  body.append(act('Check again', 'row', () => { loadQueue(); LIVE.loadMods(); }));
   return true;
 }
 

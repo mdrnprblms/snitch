@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>SNITCH live stream test</title>
+<!-- DEV ONLY (never deployed). Streamer (left), viewer (middle) and moderator (right)
+     side by side, using dev/mock-backend.js and a drawn clock in place of a camera. -->
+<body style="margin:0;background:#222;display:flex;gap:8px">
+<script>
+for (const [id, label] of [['bbbbbbbb-0000-0000-0000-000000000002', 'host'], ['aaaaaaaa-0000-0000-0000-000000000001', 'viewer'], ['cccccccc-0000-0000-0000-000000000003', 'mod']]){
+  const f = document.createElement('iframe');
+  f.name = 'mock:' + id; f.id = label; f.allow = 'autoplay'; f.src = '/?mock=1';
+  f.style.cssText = 'width:375px;height:700px;border:0';
+  document.body.append(f);
+}
+</script>

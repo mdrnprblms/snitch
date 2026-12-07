@@ -111,6 +111,7 @@
   <button class="abs round locate transit" id="layersBtn" aria-haspopup="dialog" aria-pressed="false" aria-label="Map options"><svg class="i" aria-hidden="true"><use href="#layers"/></svg></button>
   <button class="abs round locate" id="cityBtn" aria-haspopup="dialog" aria-label="Choose a city"><svg class="i" aria-hidden="true"><use href="#city"/></svg></button>
   <button class="abs round locate" id="locate" aria-label="Use my location"><svg class="i"><use href="#locate"/></svg></button>
+  <button class="abs livecount" id="liveCount" type="button" hidden></button>
   <div class="abs sheet" id="sheet" role="dialog" aria-labelledby="sheetTitle" tabindex="-1" hidden>
     <button class="abs round shut" id="shut" aria-label="Close details"><svg class="i"><use href="#x"/></svg></button>
     <p class="kind"><span id="sheetKind"></span><span class="onair" id="sheetLive">LIVE</span></p>
@@ -238,6 +239,7 @@
   <div class="who"><span class="ico"><svg class="i" aria-hidden="true"><use href="#user"/></svg></span><span>Your account<small id="acWho">Not signed in</small></span></div>
   <button class="row" data-go="signin"><span id="acSignin">Sign in<small>Accounts need the backend</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <button class="row" data-go="inbox"><span>Inbox<small id="acInbox">Replies and messages</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
+  <button class="row" data-go="live" id="acLive" hidden><span>Live streams<small>Watch, or go live</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <button class="row" data-go="notices" id="acNotices" hidden><span>Account notices<small></small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <button class="row" data-go="moderate" id="acModerate" hidden><span>Moderation<small>Reports, appeals and bans</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <button class="row" data-go="saved"><span>Saved<small id="acSaved">Bubbles you have bookmarked</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
@@ -278,5 +280,6 @@
 <script src="footage.js"></script>
 <script src="inbox.js"></script>
 <script src="moderation.js"></script>
+<script src="live.js"></script>
 </body>
 </html>

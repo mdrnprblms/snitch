@@ -81,9 +81,11 @@ Standing gate for every review: Apple HIG basics (44px targets, 11px minimum tex
 
 ## M7 Livestreams (moderated)
 
-- [ ] Go live, watch live, with a short delay so moderators can cut it
-- [ ] Report, block, kick and end-stream controls; stream rules shown before going live
-- [ ] Hard limits: viewers, length, and who can go live (verified accounts only)
+- [~] Go live and watch live: built (live.js, supabase/m7.sql), device to device, nothing recorded. Viewers are 8 seconds behind, moderators are not. Tested locally with a drawn picture; needs m7.sql run and a test with real phones
+- [~] Report, block, remove a viewer and end-stream controls; three rules to tick before going live
+- [~] Limits: 5 viewers, 10 minutes, 5 streams a day, and only accounts a moderator has approved (moderators are approved already). Change them in stream_limits() in m7.sql
+- **Free-tier limits:** with the relay on, all stream video goes through it, at about 500 kbit/s: roughly 40 MB or more of the relay allowance per viewer for a full 10 minutes. The streamer's phone uploads once per viewer
+- **Limits of the design:** the delay and the cut-off are done by the app on each device, so a modified app on the streamer's side could skip the delay (viewers still drop when a moderator ends it). Streams run whether or not a moderator is watching. No server-side recording, so a report is judged by what the moderator sees live
 - Review gate: moderator can end a live stream within seconds; free-tier limits documented
 
 ## M8 Rewards, placeholder only

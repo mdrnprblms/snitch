@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <title>SNITCH database rules test</title>
 <!-- DEV ONLY (never deployed). Run `node dev/serve.js`, then open http://127.0.0.1:8766/dev/db-test.html
-     Loads schema.sql, m4.sql, m5.sql and m6.sql into a throwaway Postgres in the browser (PGlite) and tries to break the rules.
+     Loads schema.sql, m4.sql, m5.sql m6.sql and m7.sql into a throwaway Postgres in the browser (PGlite) and tries to break the rules.
      It stands in for Supabase's auth schema and roles, so it is close to the real thing but not identical. -->
 <body style="font:14px/1.5 monospace;white-space:pre-wrap">Running…
 <script type="module">
@@ -27,8 +27,8 @@ try {
     create schema auth; create table auth.users (id uuid primary key);
     create function auth.uid() returns uuid language sql stable as $f$ select nullif(current_setting('app.uid', true), '')::uuid $f$;
     grant usage on schema auth, public to anon, authenticated;`);
-  for (const f of ['schema.sql', 'm4.sql', 'm5.sql', 'm6.sql']) { await db.exec(await sql(f)); check('runs: ' + f, true); }
-  for (const f of ['m6.sql']) { await db.exec(await sql(f)); check('runs a second time: ' + f, true); }
+  for (const f of ['schema.sql', 'm4.sql', 'm5.sql', 'm6.sql', 'm7.sql']) { await db.exec(await sql(f)); check('runs: ' + f, true); }
+  for (const f of ['m6.sql', 'm7.sql']) { await db.exec(await sql(f)); check('runs a second time: ' + f, true); }
   await db.exec(`insert into auth.users values ('${A}'), ('${B}'), ('${C}')`);
 
   let n = 0;
@@ -151,6 +151,84 @@ try {
   await allowed('tenth post', C, mkpost(C, 'Number ten'));
   await as(C, `delete from public.posts where title = 'Number ten'`);
   await refused('eleventh post in a day, even after deleting one', C, mkpost(C, 'Number eleven'), 'rate_limited');
+
+  // ---------- M7: live streams ----------
+  // fresh people, so nothing above affects them: H streams, V1..V6 watch, MD moderates, X is blocked
+  const id = h => h.repeat(8) + '-0000-0000-0000-000000000007';
+  const H = id('1'), V = ['2', '3', '4', '5', '6', '7'].map(id), MD = id('8'), X = id('9');
+  await db.exec(`reset role; insert into auth.users values ${[H, ...V, MD, X].map(u => `('${u}')`).join(', ')};
+    update public.profiles set is_moderator = true where id = '${MD}'`);
+  const call = async (who, fn) => (await as(who, `select public.${fn} as r`)).rows[0].r;
+  const live = t => `select public.go_live('${t}', 51.51312, -0.13329) as r`;
+  await refused('guests cannot list streams', null, 'select public.stream_status()', 'permission denied');
+  await refused('stream tables cannot be read directly', H, 'select * from public.streams', 'permission denied');
+  await refused('viewer tickets cannot be read directly', H, 'select * from public.stream_viewers', 'permission denied');
+  await refused('not approved: cannot go live', H, live('Street party'), 'not_approved');
+  await refused('nobody can approve themselves', H, `update public.profiles set can_stream = true where id = '${H}'`, 'permission denied');
+  await refused('only moderators approve streamers', H, `select public.mod_streamer('${H}', true)`, 'not_moderator');
+  await allowed('ask to be approved', H, `select public.ask_to_stream('I film local events')`);
+  check('moderator sees the request', (await call(MD, 'mod_streams()')).requests.some(r => r.user_id === H));
+  await allowed('moderator approves', MD, `select public.mod_streamer('${H}', true)`);
+  await refused('a title that identifies someone', H, live('His name is Dave'), 'stream_identifies');
+  const s1 = (await allowed('approved person goes live', H, live('Street party'))).rows[0]?.r;
+  check('limits come back with it', s1?.viewers === 5 && s1?.minutes === 10);
+  const listed = (await call(V[0], 'stream_status()')).live.find(x => x.id === s1.id);
+  check('others see it, with a rounded location', listed && String(listed.lat) === '51.513', JSON.stringify(listed));
+  await refused('streamer cannot join their own', H, `select public.join_stream('${s1.id}')`, 'stream_own');
+  const tickets = [];
+  for (const v of V.slice(0, 5)) tickets.push((await call(v, `join_stream('${s1.id}')`)).ticket);
+  check('five viewers get five different tickets', new Set(tickets).size === 5);
+  await refused('sixth viewer is turned away', V[5], `select public.join_stream('${s1.id}')`, 'stream_full');
+  await allowed('a moderator still gets in', MD, `select public.join_stream('${s1.id}')`);
+  let beat = await call(H, `stream_beat('${s1.id}')`);
+  check('streamer sees six, one marked moderator', beat.viewers.length === 6 && beat.viewers.filter(x => x.moderator).length === 1);
+  check('a viewer learns nothing about other viewers', !('viewers' in await call(V[0], `stream_beat('${s1.id}')`)));
+  check('someone who never joined gets "ended"', (await call(X, `stream_beat('${s1.id}')`)).state === 'ended');
+  await refused('a viewer cannot end it', V[0], `select public.end_stream('${s1.id}')`, 'not_allowed');
+  await refused('a viewer cannot remove another', V[0], `select public.kick_viewer('${s1.id}', '${V[1]}')`, 'not_allowed');
+  await allowed('streamer removes a viewer', H, `select public.kick_viewer('${s1.id}', '${V[1]}')`);
+  check('removed viewer is told', (await call(V[1], `stream_beat('${s1.id}')`)).state === 'kicked');
+  await refused('removed viewer cannot rejoin', V[1], `select public.join_stream('${s1.id}')`, 'stream_kicked');
+  await allowed('the freed place can be taken', V[5], `select public.join_stream('${s1.id}')`);
+  await allowed('viewer blocks the streamer', V[2], `insert into public.blocks (blocker, blocked) values ('${V[2]}', '${H}')`);
+  check('after a block the viewer is cut off', (await call(V[2], `stream_beat('${s1.id}')`)).state === 'ended');
+  check('after a block it is not listed', !(await call(V[2], 'stream_status()')).live.some(x => x.id === s1.id));
+  beat = await call(H, `stream_beat('${s1.id}')`);
+  check('after a block or removal the streamer stops sending to them', !beat.viewers.some(x => x.viewer === V[1] || x.viewer === V[2]));
+
+  await allowed('viewer reports the stream', V[0], `insert into public.reports (reporter, stream_id, reason) values ('${V[0]}', '${s1.id}', 'private_place')`);
+  await refused('the same report twice', V[0], `insert into public.reports (reporter, stream_id, reason) values ('${V[0]}', '${s1.id}', 'other')`, 'report_exists');
+  await refused('streamer cannot report their own', H, `insert into public.reports (reporter, stream_id, reason) values ('${H}', '${s1.id}', 'other')`, 'report_own');
+  const rep = (await call(MD, 'mod_queue()')).reports.find(r => r.stream_id === s1.id);
+  check('the report names the streamer', rep?.reported_user === H && rep?.snapshot === 'Street party');
+  await as(V[3], `insert into public.reports (reporter, stream_id, reason) values ('${V[3]}', '${s1.id}', 'other')`);
+  const others = (await call(MD, 'mod_queue()')).reports.filter(r => !r.stream_id).length;
+  await allowed('moderator acts on the report and ends the stream', MD, `select public.mod_act('${rep.id}', 'remove', null)`);
+  check('streamer is told a moderator ended it', (await call(H, `stream_beat('${s1.id}')`)).by === 'moderator');
+  check('viewers are cut off', (await call(V[0], `stream_beat('${s1.id}')`)).state === 'ended');
+  const after = (await call(MD, 'mod_queue()')).reports;
+  check('both reports about it are closed, and no others', !after.some(r => r.stream_id === s1.id) && after.filter(r => !r.stream_id).length === others);
+
+  const s2 = (await call(H, "go_live('Second one', 51.5, -0.1)"));
+  await allowed('moderator ends a stream directly', MD, `select public.end_stream('${s2.id}')`);
+  check('ending is logged', (await call(MD, 'mod_queue()')).log.some(l => l.action === 'ended stream' && l.target_user === H));
+  const s3 = (await call(H, "go_live('Third one', 51.5, -0.1)"));
+  await db.exec(`reset role; update public.streams set last_seen = now() - interval '1 minute' where id = '${s3.id}'`);
+  check('a streamer who goes quiet drops off the list', !(await call(V[0], 'stream_status()')).live.some(x => x.id === s3.id));
+  const s4 = (await call(H, "go_live('Fourth one', 51.5, -0.1)"));
+  await db.exec(`reset role; update public.streams set ends_at = now() - interval '1 second' where id = '${s4.id}'`);
+  check('time runs out', (await call(H, `stream_beat('${s4.id}')`)).state === 'ended');
+  await allowed('fifth stream of the day', H, live('Fifth one'));
+  await refused('sixth stream of the day', H, live('Sixth one'), 'rate_limited');
+  await db.exec(`reset role; delete from public.rate_events where user_id = '${H}' and kind = 'stream'`);
+  const s6 = (await call(H, "go_live('Before the ban', 51.5, -0.1)"));
+  await db.exec('reset role');
+  await as(V[4], `insert into public.reports (reporter, stream_id, reason) values ('${V[4]}', '${s6.id}', 'harassment')`);
+  const rep2 = (await call(MD, 'mod_queue()')).reports.find(r => r.stream_id === s6.id);
+  await allowed('moderator bans the streamer', MD, `select public.mod_act('${rep2.id}', 'ban', 'No')`);
+  check('the ban stops the stream', (await call(H, `stream_beat('${s6.id}')`)).state === 'ended');
+  await refused('a banned person cannot go live', H, live('Back again'), 'not_approved');
+  await refused('a banned person cannot watch', H, `select public.join_stream('${s6.id}')`, 'not_allowed');
 } catch (e) { check('test run', false, e.message); }
 
 const bad = results.filter(r => !r.pass);

@@ -540,6 +540,7 @@ function renderSub(kind){
   const body = $('#subBody'); body.replaceChildren();
   if (typeof inboxRender === 'function' && inboxRender(kind, body)) return;
   if (typeof modRender === 'function' && modRender(kind, body)) return;
+  if (typeof LIVE !== 'undefined' && LIVE.render(kind, body)) return;
   const titles = {saved:'Saved', mine:'My snitches', buys:'Received', alerts:'Notifications', settings:'Settings', results:'Results', activity:'Activity'};
   if (POLICY[kind]) titles[kind] = POLICY[kind].title;
   titles.signin = BACKEND.user() ? 'Your account' : 'Sign up or sign in';
@@ -1056,7 +1057,7 @@ var lastRoute = null;
 function show(){
   const h = location.hash.slice(1);
   let seen = agreed; try { seen = seen || !!sessionStorage.getItem('snitchSeen'); } catch (e) {}
-  const SUBS = ['saved','mine','buys','alerts','settings','results','activity','rules','privacy','terms','signin','inbox','thread','compose','blocked','report','moderate','notices'];
+  const SUBS = ['saved','mine','buys','alerts','settings','results','activity','rules','privacy','terms','signin','inbox','thread','compose','blocked','report','moderate','notices','live','golive','watch'];
   const id = SUBS.includes(h) ? 'sub' : ['landing','welcome','explore','submit','find','account','wallet'].includes(h) ? h : 'landing';
   // nobody sees the map before accepting the rules, including from a shared or bookmarked link
   if (!seen && !['landing', 'welcome'].includes(id) && !['rules', 'privacy', 'terms'].includes(h)){

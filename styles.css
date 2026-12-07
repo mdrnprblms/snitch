@@ -370,3 +370,9 @@ h1[tabindex="-1"]:focus{outline:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 #mapOpts{max-height:calc(100% - 1rem);overflow-y:auto}
+
+/* M7: live streams */
+.livecount{top:118px;left:50%;transform:translateX(-50%);min-height:44px;padding:0 1rem;border-radius:22px;background:#d12c00;color:#fff;font-size:.8125rem;font-weight:700;white-space:nowrap}
+.livecount:active{transform:translateX(-50%) scale(.97)}
+.livecount[hidden]{display:none}
+.footage .viewer video{width:100%}

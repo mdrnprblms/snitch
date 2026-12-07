@@ -12,7 +12,9 @@ const BACKEND = (() => {
       report:notReady('Reporting'), block:notReady('Blocking'), unblock:notReady('Blocking'), mute:notReady('Muting'), unmute:notReady('Muting'),
       loadInbox:() => Promise.resolve({replies:[], messages:[], mutes:[], blocks:[]}), sendReply:notReady('Replying'), setReply:notReady('Replying'), sendMessage:notReady('Messaging'),
       createOffer:notReady('Sending footage'), setOffer:notReady('Sending footage'), offerOpen:notReady('Sending footage'), signal:notReady('Sending footage'),
-      myStatus:notReady('Accounts'), appeal:notReady('Appealing'), modQueue:notReady('Moderating'), modAct:notReady('Moderating'), modUnban:notReady('Moderating'), modUphold:notReady('Moderating')
+      myStatus:notReady('Accounts'), appeal:notReady('Appealing'), modQueue:notReady('Moderating'), modAct:notReady('Moderating'), modUnban:notReady('Moderating'), modUphold:notReady('Moderating'),
+      streamStatus:notReady('Live streams'), askToStream:notReady('Live streams'), goLive:notReady('Live streams'), joinStream:notReady('Live streams'), streamBeat:notReady('Live streams'),
+      leaveStream:notReady('Live streams'), endStream:notReady('Live streams'), kickViewer:notReady('Live streams'), modStreams:notReady('Moderating'), modStreamer:notReady('Moderating')
     };
   }
   let client = null, current = null; const listeners = [];
@@ -72,6 +74,16 @@ const BACKEND = (() => {
     modAct: async (report, action, note) => { await need(); ok(await client.rpc('mod_act', { report, action, note })); },
     modUnban: async target => { await need(); ok(await client.rpc('mod_unban', { target })); },
     modUphold: async appeal => { await need(); ok(await client.rpc('mod_uphold', { appeal })); },
+    streamStatus: async () => { await need(); return ok(await client.rpc('stream_status')); },
+    askToStream: async note => { await need(); ok(await client.rpc('ask_to_stream', { note })); },
+    goLive: async (title, lat, lng) => { await need(); return ok(await client.rpc('go_live', { title, lat, lng })); },
+    joinStream: async stream => { await need(); return ok(await client.rpc('join_stream', { stream })); },
+    streamBeat: async stream => { await need(); return ok(await client.rpc('stream_beat', { stream })); },
+    leaveStream: async stream => { await need(); ok(await client.rpc('leave_stream', { stream })); },
+    endStream: async stream => { await need(); ok(await client.rpc('end_stream', { stream })); },
+    kickViewer: async (stream, who) => { await need(); ok(await client.rpc('kick_viewer', { stream, who })); },
+    modStreams: async () => { await need(); return ok(await client.rpc('mod_streams')); },
+    modStreamer: async (target, allowed) => { await need(); ok(await client.rpc('mod_streamer', { target, allowed })); },
     createOffer: async o => { await need(); return ok(await client.from('footage_offers').insert({ ...o, sender:current.id }).select('id,expires_at').single()); },
     setOffer: async (id, status) => { await need(); ok(await client.from('footage_offers').update({ status }).eq('id', id)); },
     offerOpen: async id => { await need(); return ok(await client.from('footage_offers').select('id').eq('id', id).eq('status', 'open').gt('expires_at', new Date().toISOString())).length > 0; },
