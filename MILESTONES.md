@@ -57,7 +57,7 @@ Standing gate for every review: Apple HIG basics (44px targets, 11px minimum tex
 
 ## M4 Replies and matching
 
-- [~] Reply to a post, accept or decline, chat once accepted: built (inbox.js, supabase/m4.sql); needs m4.sql run and a live test
+- [~] Reply to a post, accept or decline, chat once accepted: built (inbox.js, supabase/m4.sql); m4.sql run; owner replied to a post live (7 Dec 2026)
 - [~] In-app inbox with unread dot, checked every 20 seconds while the app is open: built, needs live test
 - [ ] Web push notifications (when the app is closed): needs an Edge Function in Supabase and, on iPhone, the installed app from M9. Owner decision
 - [~] Block (both directions) and mute: built, needs live test
@@ -65,15 +65,15 @@ Standing gate for every review: Apple HIG basics (44px targets, 11px minimum tex
 
 ## M5 Private peer-to-peer footage transfer
 
-- [~] Both people connect directly (WebRTC data channel), signalling over the backend: built (footage.js, supabase/m5.sql); m5.sql run; photo and video arrived between two real devices on Wi-Fi (owner test, 7 Dec 2026). Failed with one device on mobile data: needs the relay
+- [~] Both people connect directly (WebRTC data channel), signalling over the backend: built (footage.js, supabase/m5.sql); m5.sql run; photo and video arrived between two real devices on Wi-Fi (owner test, 7 Dec 2026). Failed with one device on mobile data until the relay was added; owner reports it working (7 Dec 2026)
 - [~] Encrypted between the two devices (WebRTC), no footage stored server-side, offer expires after 15 minutes. The database keeps a record of the offer only; the handshake is not stored
-- [~] Fallback when direct connection fails: clear message, and an optional relay switched on by a `TURN_SERVERS` repository secret (files over 50 MB are not relayed). **No relay account yet, relay path untested.** The relay login is visible in the page, so anyone could use up the free quota
+- [~] Fallback when direct connection fails: clear message, and an optional relay switched on by a `TURN_SERVERS` repository secret (files over 50 MB are not relayed). Metered relay switched on 7 Dec 2026. The relay login is visible in the page, so anyone could use up the free quota
 - [~] Sender previews exactly what is sent (location tags removed); receiver agrees first and gets a rules reminder and a watermark. **Limit:** photos are watermarked in the file, videos only on screen
 - Review gate: network trace shows no footage going through our servers; failure cases handled
 
 ## M6 Moderation and safety
 
-- [~] Report buttons on posts, conversations and footage: built (moderation.js, supabase/m6.sql); needs m6.sql run and a live test
+- [~] Report buttons on posts, conversations and footage: built (moderation.js, supabase/m6.sql); m6.sql run; owner reports it working live (7 Dec 2026)
 - [~] Moderator page (Account > Moderation): queue, warn, remove, ban, unban, appeals from Account notices
 - [~] Post titles and first replies that look like names, plates, postcodes, addresses or accounts are flagged. A plain first name alone is not caught: reports cover that
 - [~] Audit log of moderator actions; limits (10 posts a day, 20 replies an hour, 20 messages a minute, 20 footage offers an hour, 20 reports a day) and no repeat posts
