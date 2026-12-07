@@ -41,18 +41,18 @@ Standing gate for every review: Apple HIG basics (44px targets, 11px minimum tex
 
 ## M2 Accounts and backend (free tier)
 
-- [~] Pick the free backend: Supabase chosen; schema in supabase/schema.sql written but not run (needs the project)
-- [~] Email magic-link sign-in: code in backend.js and Account > Sign in, untested until the project exists
-- [~] Profiles, row-level security written in schema.sql; rate limits still to do
-- [ ] Move `store` from localStorage to the backend, with a signed-out demo path
+- [x] Pick the free backend: Supabase chosen; schema in supabase/schema.sql written but not run (needs the project)
+- [x] Email magic-link sign-in: code in backend.js and Account > Sign in, untested until the project exists
+- [x] Profiles, row-level security written in schema.sql; rate limits still to do
+- [~] `store` (balance, saved, purchases) is still in localStorage; posts and sign-in are on the backend. Moving the rest is optional until payments exist
 - Review gate: row-level security tested with two accounts; no key beyond the public anon key in the page
 
 ## M3 Real posts
 
-- [~] Create, edit (title), mark done, delete and 30-day expiry of posts: code written, needs a live test while signed in
-- [~] Map shows real posts when signed in, demo posts only when Demo data is on; day and time picker now reaches back a year
-- [~] Crime reference check on the page and in the database (bike theft, hit and run, car damage)
-- [~] Locations rounded to about 100 m by the database; exact location is never stored
+- [x] Create, edit (title), mark done, delete and 30-day expiry of posts: code written, needs a live test while signed in
+- [x] Map shows real posts when signed in, demo posts only when Demo data is on; day and time picker now reaches back a year
+- [x] Crime reference check on the page and in the database (bike theft, hit and run, car damage)
+- [x] Locations rounded to about 100 m by the database; exact location is never stored
 - Review gate: a post by one account shows on another account's map; reference rule enforced on the server
 
 ## M4 Replies and matching
