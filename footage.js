@@ -84,6 +84,8 @@ const FOOTAGE = (() => {
     return !!pair && [pair.localCandidateId, pair.remoteCandidateId].some(i => (stats.get(i) || {}).candidateType === 'relay');
   };
   const NOROUTE = 'Could not connect the two devices. Try again with both of you on Wi-Fi' + (window.SNITCH_TURN ? '.' : ': some mobile networks block direct connections.');
+  const routes = d => [['host', 'local'], ['srflx', 'internet'], ['relay', 'relay']].filter(([t]) => d && d.sdp.includes(' typ ' + t)).map(x => x[1]).join(' + ') || 'none';
+  const noRoute = p => NOROUTE + ' (Routes found: this device ' + routes(p.pc && p.pc.localDescription) + ', other device ' + routes(p.pc && p.pc.remoteDescription) + '.)';
 
   function stop(p){
     clearTimeout(p.timer); clearInterval(p.retry);
@@ -113,7 +115,7 @@ const FOOTAGE = (() => {
       const made = await BACKEND.createOffer({reply_id:p.reply.id, media:p.file.type.startsWith('image/') ? 'photo' : 'video', bytes:p.file.size, shows_crime, crime_ref});
       if (gone()) return BACKEND.setOffer(made.id, 'cancelled').catch(() => {});
       p.offer = made.id; p.until = made.expires_at;
-      const line = await BACKEND.signal('footage-' + made.id, msg => { if (msg.type === 'offer') answer(p, msg).catch(() => fail(p, NOROUTE)); });
+      const line = await BACKEND.signal('footage-' + made.id, msg => { if (msg.type === 'offer') answer(p, msg).catch(() => fail(p, noRoute(p))); });
       if (gone()) return line.close();
       p.line = line;
       p.timer = setTimeout(() => fail(p, 'The offer ran out before it was collected. Send it again when you are both here.'), Date.parse(p.until) - Date.now());
@@ -121,17 +123,20 @@ const FOOTAGE = (() => {
     } catch (e) { fail(p, footageError(e)); }
   }
   async function answer(p, msg){
-    if (p.pc) return;                    // the receiver repeats its request until answered
+    // the receiver repeats its request until answered; a different request means they started again
+    if (p.pc){ if (msg.sdp === p.asked || p.mode !== 'waiting') return; p.pc.close(); }
+    p.asked = msg.sdp;
     const pc = p.pc = rtc();
     // blocked, withdrawn or cancelled since the offer was made: the database no longer shows it
     if (!await BACKEND.offerOpen(p.offer)) return fail(p, 'This offer is no longer open.');
     pc.ondatachannel = e => send(p, e.channel);
-    pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') fail(p, NOROUTE); };
+    pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' && p.pc === pc) fail(p, noRoute(p)); };
     await pc.setRemoteDescription({type:'offer', sdp:msg.sdp});
     await pc.setLocalDescription(await pc.createAnswer());
     await gathered(pc);
+    if (p.pc !== pc) return;
     p.line.send({type:'answer', sdp:pc.localDescription.sdp});
-    clearTimeout(p.timer); p.timer = setTimeout(() => fail(p, NOROUTE), 25000);
+    clearTimeout(p.timer); p.timer = setTimeout(() => fail(p, noRoute(p)), 25000);
   }
   function send(p, ch){
     ch.bufferedAmountLowThreshold = CHUNK * 4;
@@ -189,12 +194,12 @@ const FOOTAGE = (() => {
         draw(p, true);
       };
       ch.onclose = () => { if (p.mode === 'receiving' && (!head || got < head.size)) fail(p, 'The connection dropped before it finished.'); };
-      pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') fail(p, NOROUTE); };
+      pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' && p.pc === pc) fail(p, noRoute(p)); };
       let answered = false;
       const line = await BACKEND.signal('footage-' + o.id, async msg => {
         if (msg.type !== 'answer' || answered) return;
         answered = true; clearInterval(p.retry);
-        try { await pc.setRemoteDescription({type:'answer', sdp:msg.sdp}); } catch (e) { fail(p, NOROUTE); }
+        try { await pc.setRemoteDescription({type:'answer', sdp:msg.sdp}); } catch (e) { fail(p, noRoute(p)); }
       });
       if (p.pc !== pc) return line.close();   // stopped while connecting
       p.line = line;
@@ -203,7 +208,7 @@ const FOOTAGE = (() => {
       if (p.pc !== pc) return;
       const ask = () => p.line && p.line.send({type:'offer', sdp:pc.localDescription.sdp});
       ask(); p.retry = setInterval(ask, 3000);
-      p.timer = setTimeout(() => fail(p, answered ? NOROUTE : 'No answer. They need to have SNITCH open. Ask them in the chat, then try again.'), 25000);
+      p.timer = setTimeout(() => fail(p, answered ? noRoute(p) : 'No answer. They need to have SNITCH open. Ask them in the chat, then try again.'), 25000);
     } catch (e) { fail(p, footageError(e)); }
   }
 

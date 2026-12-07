@@ -28,7 +28,7 @@ jobs:
           # public by design: the publishable key only works through the row level security rules in supabase/schema.sql
           SUPABASE_URL: https://chcstlftjwhcbqkuohmp.supabase.co
           SUPABASE_ANON_KEY: sb_publishable_UKLc0jjcHyQ89cwPf55nNQ_tnGfPpub
-          # optional backup relay for footage transfer: a JSON list of ICE servers. Visible in the page, so use a free-quota account
+          # optional backup relay for footage transfer: the ICE servers list from the provider. Visible in the page, so use a free-quota account
           TURN_SERVERS: ${{ secrets.TURN_SERVERS }}
         run: |
           if [ -z "$GOOGLE_MAPS_KEY" ]; then
@@ -37,7 +37,7 @@ jobs:
           fi
           mkdir _site
           cp index.html styles.css app.js streets.js policy.js backend.js footage.js inbox.js logo.webp figure.webp _site/
-          node -e 'const e=process.env;process.stdout.write("window.SNITCH_MAPS_KEY = " + JSON.stringify(e.GOOGLE_MAPS_KEY.trim()) + ";\nwindow.SNITCH_SUPABASE = " + JSON.stringify({url:e.SUPABASE_URL, anonKey:e.SUPABASE_ANON_KEY}) + ";\n" + (e.TURN_SERVERS ? "window.SNITCH_TURN = " + JSON.stringify(JSON.parse(e.TURN_SERVERS)) + ";\n" : ""))' > _site/config.js
+          node .github/make-config.js > _site/config.js
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
