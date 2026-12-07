@@ -40,7 +40,7 @@ const POLICY = {
       ['Crimes', 'Report crimes to the police first. For footage of a crime we ask for a crime reference number before the footage is shared.'],
       ['Rules', 'You must follow the community rules. Naming or identifying people is a banning offence.'],
       ['Removing content and accounts', 'We can remove posts and ban accounts that break the rules or put people at risk, with or without notice.'],
-      ['Money', 'Rewards and payments are not live. Anything you see about money in the app is a preview.'],
+      ['Tips and rewards', 'Tips are not live. Anything you see about money in the app is a preview.'],
       ['Liability and law', 'We provide SNITCH as it is. These terms are governed by the law of England and Wales.']
     ]
   }

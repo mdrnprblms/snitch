@@ -192,7 +192,7 @@ h1{font-size:2.75rem;line-height:1.02;letter-spacing:-.12rem;margin-bottom:.75re
 @media (hover:hover){.round:hover,.row:hover,.place:hover,.cta:hover,.go:hover,.fab:hover,.ask:hover{filter:brightness(1.15)}}
 @media (prefers-contrast:more){:root{--grey:#d0cfd8;--line:#8a8794}#explore>.round,#explore>#sheet,#explore>#timer{background:#14131b;border-color:#fff8}}
 /* landing page */
-#welcome{z-index:5;background:#0a0a0c;background-image:radial-gradient(circle 200px at 118% 190px,#ffd24a 0,#ff9a2a 51px,#d8453f 92px,#7a2bb0 150px,rgba(60,10,110,.35) 196px,transparent 230px),radial-gradient(circle 170px at -12% 560px,#ffd24a 0,#ff9a2a 44px,#d8453f 80px,#7a2bb0 130px,rgba(60,10,110,.35) 170px,transparent 200px),var(--grain);background-repeat:no-repeat,no-repeat,repeat;background-size:auto,auto,128px 128px}
+#welcome,#landing{z-index:5;background:#0a0a0c;background-image:radial-gradient(circle 200px at 118% 190px,#ffd24a 0,#ff9a2a 51px,#d8453f 92px,#7a2bb0 150px,rgba(60,10,110,.35) 196px,transparent 230px),radial-gradient(circle 170px at -12% 560px,#ffd24a 0,#ff9a2a 44px,#d8453f 80px,#7a2bb0 130px,rgba(60,10,110,.35) 170px,transparent 200px),var(--grain);background-repeat:no-repeat,no-repeat,repeat;background-size:auto,auto,128px 128px}
 .hero{display:flex;align-items:flex-end;padding-top:1.4rem;margin-left:-.4rem}
 .hero .f{height:92px;width:auto}
 .hero .l{width:210px;height:auto;margin-left:-.5rem;margin-bottom:-.6rem}
@@ -303,3 +303,22 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
 .row.danger{color:#ff8a70}
 .ghost.block{width:100%;margin-top:8px}
 .ghost.block[hidden]{display:none}
+
+/* landing: the visible figure is about 76% of the screen height and the lettering below is exactly as wide.
+   Both images have transparent margins, so they are sized and shifted to line up what you can see. */
+#landing.on{overflow:hidden auto;padding:0 1.5rem max(2rem,env(safe-area-inset-bottom))}
+#landing .mark{width:min(100%,39vh);width:min(100%,39svh);margin:max(1rem,env(safe-area-inset-top)) auto 0;display:flow-root}
+#landing .mark img{display:block;height:auto;max-width:none}
+#landing .mark .f{width:136.4%;margin:-18% 0 -22% -15.9%}
+#landing .mark .l{width:117.2%;margin:-6% 0 -18% -8.3%}
+#landing .about{max-width:26rem;margin:1.5rem auto 0;display:grid;gap:.9rem;text-align:center}
+#landing h1{margin:0;font-size:1.25rem;line-height:1.35;letter-spacing:-.01em;font-weight:600}
+#landing p{margin:0;line-height:1.5;color:#cfced6}
+#landing p.s{color:var(--grey)}
+#landing .cta{margin-top:.6rem}
+#landing .ghost{width:100%;min-height:3.25rem}
+#landing [hidden]{display:none}
+.rulesh{margin-top:2rem}
+
+/* wide screens: keep the heat creeping in from both sides */
+@media (min-width:900px){#landing{background-image:radial-gradient(circle 260px at calc(100% + 60px) 230px,#ffd24a 0,#ff9a2a 66px,#d8453f 120px,#7a2bb0 195px,rgba(60,10,110,.35) 256px,transparent 290px),radial-gradient(circle 230px at -50px 600px,#ffd24a 0,#ff9a2a 60px,#d8453f 108px,#7a2bb0 176px,rgba(60,10,110,.35) 226px,transparent 260px),var(--grain)}}

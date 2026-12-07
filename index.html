@@ -37,19 +37,31 @@
 
 <!-- Explore the heat -->
 <!-- Landing: the key and where you can film -->
-<section class="screen page" id="welcome" aria-label="Welcome to SNITCH"><div class="pagecard">
-  <div class="hero"><img class="f" src="figure.webp" alt=""><img class="l" src="logo.webp" alt="SNITCH"></div>
-  <p class="eyebrow">LONDON + 15 UK CITIES, LIVE</p>
-  <h1 class="sm">See what’s happening, right now.</h1>
-  <p class="s lead">Hotspots show where people are asking for, selling or giving away a snitch: a quick video or photo of a place, right now.</p>
+<section class="screen" id="landing" aria-label="SNITCH">
+  <div class="mark">
+    <img class="f" src="figure.webp" alt="" width="843" height="1500">
+    <img class="l" src="logo.webp" alt="SNITCH" width="2000" height="1020">
+  </div>
+  <div class="about">
+    <h1>A UK map for requesting and sharing short videos and photos of places and incidents.</h1>
+    <p>Post what you want to see, or what you have filmed. Replies are private. A tip can be offered as a reward.</p>
+    <p class="s">In development: uploads and tips are not live yet.</p>
+    <button class="cta" id="signUp" type="button">Sign up<svg class="i" aria-hidden="true"><use href="#arrow"/></svg></button>
+    <button class="ghost" id="asGuest" type="button">View the map as a guest</button>
+    <p class="s" id="guestNote">Guests see sample posts only.</p>
+  </div>
+</section>
+
+<section class="screen page" id="welcome" aria-label="Map key and filming rules"><div class="pagecard">
+  <h1 class="sm rulesh">Map key and filming rules</h1>
 
   <h2 class="part">How to read the map</h2>
   <div class="card key">
     <div class="keyrow"><span class="swatch"><i class="heatbar"></i></span><span class="s"><b class="t">Heat</b>Brighter means more is happening. A big soft blob means the exact place isn’t known. Use the buttons on the left to jump between cities and to filter what you see. Drag the clock to see other hours.</span></div>
-    <div class="keyrow"><span class="swatch"><span class="ask">? <span>£9</span></span></span><span class="s"><b class="t">Wanted</b>Someone will pay you for a snitch of this place.</span></div>
-    <div class="keyrow"><span class="swatch"><span class="ask sale"><svg viewBox="0 0 12 10" aria-hidden="true"><rect y="1" width="8" height="8" rx="1.5"/><path d="M9 4l3-2v6L9 6Z"/></svg> <span>£27</span></span></span><span class="s"><b class="t">For sale</b>Footage someone already has. You can buy it.</span></div>
+    <div class="keyrow"><span class="swatch"><span class="ask">? <span>£9</span></span></span><span class="s"><b class="t">Wanted</b>Someone is offering a tip for a snitch of this place: a short video or photo.</span></div>
+    <div class="keyrow"><span class="swatch"><span class="ask sale"><svg viewBox="0 0 12 10" aria-hidden="true"><rect y="1" width="8" height="8" rx="1.5"/><path d="M9 4l3-2v6L9 6Z"/></svg> <span>£27</span></span></span><span class="s"><b class="t">Has footage</b>Someone already has footage. Leave a tip to receive it.</span></div>
     <div class="keyrow"><span class="swatch"><span class="ask free"><svg viewBox="0 0 12 10" aria-hidden="true"><path d="M6 9.3C1 6 .4 3.5 2 2.1 3.3 1 5 1.5 6 3 7 1.5 8.7 1 10 2.1c1.6 1.4 1 3.9-4 7.2Z"/></svg> <span>FREE</span></span></span><span class="s"><b class="t">Free</b>A favour, a giveaway or a meet-cute. Always free.</span></div>
-    <div class="keyrow"><span class="swatch"><span class="ask"><svg viewBox="0 0 12 10" aria-hidden="true"><path fill-rule="evenodd" d="M4.5 0h3A1.5 1.5 0 0 1 9 1.5v7A1.5 1.5 0 0 1 7.5 10h-3A1.5 1.5 0 0 1 3 8.5v-7A1.5 1.5 0 0 1 4.5 0ZM6 3.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z"/></svg> <span>£15</span></span></span><span class="s"><b class="t">Ring doorbell</b>A streak of heat along a whole street: doorbell footage wanted, or for sale.</span></div>
+    <div class="keyrow"><span class="swatch"><span class="ask"><svg viewBox="0 0 12 10" aria-hidden="true"><path fill-rule="evenodd" d="M4.5 0h3A1.5 1.5 0 0 1 9 1.5v7A1.5 1.5 0 0 1 7.5 10h-3A1.5 1.5 0 0 1 3 8.5v-7A1.5 1.5 0 0 1 4.5 0ZM6 3.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z"/></svg> <span>£15</span></span></span><span class="s"><b class="t">Ring doorbell</b>A streak of heat along a whole street: doorbell footage wanted or available.</span></div>
     <div class="keyrow"><span class="swatch"><span class="rk"><svg class="i" aria-hidden="true"><use href="#train"/></svg></span></span><span class="s"><b class="t">Public transport</b>The map options button (the layers icon) can show tube, Elizabeth line and DLR lines in their usual colours, plus main bus routes in red.</span></div>
   </div>
 
@@ -63,7 +75,7 @@
     <div class="law"><b class="tag no">NO</b><div><b class="t">Naming or identifying people</b><span class="s">Never post names, addresses, number plates or faces of anyone you suspect. Doing so gets you banned. Take it to the police instead.</span></div></div>
     <div class="law"><b class="tag warn">POLICE FIRST</b><div><b class="t">Crimes</b><span class="s">Report crimes to the police first and add the crime reference number. Footage of a crime is only shared once the police have been told.</span></div></div>
   </div>
-  <p class="s fine">This is the law in England and Wales; Scotland and Northern Ireland differ in places. It is general information, not legal advice. Posting or selling footage of people you can identify also brings privacy and data-protection duties. Transport data: Powered by TfL Open Data. Contains OS data © Crown copyright and database rights 2016 and Geomni UK Map data © and database rights 2019.</p>
+  <p class="s fine">This is the law in England and Wales; Scotland and Northern Ireland differ in places. It is general information, not legal advice. Posting footage of people you can identify, with or without a tip, also brings privacy and data-protection duties. Transport data: Powered by TfL Open Data. Contains OS data © Crown copyright and database rights 2016 and Geomni UK Map data © and database rights 2019.</p>
 
   <label class="check" id="acceptRow">
     <input type="checkbox" id="accept" aria-describedby="acceptErr">
@@ -72,7 +84,7 @@
 
   <div class="foot">
     <div class="err" id="acceptErr" role="alert" hidden>Please confirm you have read and accepted the rules to continue.</div>
-    <button class="cta" id="enter">I understand, show the map<svg class="i" aria-hidden="true"><use href="#arrow"/></svg></button>
+    <button class="cta" id="enter"><span id="enterTxt">I understand, show the map</span><svg class="i" aria-hidden="true"><use href="#arrow"/></svg></button>
   </div>
 </div></section>
 
@@ -107,7 +119,7 @@
     <div class="seg" id="filters" role="group" aria-label="Show on the map">
       <button type="button" data-f="all" aria-pressed="true">All</button>
       <button type="button" data-f="wanted" aria-pressed="false">Wanted</button>
-      <button type="button" data-f="sale" aria-pressed="false">For sale</button>
+      <button type="button" data-f="sale" aria-pressed="false">Footage</button>
       <button type="button" data-f="free" aria-pressed="false">Free</button>
       <button type="button" data-f="ring" aria-pressed="false">Ring doorbell</button>
     </div>
@@ -166,7 +178,7 @@
         <option value="bike_theft">Bike theft</option><option value="hit_and_run">Hit and run</option><option value="car_damage">Car damage</option><option value="lost_property">Lost property</option><option value="other">Other</option>
       </select></label>
       <label class="field wide">Title<input id="postTitle" maxlength="60" placeholder="What happened, or what do you need?"></label>
-      <label class="field" id="priceField">Price (£)<input id="postPrice" type="number" min="1" max="500" value="10" inputmode="numeric"></label>
+      <label class="field" id="priceField">Tip (£)<input id="postPrice" type="number" min="1" max="500" value="10" inputmode="numeric"></label>
       <label class="field wide" id="crimeRefField">Crime reference number<input id="crimeRef" maxlength="20" placeholder="From the police, e.g. 1234567/26"></label>
     </div>
     <p class="s" id="policeNote">Report a crime to the police first. Footage of a crime is only shared once the police have been told, with the reference number above.</p>
@@ -212,7 +224,7 @@
   <button class="row" data-go="inbox"><span>Inbox<small id="acInbox">Replies and messages</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <button class="row" data-go="saved"><span>Saved<small id="acSaved">Bubbles you have bookmarked</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <button class="row" data-go="mine"><span>My snitches<small id="acMine">Videos you have shared</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
-  <button class="row" data-go="buys"><span>Purchases<small id="acBuys">Videos you have unlocked</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
+  <button class="row" data-go="buys"><span>Received<small id="acBuys">Footage you have received</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <button class="row" data-go="alerts"><span>Notifications<small>Alerts for busy areas</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <button class="row" data-go="settings"><span>Settings<small>Map and demo preferences</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <button class="row" data-go="rules"><span>Community rules<small>What is and is not allowed</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
@@ -225,8 +237,8 @@
   <h1>Wallet</h1>
   <div class="card"><span class="s">Balance (sample)</span><p class="balance" id="walletBal">£24.00</p></div>
   <div class="seg" role="group" aria-label="Add funds"><button type="button" data-add="5">Add £5</button><button type="button" data-add="10">Add £10</button><button type="button" data-add="20">Add £20</button></div>
-  <button class="row" id="withdraw"><span>Withdraw<small id="wdSub">Send earnings to your bank</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
-  <button class="row" data-go="activity"><span>Activity<small>Sales and purchases</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
+  <button class="row" id="withdraw"><span>Withdraw<small id="wdSub">Send tips to your bank</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
+  <button class="row" data-go="activity"><span>Activity<small>Tips sent and received</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <div class="foot"><p>Demo only: no real money is held or moved.</p></div>
 </div></section>
 

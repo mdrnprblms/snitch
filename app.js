@@ -122,7 +122,7 @@ const BROAD_ASK = [
   ['Is the whole area gridlocked right now?', 'Footage of traffic anywhere around here before I leave the house.'],
   ['Where did the fireworks come from?', 'Somewhere in this neighbourhood, about 21:00. Any video that shows the sky.'],
   ['Is the high street still flooded?', 'Somewhere around here the road was under water. Photos please.'],
-  ['Anyone filming the sunset around here?', 'The best view anywhere in this area. I will pay for a good one.'],
+  ['Anyone filming the sunset around here?', 'The best view anywhere in this area. There is a tip for a good one.'],
   ['Where is the farmers market today?', 'Somewhere around here, I am told. A quick video of the stalls will do.']
 ];
 const BROAD_SALE = [
@@ -218,7 +218,7 @@ const mineSpot = m => ({id:m.id, lat:m.lat, lng:m.lng, bubble:true, mine:true, s
   sale:m.sale, free:m.free, gift:m.free, price:m.price, story:[m.title, 'Posted by you from ' + m.city + '. Demo only.']});
 store.mine.forEach(m => SPOTS.push(mineSpot(m)));
 const spotById = id => SPOTS.find(p => p.id === id);
-const kindOf = p => p.ring ? 'Ring doorbell' : p.meet ? 'Meet cute' : p.free ? (p.sale ? 'Free footage' : 'Free favour') : p.sale ? 'For sale' : 'Wanted';
+const kindOf = p => p.ring ? 'Ring doorbell' : p.meet ? 'Meet cute' : p.free ? (p.sale ? 'Free footage' : 'Free favour') : p.sale ? 'Has footage' : 'Wanted';
 // which bubbles the filter chips and settings let through
 let filter = 'all';
 const visible = p => {
@@ -265,7 +265,7 @@ function heatAt(p, h, d = dayAgo){
   $('#grain').style.backgroundImage = 'url(' + c.toDataURL() + ')';
   const c2 = document.createElement('canvas'); c2.width = c.width; c2.height = c.height;   // same grain, pre-faded, for the landing page
   const g2 = c2.getContext('2d'); g2.globalAlpha = .1; g2.drawImage(c, 0, 0);
-  $('#welcome').style.setProperty('--grain', 'url(' + c2.toDataURL() + ')');
+  document.documentElement.style.setProperty('--grain', 'url(' + c2.toDataURL() + ')');
 }
 
 let hour = 23, dayAgo = 0, refresh = () => {}, goTo = null, setTransport = null, transportOn = false;
@@ -360,15 +360,15 @@ const CAMERA = new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/20
 let openSpot = null, opener = null;
 function openSheet(p){
   openSpot = p;
-  $('#sheetKind').textContent = (p.ring ? 'RING DOORBELL · ' : '') + (p.meet ? 'MEET CUTE · FREE' : p.free ? (p.sale ? 'FREE FOOTAGE' : 'FREE FAVOUR') : p.sale ? 'FOR SALE' : 'SNITCH WANTED');
+  $('#sheetKind').textContent = (p.ring ? 'RING DOORBELL · ' : '') + (p.meet ? 'MEET CUTE · FREE' : p.free ? (p.sale ? 'FREE FOOTAGE' : 'FREE FAVOUR') : p.sale ? 'HAS FOOTAGE' : 'SNITCH WANTED');
   $('#sheetTitle').textContent = p.story[0];
   $('#sheetText').textContent = p.story[1];
   $('#sheetLive').hidden = hour !== 23;
   const time = String(hour).padStart(2,'0') + ':' + String((p.id * 17) % 60).padStart(2,'0'), when = dayAgo ? fmtDay(dayAgo) : 'today';
-  $('#sheetMeta').textContent = p.meet ? 'Posted ' + when + ' at ' + time + ' · Free to reply' : p.free ? (p.sale ? 'Filmed ' : 'Asked ') + when + ' at ' + time + ' · Free' : (p.sale ? 'Filmed ' : 'Asked ') + when + ' at ' + time + ' · ' + (p.sale ? 'Price ' : 'Reward ') + '£' + p.price;
-  if (p.real) $('#sheetMeta').textContent = (p.sale ? 'Filmed ' : 'Asked ') + fmtStamp(p.at) + ' · ' + (p.free ? 'Free' : (p.sale ? 'Price ' : 'Reward ') + '£' + p.price) + ' · Expires ' + p.exp.toLocaleDateString([], {day:'numeric', month:'short'}) + ' · Location approximate';
+  $('#sheetMeta').textContent = p.meet ? 'Posted ' + when + ' at ' + time + ' · Free to reply' : p.free ? (p.sale ? 'Filmed ' : 'Asked ') + when + ' at ' + time + ' · Free' : (p.sale ? 'Filmed ' : 'Asked ') + when + ' at ' + time + ' · ' + (p.sale ? 'Tip ' : 'Reward ') + '£' + p.price;
+  if (p.real) $('#sheetMeta').textContent = (p.sale ? 'Filmed ' : 'Asked ') + fmtStamp(p.at) + ' · ' + (p.free ? 'Free' : (p.sale ? 'Tip ' : 'Reward ') + '£' + p.price) + ' · Expires ' + p.exp.toLocaleDateString([], {day:'numeric', month:'short'}) + ' · Location approximate';
   if (p.broad) $('#sheetMeta').textContent += ' · Location approximate';
-  $('#sheetGo').textContent = p.meet ? 'Reply with a selfie' : p.free ? (p.sale ? 'Get this snitch for free' : 'Send a snitch, no reward') : (p.sale ? (p.ring ? 'Buy this footage for £' : 'Buy this snitch for £') : (p.ring ? 'Send Ring footage and earn £' : 'Send a snitch and earn £')) + p.price;
+  $('#sheetGo').textContent = p.meet ? 'Reply with a selfie' : p.free ? (p.sale ? 'Get this snitch for free' : 'Send a snitch, no reward') : p.sale ? 'Tip £' + p.price + (p.ring ? ' for this footage' : ' for this snitch') : (p.ring ? 'Send Ring footage for a £' : 'Send a snitch for a £') + p.price + ' tip';
   const done = store.done.includes(p.id);
   $('#sheetGo').disabled = done;
   if (done) $('#sheetGo').textContent = 'Done: see Activity';
@@ -404,8 +404,8 @@ $('#sheetGo').addEventListener('click', () => {
   if (spot.sale){
     if (spot.price > store.balance){ return toast('Not enough balance: add funds in your wallet'); }
     store.balance -= spot.price; store.done.push(spot.id); store.buys.unshift({id:spot.id, price:spot.price, at:Date.now()});
-    logAct((spot.price ? 'Bought: ' : 'Got for free: ') + title, -spot.price);
-    closeSheet(); return toast(spot.price ? 'Bought for ' + money(spot.price) + ': see Purchases in your account' : 'Added to Purchases, free');
+    logAct((spot.price ? 'Tipped: ' : 'Got for free: ') + title, -spot.price);
+    closeSheet(); return toast(spot.price ? 'Tipped ' + money(spot.price) + ': see Received in your account' : 'Added to Received, free');
   }
   closeSheet(); replyTo = spot; location.hash = 'submit';
 });
@@ -486,9 +486,9 @@ function spotRow(p, note, hr, day){
 function renderSub(kind){
   const body = $('#subBody'); body.replaceChildren();
   if (typeof inboxRender === 'function' && inboxRender(kind, body)) return;
-  const titles = {saved:'Saved', mine:'My snitches', buys:'Purchases', alerts:'Notifications', settings:'Settings', results:'Results', activity:'Activity'};
+  const titles = {saved:'Saved', mine:'My snitches', buys:'Received', alerts:'Notifications', settings:'Settings', results:'Results', activity:'Activity'};
   if (POLICY[kind]) titles[kind] = POLICY[kind].title;
-  titles.signin = BACKEND.user() ? 'Your account' : 'Sign in';
+  titles.signin = BACKEND.user() ? 'Your account' : 'Sign up or sign in';
   $('#subTitle').textContent = titles[kind];
   $('#subClose').dataset.go = kind === 'activity' ? 'wallet' : kind === 'results' ? 'find' : 'account';
   const note = t => body.append(mk('p', 's', t));
@@ -508,7 +508,7 @@ function renderSub(kind){
       o.addEventListener('click', () => BACKEND.signOut().then(() => { toast('Signed out'); renderSub('signin'); }).catch(e => toast(e.message)));
       body.append(o);
     } else {
-      note('Enter your email and we will send you a one-time sign-in link. No password needed. You must be 18 or over.');
+      note('Enter your email and we will send you a one-time sign-in link. No password needed. The same link creates your account if you are new. You must be 18 or over.');
       const f = mk('label', 'field wide', 'Email'); const i = mk('input'); i.type = 'email'; i.autocomplete = 'email'; i.placeholder = 'you@example.com'; f.append(i);
       const b = mk('button', 'cta', 'EMAIL ME A LINK'); b.type = 'button';
       b.addEventListener('click', () => {
@@ -531,7 +531,7 @@ function renderSub(kind){
     if (l.length) l.forEach(p => body.append(spotRow(p))); else if (!real.length) note('You have not shared anything yet. Tap the plus button on the map.');
   } else if (kind === 'buys'){
     const l = store.buys.map(b => [spotById(b.id), b]).filter(x => x[0]);
-    if (l.length) l.forEach(([p, b]) => body.append(spotRow(p, b.price ? 'paid ' + money(b.price) : 'free'))); else note('No purchases yet. Open a for-sale bubble to buy a snitch.');
+    if (l.length) l.forEach(([p, b]) => body.append(spotRow(p, b.price ? 'tipped ' + money(b.price) : 'free'))); else note('Nothing received yet. Open a footage bubble on the map.');
   } else if (kind === 'activity'){
     if (!store.acts.length) note('No activity yet.');
     store.acts.forEach(a => {
@@ -547,8 +547,8 @@ function renderSub(kind){
     found.forEach(([p]) => body.append(spotRow(p, null, h, d)));
   } else if (kind === 'alerts'){
     toggle('Busy area alerts', 'Tell me when heat rises near me', () => store.alerts.busy, v => store.alerts.busy = v);
-    toggle('Replies to my snitches', 'When someone answers or buys', () => store.alerts.replies, v => store.alerts.replies = v);
-    toggle('Price drops', 'When a saved bubble gets cheaper', () => store.alerts.price, v => store.alerts.price = v);
+    toggle('Replies to my snitches', 'When someone answers or tips', () => store.alerts.replies, v => store.alerts.replies = v);
+    toggle('Tip changes', 'When the tip on a saved bubble changes', () => store.alerts.price, v => store.alerts.price = v);
     const t = mk('button', 'row'); t.type = 'button'; t.append(mk('span', '', 'Send me a test alert'));
     t.addEventListener('click', () => toast('Busy area alert: ' + area.name + ' is heating up'));
     body.append(t);
@@ -566,7 +566,7 @@ function renderAccount(){
   $('#acWho').textContent = BACKEND.user() ? BACKEND.user().email : 'Not signed in';
   $('#acSignin').firstChild.textContent = BACKEND.user() ? 'Your account' : 'Sign in';
   $('#acMine').textContent = store.mine.length ? store.mine.length + ' shared' : 'Videos you have shared';
-  $('#acBuys').textContent = store.buys.length ? store.buys.length + ' unlocked' : 'Videos you have unlocked';
+  $('#acBuys').textContent = store.buys.length ? store.buys.length + ' received' : 'Footage you have received';
 }
 function renderWallet(){
   $('#walletBal').textContent = money(store.balance);
@@ -592,7 +592,7 @@ function renderSubmit(){
   $('#replyBanner').hidden = !replyTo;
   if (replyTo){
     $('#replyBanner').textContent = 'Answering: ' + replyTo.story[0];
-    $('#replyBanner').append(mk('small', '', replyTo.price ? 'Reward ' + money(replyTo.price) + ', paid when you share' : 'No reward, a free favour'));
+    $('#replyBanner').append(mk('small', '', replyTo.price ? money(replyTo.price) + ' tip as a reward when you share' : 'No reward, a free favour'));
   }
 }
 // real posts from the database (only when signed in): one spot per post, ids kept above the demo ids
@@ -654,7 +654,7 @@ $('#shareBtn').addEventListener('click', () => {
     const p = replyTo; replyTo = null;
     store.balance += p.price; store.done.push(p.id);
     logAct('Sent a snitch: ' + p.story[0], p.price);
-    toast(p.price ? money(p.price) + ' added to your wallet (demo money)' : 'Sent. Thank you');
+    toast(p.price ? money(p.price) + ' tip added to your wallet (demo money)' : 'Sent. Thank you');
     location.hash = 'explore'; return;
   }
   const title = $('#postTitle').value.trim();
@@ -787,7 +787,7 @@ function loadGoogleMap(key){
       if (mark) ask.childNodes[1].replaceWith(mark.cloneNode(true), ' ');
       if (p.free){ ask.classList.add('free'); ask.lastElementChild.textContent = 'FREE'; }
       else if (p.sale) ask.classList.add('sale');
-      const what = p.meet ? 'Free meet-cute' : p.free ? (p.sale ? 'Free footage' : 'Free favour') : p.sale ? 'For sale' : 'Wanted';
+      const what = p.meet ? 'Free meet-cute' : p.free ? (p.sale ? 'Free footage' : 'Free favour') : p.sale ? 'Has footage' : 'Wanted';
       ask.setAttribute('aria-label', `${p.broad ? 'Approximate area, ' : ''}${p.ring ? 'Ring doorbell, ' : ''}${what}, ${p.free ? 'free' : '£' + p.price}: ${p.story[0]}`);
       ask.addEventListener('click', () => openSheet(p));
       google.maps.OverlayView.preventMapHitsFrom(ask);
@@ -985,20 +985,36 @@ $('#clockBtn').addEventListener('click', () => $('#timer').hidden ? openTimer() 
 $('#timerShut').addEventListener('click', closeTimer);
 addEventListener('keydown', e => { if (e.key === 'Escape') closeTimer(); });
 
+var next = 'explore';   // where the rules page leads
 function show(){
   const h = location.hash.slice(1);
   let seen = false; try { seen = !!sessionStorage.getItem('snitchSeen'); } catch (e) {}
   const SUBS = ['saved','mine','buys','alerts','settings','results','activity','rules','privacy','terms','signin','inbox','thread','compose','blocked'];
-  const id = SUBS.includes(h) ? 'sub' : ['welcome','explore','submit','find','account','wallet'].includes(h) ? h : seen ? 'explore' : 'welcome';
-  // the landing page is a cover over the map, so the map still loads behind it
-  $$('.screen').forEach(s => s.classList.toggle('on', s.id === id || (s.id === 'explore' && id === 'welcome')));
+  const id = SUBS.includes(h) ? 'sub' : ['landing','welcome','explore','submit','find','account','wallet'].includes(h) ? h : seen ? 'explore' : 'landing';
+  // the landing and rules pages cover the map, so the map still loads behind them
+  $$('.screen').forEach(s => s.classList.toggle('on', s.id === id || (s.id === 'explore' && (id === 'welcome' || id === 'landing'))));
   $('#accept').checked = seen;
   if (id === 'welcome') $('#welcome').scrollTop = 0;
+  if (id === 'landing'){ $('#landing').scrollTop = 0; paintLanding(); }
+  $('#enterTxt').textContent = next === 'signin' ? 'I understand, sign up' : 'I understand, show the map';
   if (id === 'sub') renderSub(h);
   if (id === 'account') renderAccount();
   if (id === 'wallet') renderWallet();
   if (id === 'submit') renderSubmit(); else replyTo = null;
 }
+// the landing page: sign up or look around. The rules are accepted once, on the way to either.
+function paintLanding(){
+  const member = !!BACKEND.user();
+  $('#signUp').hidden = member; $('#guestNote').hidden = member;
+  $('#asGuest').textContent = member ? 'Open the map' : 'View the map as a guest';
+}
+const leaveLanding = to => {
+  let ok = false; try { ok = !!sessionStorage.getItem('snitchSeen'); } catch (e) {}
+  next = to; location.hash = ok ? to : 'welcome';
+};
+$('#signUp').addEventListener('click', () => leaveLanding('signin'));
+$('#asGuest').addEventListener('click', () => leaveLanding('explore'));
+BACKEND.ready.then(paintLanding).catch(() => {});
 $('#accept').addEventListener('change', () => {
   $('#accept').removeAttribute('aria-invalid');
   $('#acceptErr').hidden = true;
@@ -1014,7 +1030,8 @@ $('#enter').addEventListener('click', () => {
     return;
   }
   try { sessionStorage.setItem('snitchSeen', '1'); } catch (e) {}
-  location.hash = 'explore';
+  const to = next; next = 'explore';
+  location.hash = to;
 });
 $$('[data-go]').forEach(b => b.addEventListener('click', () => location.hash = b.dataset.go));
 addEventListener('hashchange', show);
