@@ -109,7 +109,7 @@ Standing gate for every review: Apple HIG basics (44px targets, 11px minimum tex
 - [~] Cookie and storage notice
 - [~] Abuse tests: 191 database checks and a live probe; fake references cannot be verified
 - [~] Secrets scan clean across 66 commits; Maps key restrictions confirmed
-- Independent review in reviews/M10.md: must-fix findings closed; accepted risks await the owner
+- Independent review in reviews/M10.md: must-fix findings closed; risks A to I accepted by the owner (7 Dec 2026)
 - Review gate: independent security checklist pass; every finding closed or accepted in writing
 
 ## M11 Closed pilot
@@ -124,6 +124,8 @@ Standing gate for every review: Apple HIG basics (44px targets, 11px minimum tex
 
 - [ ] Solicitor review of terms, privacy notice and the reference-number rule (needs budget)
 - [ ] ICO registration
+- [ ] Turn on CAPTCHA for sign-in emails (reviews/M10.md, risk C)
+- [ ] Daily quota on the Maps key (reviews/M10.md, risk I)
 - [ ] Moderator on call and an escalation path to the police
 - [ ] Domain, status page, backups, monitoring
 - [ ] Decide on native app and payments (needs budget): Apple developer account, escrow provider
