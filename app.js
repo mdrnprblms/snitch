@@ -711,6 +711,7 @@ function renderAccount(){
   $('#acSaved').textContent = store.saved.length ? store.saved.length + ' bookmarked' : 'Bubbles you have bookmarked';
   $('#acWho').textContent = BACKEND.user() ? BACKEND.user().email : 'Not signed in';
   $('#acSignin').firstChild.textContent = BACKEND.user() ? 'Your account' : 'Sign in';
+  $('#acSignin').lastElementChild.textContent = BACKEND.mode !== 'supabase' ? 'Accounts need the backend' : BACKEND.user() ? 'Signed in. Sign out here' : 'We email you a sign-in link';
   $('#acMine').textContent = store.mine.length ? store.mine.length + ' shared' : 'Videos you have shared';
   $('#acBuys').textContent = store.buys.length ? store.buys.length + ' received' : 'Footage you have received';
 }
