@@ -1,11 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SNITCH</title>
+<meta name="description" content="A UK map for requesting and sharing short videos and photos of places and incidents.">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Inter+Tight:wght@400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Inter+Tight:wght@400..700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="preload" as="image" href="figure.webp">
 <link rel="preload" as="image" href="logo.webp">
 <link rel="stylesheet" href="styles.css">
@@ -46,8 +53,8 @@
   </div>
   <div class="about">
     <h1>A UK map for requesting and sharing short videos and photos of places and incidents.</h1>
-    <p>Post what you want to see, or what you have filmed. Replies are private. A tip can be offered as a reward.</p>
-    <p class="s">In development: uploads and tips are not live yet.</p>
+    <p>Post what you want to see, or what you have filmed. Replies are private. Tips as rewards are coming soon.</p>
+    <p class="s">In development.</p>
     <button class="cta" id="signUp" type="button">Sign up<svg class="i" aria-hidden="true"><use href="#arrow"/></svg></button>
     <button class="ghost" id="asGuest" type="button">View the map as a guest</button>
     <p class="s" id="guestNote">Guests see sample posts only.</p>
@@ -60,8 +67,8 @@
   <h2 class="part">How to read the map</h2>
   <div class="card key">
     <div class="keyrow"><span class="swatch"><i class="heatbar"></i></span><span class="s"><b class="t">Heat</b>Brighter means more is happening. A big soft blob means the exact place isn’t known. Use the buttons on the left to jump between cities and to filter what you see. Drag the clock to see other hours.</span></div>
-    <div class="keyrow"><span class="swatch"><span class="ask">? <span>£9</span></span></span><span class="s"><b class="t">Wanted</b>Someone is offering a tip for a snitch of this place: a short video or photo.</span></div>
-    <div class="keyrow"><span class="swatch"><span class="ask sale"><svg viewBox="0 0 12 10" aria-hidden="true"><rect y="1" width="8" height="8" rx="1.5"/><path d="M9 4l3-2v6L9 6Z"/></svg> <span>£27</span></span></span><span class="s"><b class="t">Has footage</b>Someone already has footage. Leave a tip to receive it.</span></div>
+    <div class="keyrow"><span class="swatch"><span class="ask">? <span>£9</span></span></span><span class="s"><b class="t">Wanted</b>Someone wants a snitch of this place: a short video or photo. The tip shown is a preview.</span></div>
+    <div class="keyrow"><span class="swatch"><span class="ask sale"><svg viewBox="0 0 12 10" aria-hidden="true"><rect y="1" width="8" height="8" rx="1.5"/><path d="M9 4l3-2v6L9 6Z"/></svg> <span>£27</span></span></span><span class="s"><b class="t">Has footage</b>Someone already has footage. The tip shown is a preview.</span></div>
     <div class="keyrow"><span class="swatch"><span class="ask free"><svg viewBox="0 0 12 10" aria-hidden="true"><path d="M6 9.3C1 6 .4 3.5 2 2.1 3.3 1 5 1.5 6 3 7 1.5 8.7 1 10 2.1c1.6 1.4 1 3.9-4 7.2Z"/></svg> <span>FREE</span></span></span><span class="s"><b class="t">Free</b>A favour, a giveaway or a meet-cute. Always free.</span></div>
     <div class="keyrow"><span class="swatch"><span class="ask"><svg viewBox="0 0 12 10" aria-hidden="true"><path fill-rule="evenodd" d="M4.5 0h3A1.5 1.5 0 0 1 9 1.5v7A1.5 1.5 0 0 1 7.5 10h-3A1.5 1.5 0 0 1 3 8.5v-7A1.5 1.5 0 0 1 4.5 0ZM6 3.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z"/></svg> <span>£15</span></span></span><span class="s"><b class="t">Ring doorbell</b>A streak of heat along a whole street: doorbell footage wanted or available.</span></div>
     <div class="keyrow"><span class="swatch"><span class="rk"><svg class="i" aria-hidden="true"><use href="#train"/></svg></span></span><span class="s"><b class="t">Public transport</b>The map options button (the layers icon) can show tube, Elizabeth line and DLR lines in their usual colours, plus main bus routes in red.</span></div>
@@ -155,10 +162,11 @@
 
 <!-- Submit a snitch -->
 <section class="screen page" id="submit" aria-label="Submit a snitch"><div class="pagecard">
+  <h1 class="vh">Submit a snitch</h1>
   <header class="bar"><img src="logo.webp" alt="SNITCH"><button class="round close" data-go="explore" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#x"/></svg></button></header>
   <div class="card sel option">
     <button class="hit" aria-label="Submit a video" aria-pressed="true"></button>
-    <div class="line"><span class="ico"><svg class="i" aria-hidden="true"><use href="#upload"/></svg></span><span><b class="t">Submit a video</b><span class="s">Choose from your camera roll</span></span><span class="radio"><svg class="i" aria-hidden="true"><use href="#check"/></svg></span></div>
+    <div class="line"><span class="ico"><svg class="i" aria-hidden="true"><use href="#upload"/></svg></span><span><b class="t">Submit a video</b><span class="s">Filmed earlier. You send it later, privately</span></span><span class="radio"><svg class="i" aria-hidden="true"><use href="#check"/></svg></span></div>
     <div class="fields">
       <label class="field">Date<input type="date" value="2026-12-05" aria-label="Date filmed"></label>
       <label class="field">Time<input type="time" value="20:30" aria-label="Time filmed"></label>
@@ -166,7 +174,7 @@
   </div>
   <div class="card option">
     <button class="hit" aria-label="Start filming" aria-pressed="false"></button>
-    <div class="line"><span class="ico"><svg class="i" aria-hidden="true"><use href="#video"/></svg></span><span><b class="t">Start filming</b><span class="s">Capture what’s happening now</span></span><span class="radio"><svg class="i" aria-hidden="true"><use href="#check"/></svg></span></div>
+    <div class="line"><span class="ico"><svg class="i" aria-hidden="true"><use href="#video"/></svg></span><span><b class="t">Start filming</b><span class="s">It is happening now</span></span><span class="radio"><svg class="i" aria-hidden="true"><use href="#check"/></svg></span></div>
   </div>
   <p class="banner" id="replyBanner" hidden></p>
   <div class="card" id="postCard">
@@ -180,7 +188,7 @@
         <option value="bike_theft">Bike theft</option><option value="hit_and_run">Hit and run</option><option value="car_damage">Car damage</option><option value="lost_property">Lost property</option><option value="other">Other</option>
       </select></label>
       <label class="field wide">Title<input id="postTitle" maxlength="60" placeholder="What happened, or what do you need?"></label>
-      <label class="field" id="priceField">Tip (£)<input id="postPrice" type="number" min="1" max="500" value="10" inputmode="numeric"></label>
+      <label class="field" id="priceField">Tip (£), coming soon<input id="postPrice" type="number" min="1" max="500" value="10" inputmode="numeric"></label>
       <label class="field wide" id="crimeRefField">Crime reference number<input id="crimeRef" maxlength="20" placeholder="From the police, e.g. 1234567/26"></label>
     </div>
     <p class="s" id="policeNote">Report a crime to the police first. Footage of a crime is only shared once the police have been told, with the reference number above.</p>
@@ -221,7 +229,7 @@
 <section class="screen page" id="account" aria-label="Account"><div class="pagecard">
   <header class="bar"><img src="logo.webp" alt="SNITCH"><button class="round close" data-go="explore" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#x"/></svg></button></header>
   <h1>Account</h1>
-  <div class="who"><span class="ico"><svg class="i" aria-hidden="true"><use href="#user"/></svg></span><span>Demo user<small id="acWho">Not signed in</small></span></div>
+  <div class="who"><span class="ico"><svg class="i" aria-hidden="true"><use href="#user"/></svg></span><span>Your account<small id="acWho">Not signed in</small></span></div>
   <button class="row" data-go="signin"><span id="acSignin">Sign in<small>Accounts need the backend</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <button class="row" data-go="inbox"><span>Inbox<small id="acInbox">Replies and messages</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <button class="row" data-go="notices" id="acNotices" hidden><span>Account notices<small></small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
@@ -239,7 +247,8 @@
 <section class="screen page" id="wallet" aria-label="Wallet"><div class="pagecard">
   <header class="bar"><img src="logo.webp" alt="SNITCH"><button class="round close" data-go="explore" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#x"/></svg></button></header>
   <h1>Wallet</h1>
-  <div class="card"><span class="s">Balance (sample)</span><p class="balance" id="walletBal">£24.00</p></div>
+  <p class="banner">Preview only<small>Tips are coming soon. No real money is held, sent or received.</small></p>
+  <div class="card"><span class="s">Sample balance</span><p class="balance" id="walletBal">£24.00</p></div>
   <div class="seg" role="group" aria-label="Add funds"><button type="button" data-add="5">Add £5</button><button type="button" data-add="10">Add £10</button><button type="button" data-add="20">Add £20</button></div>
   <button class="row" id="withdraw"><span>Withdraw<small id="wdSub">Send tips to your bank</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <button class="row" data-go="activity"><span>Activity<small>Tips sent and received</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>

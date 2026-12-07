@@ -88,16 +88,16 @@ Standing gate for every review: Apple HIG basics (44px targets, 11px minimum tex
 
 ## M8 Rewards, placeholder only
 
-- [ ] Reward amounts shown as "coming soon", no money moves
-- [ ] Wallet screens clearly labelled as a preview
+- [~] Reward amounts shown as "coming soon", no money moves: done, awaiting review
+- [~] Wallet, Activity and Received labelled as a preview: done, awaiting review
 - Held back: escrow and payments, until the owner funds it
 
 ## M9 App polish and accessibility
 
-- [ ] Installable web app (PWA) with offline shell
-- [ ] Clear the open items in `DESIGN_REVIEW.md`
-- [ ] Keyboard and screen reader pass; reduced motion, transparency and contrast
-- [ ] Performance: first load, map frame rate with the real data volume
+- [~] Installable web app (PWA) with offline shell: built (manifest.webmanifest, sw.js, icons); needs installing on a real phone
+- [~] Open items in `DESIGN_REVIEW.md`: press feedback, sheet follows the finger, desktop blur fades in
+- [~] Keyboard and screen reader pass done in code (see reviews/M9.md); a manual screen reader run is still needed
+- [~] Performance: images and map drawing improved (see reviews/M9.md); Lighthouse still to run
 - Review gate: Lighthouse and a manual screen reader run recorded in `reviews/M9.md`
 
 ## M10 Security and privacy hardening

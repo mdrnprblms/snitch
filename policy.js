@@ -18,12 +18,13 @@ const POLICY = {
   },
   privacy: {
     title: 'Privacy notice',
-    intro: 'This is how SNITCH will handle your data at launch. In the demo nothing is uploaded and everything stays in your browser.',
+    intro: 'This is how SNITCH handles your data. If you look around as a guest, what you do stays in your browser. The map itself is provided by Google.',
     parts: [
       ['What we collect', 'Your email address, the posts you create (title, category, time, approximate location and any crime reference number), messages between you and other users, and reports made about you or by you.'],
       ['What we do not collect', 'Footage. Videos and photos are sent directly from one person to another and are not stored on our servers. We do not sell your data.'],
       ['How footage is sent', 'Footage goes straight from one device to the other, encrypted on the way, only after the person receiving it agrees. A direct connection can show each of you the other’s internet (IP) address, and a public connection service (run by Cloudflare) sees it while the two devices find each other. If a direct connection fails and a backup relay is needed, the encrypted data passes through a relay run by Metered, which cannot read the footage but does see both internet addresses. We keep a record that footage was offered: when, whether it was a photo or video, its size, whether it shows a crime and any crime reference number given. The record stays with the conversation.'],
       ['Location', 'Your posts are placed on the map using an approximate location. Exact locations are not shown to other people. If you allow it, your browser tells SNITCH where you are so the map can open on your area. We do not save that location. A new post is placed where the map is centred.'],
+      ['On your device', 'Your browser keeps your settings, your sign-in and a copy of the app’s own pages, so it opens quickly and without a connection. Footage is never part of that copy.'],
       ['Why we use it', 'To run your account, show posts, match people, keep the service safe and meet our legal duties. Our legal bases are providing the service you asked for, our legitimate interest in keeping people safe, and legal obligations.'],
       ['Moderation', 'Post titles and first replies are checked automatically for things that look like names, number plates, addresses or accounts, and flagged to a moderator. Moderators see what is reported or flagged, and can read a conversation only when someone in it reports it. What moderators do is recorded in a log.'],
       ['Crime reference numbers', 'We keep these with the post so the police can be pointed to the right report. We do not check or store details of the crime itself.'],

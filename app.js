@@ -276,7 +276,7 @@ const setArea = c => { area = c; $$('.areaName').forEach(e => e.textContent = c.
 function toast(text){
   const t = $('#toast');
   t.textContent = text; t.classList.add('on');
-  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('on'), 2200);
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('on'), Math.min(7000, Math.max(2200, 55 * text.length)));
 }
 // the map options popup: what to show, plus public transport
 const syncLayers = () => $('#layersBtn').setAttribute('aria-pressed', filter !== 'all' || transportOn);
@@ -347,6 +347,14 @@ function lobes(id){
 }
 
 // Draws every spot's strength as soft light, then colours the total
+// one soft round blob, drawn once and stamped for every hotspot (quicker than a new gradient each time)
+const BLOB = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'), fill = g.createRadialGradient(64,64,0,64,64,64);
+  fill.addColorStop(0, 'rgba(0,0,0,1)'); fill.addColorStop(.5, 'rgba(0,0,0,.5)'); fill.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = fill; g.fillRect(0,0,128,128);
+  return c;
+})();
 function drawHeat(canvas, blobs){
   const g = canvas.getContext('2d', {willReadFrequently:true}), W = canvas.width, H = canvas.height;
   g.clearRect(0,0,W,H);
@@ -354,14 +362,11 @@ function drawHeat(canvas, blobs){
     if (v < .01) return;
     shape.forEach(([dx,dy,size,weight]) => {
       const cx = x + dx*r, cy = y + dy*r, rr = size*r*1.45;
-      const fill = g.createRadialGradient(cx,cy,0,cx,cy,rr);
-      fill.addColorStop(0, `rgba(0,0,0,${(weight*v).toFixed(3)})`);
-      fill.addColorStop(.5, `rgba(0,0,0,${(weight*v*.5).toFixed(3)})`);
-      fill.addColorStop(1, 'rgba(0,0,0,0)');
-      g.fillStyle = fill;
-      g.fillRect(cx-rr, cy-rr, 2*rr, 2*rr);
+      g.globalAlpha = Math.min(1, weight*v);
+      g.drawImage(BLOB, cx-rr, cy-rr, 2*rr, 2*rr);
     });
   });
+  g.globalAlpha = 1;
   const img = g.getImageData(0,0,W,H), d = img.data;
   for (let i = 0; i < d.length; i += 4){
     const c = LUT[d[i+3]];
@@ -382,8 +387,8 @@ function openSheet(p){
   $('#sheetText').textContent = p.story[1];
   $('#sheetLive').hidden = hour !== 23;
   const time = String(hour).padStart(2,'0') + ':' + String((p.id * 17) % 60).padStart(2,'0'), when = dayAgo ? fmtDay(dayAgo) : 'today';
-  $('#sheetMeta').textContent = p.meet ? 'Posted ' + when + ' at ' + time + ' · Free to reply' : p.free ? (p.sale ? 'Filmed ' : 'Asked ') + when + ' at ' + time + ' · Free' : (p.sale ? 'Filmed ' : 'Asked ') + when + ' at ' + time + ' · ' + (p.sale ? 'Tip ' : 'Reward ') + '£' + p.price;
-  if (p.real) $('#sheetMeta').textContent = (p.sale ? 'Filmed ' : 'Asked ') + fmtStamp(p.at) + ' · ' + (p.free ? 'Free' : (p.sale ? 'Tip ' : 'Reward ') + '£' + p.price) + ' · Expires ' + p.exp.toLocaleDateString([], {day:'numeric', month:'short'}) + ' · Location approximate';
+  $('#sheetMeta').textContent = p.meet ? 'Posted ' + when + ' at ' + time + ' · Free to reply' : p.free ? (p.sale ? 'Filmed ' : 'Asked ') + when + ' at ' + time + ' · Free' : (p.sale ? 'Filmed ' : 'Asked ') + when + ' at ' + time + ' · ' + (p.sale ? 'Tip ' : 'Reward ') + '£' + p.price + ' (coming soon)';
+  if (p.real) $('#sheetMeta').textContent = (p.sale ? 'Filmed ' : 'Asked ') + fmtStamp(p.at) + ' · ' + (p.free ? 'Free' : (p.sale ? 'Tip ' : 'Reward ') + '£' + p.price + ' (coming soon)') + ' · Expires ' + p.exp.toLocaleDateString([], {day:'numeric', month:'short'}) + ' · Location approximate';
   if (p.broad) $('#sheetMeta').textContent += ' · Location approximate';
   $('#sheetGo').textContent = p.meet ? 'Reply with a selfie' : p.free ? (p.sale ? 'Get this snitch for free' : 'Send a snitch, no reward') : p.sale ? 'Tip £' + p.price + (p.ring ? ' for this footage' : ' for this snitch') : (p.ring ? 'Send Ring footage for a £' : 'Send a snitch for a £') + p.price + ' tip';
   const done = store.done.includes(p.id);
@@ -405,9 +410,31 @@ function closeSheet(){
   if (hadFocus && opener && opener.isConnected) opener.focus({preventScroll:true});
 }
 $('#shut').addEventListener('click', closeSheet);
-let swipeFrom = null;
-$('#sheet').addEventListener('pointerdown', e => swipeFrom = e.clientY);
-$('#sheet').addEventListener('pointerup', e => { if (swipeFrom !== null && e.clientY - swipeFrom > 60) closeSheet(); swipeFrom = null; });
+{
+  const sheet = $('#sheet');
+  let from = null, dragging = false, last = null, speed = 0;
+  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  sheet.addEventListener('pointerdown', e => { from = e.clientY; dragging = false; last = e; speed = 0; sheet.style.transition = 'none'; });
+  sheet.addEventListener('pointermove', e => {
+    if (from === null) return;
+    const dy = e.clientY - from;
+    if (!dragging){ if (Math.abs(dy) < 10) return; dragging = true; sheet.setPointerCapture(e.pointerId); }
+    speed = (e.clientY - last.clientY) / Math.max(1, e.timeStamp - last.timeStamp); last = e;
+    sheet.style.transform = 'translateY(' + (dy > 0 ? dy : dy / 6) + 'px)';   // resists being pulled up
+  });
+  const release = e => {
+    if (from === null) return;
+    const dy = e.clientY - from; from = null;
+    if (!dragging) return;
+    if (e.timeStamp - last.timeStamp > 80) speed = 0;   // held still: not a flick
+    const go = e.type === 'pointerup' && dy + speed * 200 > 110;
+    sheet.style.transition = still() ? 'none' : 'transform .25s cubic-bezier(.2,.8,.2,1)';
+    sheet.style.transform = go ? 'translateY(110%)' : '';
+    if (go) setTimeout(() => { closeSheet(); sheet.style.transform = sheet.style.transition = ''; }, still() ? 0 : 220);
+  };
+  sheet.addEventListener('pointerup', release);
+  sheet.addEventListener('pointercancel', release);
+}
 addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 $('#sheetGo').addEventListener('click', () => {
   const spot = openSpot;
@@ -422,7 +449,7 @@ $('#sheetGo').addEventListener('click', () => {
     if (spot.price > store.balance){ return toast('Not enough balance: add funds in your wallet'); }
     store.balance -= spot.price; store.done.push(spot.id); store.buys.unshift({id:spot.id, price:spot.price, at:Date.now()});
     logAct((spot.price ? 'Tipped: ' : 'Got for free: ') + title, -spot.price);
-    closeSheet(); return toast(spot.price ? 'Tipped ' + money(spot.price) + ': see Received in your account' : 'Added to Received, free');
+    closeSheet(); return toast(spot.price ? 'Preview: no money moved. See Received in your account' : 'Added to Received, free');
   }
   closeSheet(); replyTo = spot; location.hash = 'submit';
 });
@@ -548,9 +575,11 @@ function renderSub(kind){
     real.forEach(p => body.append(ownRow(p)));
     if (l.length) l.forEach(p => body.append(spotRow(p))); else if (!real.length) note('You have not shared anything yet. Tap the plus button on the map.');
   } else if (kind === 'buys'){
+    note('Preview: tips are coming soon and no money moves.');
     const l = store.buys.map(b => [spotById(b.id), b]).filter(x => x[0]);
     if (l.length) l.forEach(([p, b]) => body.append(spotRow(p, b.price ? 'tipped ' + money(b.price) : 'free'))); else note('Nothing received yet. Open a footage bubble on the map.');
   } else if (kind === 'activity'){
+    note('Preview: sample activity. No real money is held, sent or received.');
     if (!store.acts.length) note('No activity yet.');
     store.acts.forEach(a => {
       const r = mk('div', 'row'); const t = mk('span', '', a.text);
@@ -566,6 +595,7 @@ function renderSub(kind){
   } else if (kind === 'alerts'){
     toggle('Busy area alerts', 'Tell me when heat rises near me', () => store.alerts.busy, v => store.alerts.busy = v);
     toggle('Replies to my snitches', 'When someone answers or tips', () => store.alerts.replies, v => store.alerts.replies = v);
+    note('Phone notifications are not built yet. These switches are a preview.');
     toggle('Tip changes', 'When the tip on a saved bubble changes', () => store.alerts.price, v => store.alerts.price = v);
     const t = mk('button', 'row'); t.type = 'button'; t.append(mk('span', '', 'Send me a test alert'));
     t.addEventListener('click', () => toast('Busy area alert: ' + area.name + ' is heating up'));
@@ -610,13 +640,13 @@ function renderSubmit(){
   $('#replyBanner').hidden = !replyTo;
   if (replyTo){
     $('#replyBanner').textContent = 'Answering: ' + replyTo.story[0];
-    $('#replyBanner').append(mk('small', '', replyTo.price ? money(replyTo.price) + ' tip as a reward when you share' : 'No reward, a free favour'));
+    $('#replyBanner').append(mk('small', '', replyTo.price ? money(replyTo.price) + ' tip, coming soon: no money moves' : 'No reward, a free favour'));
   }
 }
 // real posts from the database (only when signed in): one spot per post, ids kept above the demo ids
 const realSpot = r => {
   const me = BACKEND.user(), own = !!me && r.author === me.id;
-  return {id:1000000 + parseInt(r.id.slice(0, 7), 16), uid:r.id, author:r.author, lat:r.lat, lng:r.lng, bubble:true, real:true, own, size:.6, chance:1, curve:NIGHT, rolls:Array(24).fill(0),
+  return {id:1000000 + parseInt(r.id.slice(0, 13).replace('-', ''), 16), uid:r.id, author:r.author, lat:r.lat, lng:r.lng, bubble:true, real:true, own, size:.6, chance:1, curve:NIGHT, rolls:Array(24).fill(0),
     sale:r.kind !== 'ask', free:r.kind === 'free', gift:r.kind === 'free', price:Math.round(r.price_pence / 100), at:new Date(r.happened_at), exp:new Date(r.expires_at),
     story:[r.title, CATS[r.category] + (own ? ' · Your post' : '')]};
 };
@@ -865,6 +895,7 @@ function loadGoogleMap(key){
         g.items.push(it); g.lat += it.p.lat; g.lng += it.p.lng; g.sx += it.px; g.sy += it.py;
       });
       let top = null, used = 0;
+      const mapHeight = $('#gmap').clientHeight;   // measured once: inside the loop it forces a new layout each time
       groups.forEach(g => {
         if (g.items.length === 1){
           const item = g.items[0], p = item.p, ask = item.ask || ensureAsk(item);
@@ -872,7 +903,7 @@ function loadGoogleMap(key){
           ask.classList.add('on');
           // keep the label away from the screen edges
           const y = overlay.getProjection().fromLatLngToContainerPixel(new google.maps.LatLng(p.lat, p.lng)).y;
-          if (view && view.contains(p) && y > 210 && y < $('#gmap').clientHeight - 190){
+          if (view && view.contains(p) && y > 210 && y < mapHeight - 190){
             const c = view.getCenter(), d = Math.hypot(p.lat - c.lat(), (p.lng - c.lng())*.62);
             const score = item.target - d*60;
             if (!top || score > top.score) top = {p, score};
@@ -1012,6 +1043,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closeTimer(); });
 var next = 'explore';   // where the rules page leads
 var startAt = 'explore'; // where the visit was heading when it was opened
 var agreed = false;     // rules accepted (kept for the browser session where storage allows)
+var lastRoute = null;
 function show(){
   const h = location.hash.slice(1);
   let seen = agreed; try { seen = seen || !!sessionStorage.getItem('snitchSeen'); } catch (e) {}
@@ -1024,6 +1056,7 @@ function show(){
   if (id === 'explore') findMeOnce();
   // the landing and rules pages cover the map, so the map still loads behind them
   $$('.screen').forEach(s => s.classList.toggle('on', s.id === id || (s.id === 'explore' && (id === 'welcome' || id === 'landing'))));
+  $$('.screen').forEach(s => { s.inert = s.id !== id; });
   $('#accept').checked = seen;
   if (id === 'welcome') $('#welcome').scrollTop = 0;
   if (id === 'landing'){ $('#landing').scrollTop = 0; paintLanding(); }
@@ -1032,6 +1065,12 @@ function show(){
   if (id === 'account') renderAccount();
   if (id === 'wallet') renderWallet();
   if (id === 'submit') renderSubmit(); else replyTo = null;
+  if (id === 'sub') $('#sub').setAttribute('aria-label', $('#subTitle').textContent);
+  if (lastRoute !== null && lastRoute !== h && id !== 'explore'){
+    const title = $('#' + id + ' h1');
+    if (title){ title.tabIndex = -1; title.focus({preventScroll:true}); }
+  }
+  lastRoute = h;
 }
 // the landing page: sign up or look around. The rules are accepted once, on the way to either.
 function paintLanding(){
@@ -1112,3 +1151,8 @@ show(); render(+$('#time').value, dq);
   if (dl){ flyTo(dl.lat, dl.lng, 16); setTimeout(() => openSheet(dl), 400); }
 }
 loadGoogleMap(window.SNITCH_MAPS_KEY);
+
+// installed app and offline shell (not on the local preview, unless asked for with ?sw=1)
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[?&]sw=1/.test(location.search)))
+  navigator.serviceWorker.register('sw.js').catch(e => console.warn('offline shell', e.message));
+if (!navigator.onLine) $('#nomap').textContent = 'You are offline. The map needs a connection.';

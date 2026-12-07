@@ -92,7 +92,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .bar{display:flex;align-items:center;justify-content:space-between;padding-top:.7rem}
 .bar img{width:190px;margin-left:-15px}
 .bar .close{border:1px solid var(--line)}
-.eyebrow{margin-top:.75rem;font-size:.6875rem;font-weight:600;letter-spacing:.05rem;color:var(--pink)}
+.eyebrow{margin-top:.75rem;font-size:.75rem;font-weight:600;letter-spacing:.05rem;color:var(--pink)}
 h1{font-size:2.75rem;line-height:1.02;letter-spacing:-.12rem;margin-bottom:.75rem}
 .card{position:relative;border:1px solid var(--line);border-radius:18px;padding:1.1rem}
 .card.sel{border-color:var(--pink);background:var(--blush)}
@@ -107,7 +107,7 @@ h1{font-size:2.75rem;line-height:1.02;letter-spacing:-.12rem;margin-bottom:.75re
 .sel .radio{background:var(--pink);border-color:var(--pink);color:var(--on-pink)}
 .radio svg.i{width:13px;height:13px;stroke-width:3}
 .fields{position:relative;display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.9rem}
-.field{flex:1 1 8rem;min-height:3rem;border-radius:9px;background:var(--surface);display:flex;flex-direction:column;justify-content:center;padding:.35rem .7rem;font-size:.6875rem;color:var(--grey)}
+.field{flex:1 1 8rem;min-height:3rem;border-radius:9px;background:var(--surface);display:flex;flex-direction:column;justify-content:center;padding:.35rem .7rem;font-size:.75rem;color:var(--grey)}
 .field select{width:100%;font-size:1rem;font-weight:500;color:var(--ink);background:none;border:0;min-height:1.5rem;font-family:inherit}
 #dayField{margin:.7rem 0 .2rem}
 .field input{width:100%;font-size:1rem;font-weight:500;color:var(--ink);cursor:text;min-height:1.5rem}
@@ -206,7 +206,7 @@ h1.sm{font-size:2rem;line-height:1.1;letter-spacing:-.06rem;margin-bottom:.1rem}
 .key .ask{position:relative;opacity:1;visibility:visible;transform:none;display:inline-flex;pointer-events:none}
 .key .ask::after{display:none}
 .heatbar{display:block;width:100%;height:8px;border-radius:4px;background:linear-gradient(90deg,#4b2a9c,#a5289a,#e8452f,#f9a01b,#ffe94d,#fffbe6)}
-.tag{flex:none;width:5.6rem;padding:.3rem 0;border-radius:8px;text-align:center;font-size:.6875rem;letter-spacing:.04rem;border:1px solid}
+.tag{flex:none;width:5.6rem;padding:.3rem 0;border-radius:8px;text-align:center;font-size:.75rem;letter-spacing:.04rem;border:1px solid}
 .tag.yes{color:#0b0a12;background:#8fe3a8;border-color:#8fe3a8}
 .tag.warn{color:#ffd479;border-color:#ffd479}
 .tag.no{color:#ff9a8a;border-color:#ff9a8a}
@@ -298,7 +298,7 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
 .field textarea{width:100%;font:inherit;font-size:1rem;font-weight:500;color:var(--ink);background:none;border:0;resize:vertical;min-height:3rem}
 .msg{max-width:85%;margin:.5rem 0 0;padding:.6rem .85rem;border-radius:16px;background:var(--surface);overflow-wrap:anywhere;white-space:pre-wrap;align-self:flex-start}
 .msg.mine{margin-left:auto;align-self:flex-end;border:1px solid var(--line)}
-.msg small{display:block;margin-top:.25rem;font-size:.6875rem;color:var(--grey)}
+.msg small{display:block;margin-top:.25rem;font-size:.75rem;color:var(--grey)}
 #subBody>.field,#subBody>.cta,#subBody>.row{margin-top:.75rem}
 .row.danger{color:#ff8a70}
 .ghost.block{width:100%;margin-top:8px}
@@ -346,3 +346,12 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
 .case{margin-top:.75rem;padding:.9rem;border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column}
 .case>.field,.case>.row{margin-top:.6rem;flex:none}
 .case>.field textarea{height:3rem}
+
+/* M9: press feedback, calmer settings, screen-reader headings */
+.vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+h1[tabindex="-1"]:focus{outline:none}
+.round,.cta,.go,.row,.ghost,.fab,.place,.seg button{transition:transform .1s ease-out}
+.round:active,.cta:active,.go:active,.row:active,.ghost:active,.fab:active,.place:active,.seg button:active{transform:scale(.97)}
+@media (min-width:900px){@keyframes scrimIn{from{opacity:0;-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}}}
+@media (prefers-reduced-transparency:reduce){.screen.page.on{background:#060019;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
