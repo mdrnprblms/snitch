@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <title>SNITCH database rules test</title>
 <!-- DEV ONLY (never deployed). Run `node dev/serve.js`, then open http://127.0.0.1:8766/dev/db-test.html
-     Loads schema.sql, m4.sql, m5.sql m6.sql, m7.sql and m10.sql into a throwaway Postgres in the browser (PGlite) and tries to break the rules.
+     Loads schema.sql, m4.sql, m5.sql m6.sql, m7.sql, m10.sql, m10-risks.sql and m11.sql into a throwaway Postgres in the browser (PGlite) and tries to break the rules.
      It stands in for Supabase's auth schema and roles, so it is close to the real thing but not identical. -->
 <body style="font:14px/1.5 monospace;white-space:pre-wrap">Running…
 <script type="module">
@@ -26,9 +26,14 @@ try {
   await db.exec(`create role anon nologin; create role authenticated nologin;
     create schema auth; create table auth.users (id uuid primary key, email text);
     create function auth.uid() returns uuid language sql stable as $f$ select nullif(current_setting('app.uid', true), '')::uuid $f$;
-    grant usage on schema auth, public to anon, authenticated;`);
-  for (const f of ['schema.sql', 'm4.sql', 'm5.sql', 'm6.sql', 'm7.sql', 'm10.sql', 'm10-risks.sql']) { await db.exec(await sql(f)); check('runs: ' + f, true); }
-  for (const f of ['m6.sql', 'm7.sql', 'm10.sql', 'm10-risks.sql']) { await db.exec(await sql(f)); check('runs a second time: ' + f, true); }
+    grant usage on schema auth, public to anon, authenticated;
+    -- stand-ins for Supabase's vault and for pg_net: nothing leaves the browser, requests are just written down
+    create schema vault; create table vault.decrypted_secrets (name text, decrypted_secret text);
+    create schema net; create table net.sent (n serial, url text, body jsonb, headers jsonb);
+    create function net.http_post(url text, body jsonb default '{}', params jsonb default '{}', headers jsonb default '{}', timeout_milliseconds int default 5000)
+      returns bigint language sql as $f$ insert into net.sent (url, body, headers) values (url, body, headers) returning n::bigint $f$;`);
+  for (const f of ['schema.sql', 'm4.sql', 'm5.sql', 'm6.sql', 'm7.sql', 'm10.sql', 'm10-risks.sql', 'm11.sql']) { await db.exec(await sql(f)); check('runs: ' + f, true); }
+  for (const f of ['m6.sql', 'm7.sql', 'm10.sql', 'm10-risks.sql', 'm11.sql']) { await db.exec(await sql(f)); check('runs a second time: ' + f, true); }
   // everyone in these tests has accepted the terms, except where a test says otherwise
   await db.exec('alter table public.profiles alter column terms_version set default public.terms_version()');
   await db.exec(`insert into auth.users (id) values ('${A}'), ('${B}'), ('${C}')`);
@@ -400,6 +405,142 @@ try {
   await allowed('accepting the current terms', S3, "select public.accept_terms(public.terms_version())");
   await allowed('then posting works', S3, ins(S3, 'Accepted now'));
   check('the date is recorded', !!(await as(S3, 'select public.my_terms() as r')).rows[0].r.at);
+
+  { // ---------- M11: alerts ----------
+  const uid = n => 'f' + String(n).repeat(7) + '-0000-0000-0000-000000000000';
+  const [P, W, X, K, MD, N, N2] = [1, 2, 3, 4, 5, 6, 7].map(uid);
+  await db.exec(`reset role; insert into auth.users (id, email) values ('${P}', 'al-p@example.test'), ('${W}', 'al-w@example.test'), ('${X}', 'al-x@example.test'),
+    ('${K}', 'al-k@example.test'), ('${MD}', 'al-m@example.test'); update public.profiles set is_moderator = true where id = '${MD}'`);
+  const one = async (who, q) => (await as(who, `select ${q} as r`)).rows[0].r;
+  const sys = async q => { await db.exec('reset role'); return (await db.query(q)).rows; };
+  const sent = () => sys('select url, body, headers from net.sent order by n');
+  let titles = 0;
+  const wanted = (who, lat = 51.514, lng = -0.134, kind = 'ask') => `insert into public.posts (author, kind, category, title, lat, lng)
+    values ('${who}', '${kind}', 'other', 'Secret words ${++titles}', ${lat}, ${lng}) returning id`;
+  const area = (label, lat, lng, r, id = 'null') => `public.save_area(${id}, '${label}', ${lat}, ${lng}, ${r})`;
+
+  await refused('guests cannot read alerts', null, 'select public.my_alerts()', 'permission denied');
+  for (const tb of ['alert_areas', 'alert_prefs', 'alerts', 'invites', 'feedback', 'outbound', 'post_stats', 'app_settings'])
+    await refused('members cannot read ' + tb + ' directly', W, `select * from public.${tb}`, 'permission denied');
+  await refused('members cannot read the stored key', W, "select private.secret('brevo_api_key')", 'permission denied');
+  await refused('members cannot send messages themselves', W, `select private.send('email', 'alert', '${W}', 'a@b.test', 's', 'b', 'h')`, 'permission denied');
+  await refused('members cannot set off alerts', W, `select private.send_alerts('${ask.id}')`, 'permission denied');
+
+  const mineArea = await one(W, area('Home', 51.51312, -0.13329, 500));
+  await one(X, area('Far away', 51.6, -0.13, 500));
+  await one(P, area('My own', 51.513, -0.133, 500));
+  await one(K, area('Blocked', 51.513, -0.133, 500));
+  await db.exec(`reset role; insert into public.blocks (blocker, blocked) values ('${K}', '${P}')`);
+  check('area centre is rounded to about 100 m', (await one(W, 'public.my_alerts()')).areas[0].lat === 51.513);
+  await refused('an area name cannot carry a link', W, `select ${area('see www.bad.com', 51.5, -0.1, 500)}`, 'area_name');
+  await refused('too small a radius', W, `select ${area('Tiny', 51.5, -0.1, 50)}`, 'radius_m');
+  await one(W, area('Work', 51.52, -0.1, 300)); await one(W, area('Gym', 51.53, -0.1, 300));
+  await refused('three areas at most', W, `select ${area('Fourth', 51.5, -0.1, 500)}`, 'area_limit');
+  await refused('nobody can move your area', X, `select ${area('Taken', 51.6, -0.1, 500, `'${mineArea}'`)}`, 'not_allowed');
+  await as(X, `select public.delete_area('${mineArea}')`);
+  check('or delete it', (await one(W, 'public.my_alerts()')).areas.length === 3);
+
+  const q1 = (await as(P, wanted(P))).rows[0].id;
+  let got = (await one(W, 'public.my_alerts()')).recent;
+  check('a request in your area alerts you', got.length === 1 && got[0].post_id === q1 && got[0].label === 'Home', JSON.stringify(got));
+  check('not someone far away', (await one(X, 'public.my_alerts()')).recent.length === 0);
+  check('not the person asking', (await one(P, 'public.my_alerts()')).recent.length === 0);
+  check('not across a block', (await one(K, 'public.my_alerts()')).recent.length === 0);
+  check('nothing is sent before Brevo is set up', (await sent()).length === 0);
+  await as(P, wanted(P, 51.513, -0.133, 'sale'));
+  check('footage for offer does not alert, only requests', (await one(W, 'public.my_alerts()')).recent.length === 1);
+
+  await db.exec(`reset role; insert into vault.decrypted_secrets values ('brevo_api_key', 'test-key'), ('alert_email_from', 'alerts@example.test')`);
+  const q2 = (await as(P, wanted(P))).rows[0].id;
+  let out = await sent();
+  check('an email goes out', out.length === 1 && out[0].url.endsWith('/v3/smtp/email') && out[0].body.to[0].email === 'al-w@example.test' && out[0].headers['api-key'] === 'test-key', JSON.stringify(out));
+  const words = JSON.stringify(out[0]?.body || {});
+  check('it names your area and links the request', words.includes('near Home') && words.includes('?post=' + q2) && words.includes('?stop='));
+  check('it never carries the poster’s own words', !words.includes('Secret words'));
+  await as(P, wanted(P)); await as(P, wanted(P));
+  check('one person can cause three alerts a day, no more', (await one(W, 'public.my_alerts()')).recent.length === 3);
+
+  const token = (await sys(`select stop_token from public.alert_prefs where user_id = '${W}'`))[0].stop_token;
+  await allowed('the stop link works signed out', null, `select public.stop_alerts('${token}')`);
+  check('and turns email off', (await one(W, 'public.my_alerts()')).email === false);
+
+  // ---------- texts ----------
+  await refused('no code while texts are not set up', W, "select public.request_phone_code('07700 900123')", 'sms_off');
+  await db.exec("reset role; insert into vault.decrypted_secrets values ('sms_sender', 'SNITCH'); delete from net.sent");
+  for (const bad of ['07012 345678', '+1 202 555 0100', '020 7946 0000', '0770090012'])
+    await refused('not a UK mobile: ' + bad, W, `select public.request_phone_code('${bad}')`, 'phone_number');
+  await allowed('a code is texted', W, "select public.request_phone_code('07700 900123')");
+  out = await sent();
+  check('to the number given', out.length === 1 && out[0].url.endsWith('/v3/transactionalSMS/send') && out[0].body.recipient === '447700900123');
+  const code = /code: (\d{6})/.exec(out[0]?.body.content || '')?.[1];
+  check('a wrong code is refused', await one(W, `public.confirm_phone_code('${code === '000000' ? '111111' : '000000'}')`) === false);
+  check('and counted', (await sys(`select code_tries from public.alert_prefs where user_id = '${W}'`))[0].code_tries === 1);
+  check('the right code confirms', await one(W, `public.confirm_phone_code('${code}')`) === true);
+  got = await one(W, 'public.my_alerts()');
+  check('the number is shown only in part', got.sms === true && got.phone.endsWith('123') && !got.phone.includes('7700'));
+  await refused('texts cannot be turned on without a number', X, 'select public.set_alert_channels(null, true) where false');
+  await as(X, 'select public.set_alert_channels(null, true)');
+  check('without a number they stay off', (await one(X, 'public.my_alerts()')).sms === false);
+  await db.exec("reset role; delete from net.sent; delete from public.alerts");
+  await as(MD, wanted(MD));
+  out = (await sent()).filter(x => x.url.includes('SMS'));
+  check('a request now sends a text', out.length === 1 && out[0].body.recipient === '447700900123' && out[0].body.content.length <= 160, JSON.stringify(out));
+  await one(W, "public.request_phone_code('07700 900124')"); await one(W, "public.request_phone_code('07700 900125')");
+  await refused('three codes a day', W, "select public.request_phone_code('07700 900126')", 'rate_limited');
+  await db.exec('reset role; update public.app_settings set sms_daily_cap = 0');
+  await refused('the daily spending limit stops texts', X, "select public.request_phone_code('07700 900200')", 'sms_failed');
+  await db.exec('reset role; update public.app_settings set sms_daily_cap = 50');
+  check('your data download has your areas', (await one(W, 'public.my_alert_data()')).areas.length === 3);
+  await allowed('deleting the account', X, "select public.delete_my_account('DELETE')");
+  check('removes the areas and settings', (await sys(`select (select count(*) from public.alert_areas where user_id = '${X}') + (select count(*) from public.alert_prefs where user_id = '${X}') as n`))[0].n == 0);
+
+  // ---------- closed pilot ----------
+  await refused('only moderators set up the pilot', W, "select public.mod_set_pilot(true, 'Soho', 51.513, -0.133, 2000)", 'not_moderator');
+  await refused('or make invites', W, "select public.mod_create_invite(1, 'x')", 'not_moderator');
+  await refused('or see figures', W, 'select public.mod_pilot()', 'not_moderator');
+  await allowed('a moderator closes the pilot to Soho', MD, "select public.mod_set_pilot(true, 'Soho', 51.513, -0.133, 2000)");
+  const invite = await one(MD, "public.mod_create_invite(1, 'first tester')");
+  check('invite codes are 8 clear characters', /^[A-HJ-NP-Z2-9]{8}$/.test(invite), invite);
+  await db.exec(`reset role; insert into auth.users (id, email) values ('${N}', 'al-n@example.test'), ('${N2}', 'al-n2@example.test')`);
+  check('a new member is not yet in', (await one(N, 'public.pilot_info()')).invited === false);
+  await refused('and cannot post', N, wanted(N), 'invite_needed');
+  await refused('or set an alert area', N, `select ${area('Home', 51.513, -0.133, 500)}`, 'invite_needed');
+  check('a wrong code does nothing', await one(N, "public.redeem_invite('WRONGONE')") === false);
+  check('the right code lets you in', await one(N, `public.redeem_invite(' ${invite.toLowerCase()} ')`) === true);
+  await allowed('then posting inside the area works', N, wanted(N));
+  await refused('but not outside it', N, wanted(N, 51.6, -0.1), 'outside_pilot');
+  await refused('nor alert areas outside it', N, `select ${area('Far', 51.6, -0.1, 500)}`, 'outside_pilot');
+  check('a used code cannot be used again', await one(N2, `public.redeem_invite('${invite}')`) === false);
+  for (let i = 0; i < 9; i++) await one(N2, "public.redeem_invite('WRONGONE')");
+  await refused('ten guesses a day', N2, "select public.redeem_invite('WRONGONE')", 'rate_limited');
+  const spare = await one(MD, "public.mod_create_invite(5, 'to revoke')");
+  await as(MD, `select public.mod_revoke_invite('${spare}')`);
+  await db.exec(`reset role; delete from public.rate_events where user_id = '${N2}' and kind = 'invite'`);
+  check('a cancelled code does not work', await one(N2, `public.redeem_invite('${spare}')`) === false);
+
+  // ---------- figures and feedback ----------
+  await db.exec('reset role; delete from public.post_stats');
+  await db.exec('reset role; update public.app_settings set invite_required = false, pilot_lat = null, pilot_lng = null, pilot_radius_m = null');
+  const s1 = (await as(N, wanted(N))).rows[0].id; await as(N, wanted(N));
+  await as(W, `insert into public.replies (post_id, sender, message) values ('${s1}', '${W}', 'I saw it')`);
+  await db.exec("reset role; update public.post_stats set created_at = created_at - interval '3 days', first_reply_at = first_reply_at - interval '3 days' + interval '30 minutes'");
+  await as(N, `delete from public.posts where id = '${s1}'`);
+  const fig = await one(MD, 'public.mod_pilot()');
+  check('match rate counts requests answered within 48 hours, even deleted ones', fig.requests === 2 && fig.matched === 1 && Number(fig.median_minutes) === 30, JSON.stringify(fig));
+
+  await db.exec("reset role; delete from net.sent; insert into vault.decrypted_secrets values ('feedback_to', 'owner@example.test')");
+  await allowed('a member sends feedback', W, "select public.send_feedback('The map is great')");
+  out = await sent();
+  check('the owner is nudged without the words', out.length === 1 && out[0].body.to[0].email === 'owner@example.test' && !JSON.stringify(out[0].body).includes('map is great'));
+  await refused('guests cannot', null, "select public.send_feedback('hello there')", 'permission denied');
+  await refused('members cannot read the inbox', W, 'select public.mod_feedback()', 'not_moderator');
+  const inbox = await one(MD, 'public.mod_feedback()');
+  check('moderators see it with a way to reply', inbox.length === 1 && inbox[0].reply_to === 'al-w@example.test');
+  await as(MD, `select public.mod_feedback_done('${inbox[0].id}')`);
+  check('and can mark it done', (await one(MD, 'public.mod_feedback()')).length === 0);
+  for (let i = 0; i < 4; i++) await one(W, "public.send_feedback('more words')");
+  await refused('five messages a day', W, "select public.send_feedback('one too many')", 'rate_limited');
+  }
 } catch (e) { check('test run', false, e.message); }
 
 const bad = results.filter(r => !r.pass);
