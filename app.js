@@ -5,7 +5,10 @@ const store = {balance:24, saved:[], mine:[], buys:[], acts:[], done:[], alerts:
 try { Object.assign(store, JSON.parse(localStorage.getItem('snitchState') || '{}')); } catch (e) {}
 const persist = () => { try { localStorage.setItem('snitchState', JSON.stringify(store)); } catch (e) {} };
 // demo data (made-up bubbles and Ring streets) is on unless switched off in Map options; off shows only real posts
-const DEMO = store.prefs.demo !== false;
+const DEMO_ALLOWED = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /[?&]demo=1\b/.test(location.search);
+const DEMO = DEMO_ALLOWED && store.prefs.demo !== false;
+// the made-up wallet balance is sample data too
+if (!DEMO_ALLOWED && store.balance === 24 && !store.acts.length) store.balance = 0;
 const money = v => (v < 0 ? '-' : '') + '£' + Math.abs(v).toFixed(2);
 const logAct = (text, amt) => { store.acts.unshift({text, amt, at:Date.now()}); store.acts.length = Math.min(store.acts.length, 50); persist(); };
 
@@ -270,7 +273,7 @@ function heatAt(p, h, d = dayAgo){
 
 let hour = 23, dayAgo = 0, refresh = () => {}, goTo = null, setTransport = null, transportOn = false;
 let pendingFly = null, flyTo = (lat, lng, z) => { pendingFly = [lat, lng, z]; }, mapCentre = () => ({lat:CITIES[0].lat, lng:CITIES[0].lng}), redraw = () => {}, applyLook = () => {};
-let area = CITIES[0], replyTo = null;
+let area = CITIES[0], replyTo = null, theMap = null;
 const setArea = c => { area = c; $$('.areaName').forEach(e => e.textContent = c.name); };
 
 function toast(text){
@@ -295,9 +298,10 @@ const applyLogo = () => {
 };
 $$('#logoPick button').forEach(b => b.addEventListener('click', () => { store.prefs.logo = b.dataset.logo; persist(); applyLogo(); }));
 applyLogo();
+$('#demoRow').hidden = !DEMO_ALLOWED;
 $('#demoRow').setAttribute('aria-checked', DEMO);
 $('#demoRow').addEventListener('click', () => { store.prefs.demo = !DEMO; persist(); location.reload(); });
-if (!DEMO && BACKEND.mode === 'local') setTimeout(() => toast('No real posts yet. Turn on Demo data in Map options to preview.'), 900);
+if (DEMO_ALLOWED && !DEMO && BACKEND.mode === 'local') setTimeout(() => toast('No real posts yet. Turn on Demo data in Map options to preview.'), 900);
 $('#lightRow').addEventListener('click', () => { store.prefs.light = !store.prefs.light; persist(); applyLook(); });
 $('#transitRow').addEventListener('click', () => {
   if (!setTransport) return toast('The map is not ready yet');
@@ -542,7 +546,9 @@ function renderSub(kind){
   if (typeof modRender === 'function' && modRender(kind, body)) return;
   if (typeof LIVE !== 'undefined' && LIVE.render(kind, body)) return;
   if (typeof dataRender === 'function' && dataRender(kind, body)) return;
-  const titles = {saved:'Saved', mine:'My snitches', buys:'Received', alerts:'Notifications', settings:'Settings', results:'Results', activity:'Activity'};
+  if (typeof alertsRender === 'function' && alertsRender(kind, body)) return;
+  if (typeof pilotRender === 'function' && pilotRender(kind, body)) return;
+  const titles = {saved:'Saved', mine:'My snitches', buys:'Received', settings:'Settings', results:'Results', activity:'Activity'};
   if (POLICY[kind]) titles[kind] = POLICY[kind].title;
   titles.signin = BACKEND.user() ? 'Your account' : 'Sign up or sign in';
   $('#subTitle').textContent = titles[kind];
@@ -604,14 +610,6 @@ function renderSub(kind){
       .map(p => [p, heatAt(p, h, d)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 15);
     note(found.length ? 'The busiest ' + found.length + ' in ' + area.name + (h === 23 && !d ? ' right now.' : ' on ' + fmtDay(d) + ' at ' + String(h).padStart(2, '0') + ':00.') : 'Nothing was happening in ' + area.name + ' then. Try another time.');
     found.forEach(([p]) => body.append(spotRow(p, null, h, d)));
-  } else if (kind === 'alerts'){
-    toggle('Busy area alerts', 'Tell me when heat rises near me', () => store.alerts.busy, v => store.alerts.busy = v);
-    toggle('Replies to my snitches', 'When someone answers or tips', () => store.alerts.replies, v => store.alerts.replies = v);
-    note('Phone notifications are not built yet. These switches are a preview.');
-    toggle('Tip changes', 'When the tip on a saved bubble changes', () => store.alerts.price, v => store.alerts.price = v);
-    const t = mk('button', 'row'); t.type = 'button'; t.append(mk('span', '', 'Send me a test alert'));
-    t.addEventListener('click', () => toast('Busy area alert: ' + area.name + ' is heating up'));
-    body.append(t);
   } else if (kind === 'settings'){
     toggle('Softer heat', 'Draw the heat map fainter', () => store.prefs.soft, v => { store.prefs.soft = v; applyLook(); });
     toggle('Hide Ring doorbell', 'Take street streaks off the map', () => store.prefs.noring, v => { store.prefs.noring = v; refresh(); });
@@ -667,6 +665,8 @@ const friendly = e => {
   if (/terms_needed/.test(m)){ recordTerms(); return 'Accept the rules and Terms of use, then try again'; }
   return /crime_ref_needed/.test(m) ? 'That crime reference number is not valid'
     : /rate_limited/.test(m) ? 'That is a lot in a short time. Try again later'
+    : /invite_needed/.test(m) ? (location.hash = 'invite', 'SNITCH is in a closed pilot. Add your invite code')
+    : /outside_pilot/.test(m) ? 'The pilot only covers ' + ((typeof PILOT !== 'undefined' && PILOT.info && PILOT.info.area && PILOT.info.area.name) || 'one area') + ' for now'
     : /duplicate_post/.test(m) ? 'You already have a post with that title'
     : /posts_title_check/.test(m) ? 'Titles need 3 to 60 characters'
     : /post_time/.test(m) ? 'Choose a date in the last five years'
@@ -702,6 +702,12 @@ function recordTerms(){
   if (BACKEND.mode === 'supabase' && BACKEND.user()) BACKEND.acceptTerms(TERMS_VERSION).catch(() => {});
 }
 BACKEND.ready.then(() => { if (agreed || (() => { try { return sessionStorage.getItem('snitchTerms') === TERMS_VERSION; } catch (e) { return false; } })()) recordTerms(); }).catch(() => {});
+// real posts onto the map, once each
+function addReal(rows){
+  const have = new Set(SPOTS.filter(p => p.real && !p.gone).map(p => p.uid));
+  rows.forEach(r => { if (!have.has(r.id)) SPOTS.push(realSpot(r)); });
+  refresh(); redraw();
+}
 // after blocking or removing something: ask again, and take off the map whatever is no longer sent
 async function reloadPosts(){
   const rows = await BACKEND.listPosts(), keep = new Set(rows.map(r => r.id));
@@ -714,9 +720,8 @@ BACKEND.ready.then(async () => {
   BACKEND.onAuth(u => { if ((u ? u.id : null) !== was) location.reload(); });   // signing in or out reloads, so the map matches
   if (!was){ if (!DEMO) toast('Sign in to see and post real snitches'); return; }
   const rows = await BACKEND.listPosts();
-  rows.forEach(r => SPOTS.push(realSpot(r)));
+  addReal(rows);
   if (!rows.length && !DEMO) toast('No real posts yet. Be the first to post one.');
-  refresh(); redraw();
 }).catch(e => toast(friendly(e)));
 
 // submit and find start on today, and cannot be set in the future
@@ -989,6 +994,9 @@ function loadGoogleMap(key){
       else if (drawn) drawn.then(all => all.forEach(l => l.setMap(null)));
     };
     map.addListener('click', () => { closeSheet(); closeTimer(); closeCities(); });
+    theMap = map;
+    map.addListener('bounds_changed', () => { if (typeof drawRing === 'function') drawRing(); });
+    map.addListener('idle', () => { if (typeof drawRing === 'function') drawRing(); });
     flyTo = (lat, lng, z) => { map.setZoom(z || 15); map.setCenter({lat, lng}); };
     mapCentre = () => { const c = map.getCenter(); return {lat:c.lat(), lng:c.lng()}; };
     redraw = () => overlay.draw();
@@ -1077,10 +1085,10 @@ var lastRoute = null;
 function show(){
   const h = location.hash.slice(1);
   let seen = agreed; try { seen = seen || sessionStorage.getItem('snitchTerms') === TERMS_VERSION; } catch (e) {}
-  const SUBS = ['saved','mine','buys','alerts','settings','results','activity','rules','privacy','terms','signin','inbox','thread','compose','blocked','report','moderate','notices','live','golive','watch','data','storage'];
+  const SUBS = ['saved','mine','buys','alerts','settings','results','activity','rules','privacy','terms','signin','inbox','thread','compose','blocked','report','moderate','notices','live','golive','watch','data','storage','invite','feedback','pilot','stop'];
   const id = SUBS.includes(h) ? 'sub' : ['landing','welcome','explore','submit','find','account','wallet'].includes(h) ? h : 'landing';
   // nobody sees the map before accepting the rules, including from a shared or bookmarked link
-  if (!seen && !['landing', 'welcome'].includes(id) && !['rules', 'privacy', 'terms', 'storage'].includes(h)){
+  if (!seen && !['landing', 'welcome'].includes(id) && !['rules', 'privacy', 'terms', 'storage', 'stop'].includes(h)){
     next = h; location.replace('#welcome'); return;
   }
   if (id === 'explore') findMeOnce();
@@ -1172,7 +1180,7 @@ const dq = Math.min(365, Math.max(0, +new URLSearchParams(location.search).get('
 // Only the app's own addresses are replaced: a sign-in link carries its token here and must be left alone.
 {
   const h = location.hash.slice(1);
-  if (/^(welcome|explore|submit|find|account|wallet|saved|mine|buys|alerts|settings|results|activity|rules|privacy|terms|signin|inbox|thread|compose|blocked|report|moderate|notices)$/.test(h)){
+  if (/^(welcome|explore|submit|find|account|wallet|saved|mine|buys|alerts|settings|results|activity|rules|privacy|terms|signin|inbox|thread|compose|blocked|report|moderate|notices|live|data|invite|feedback|pilot)$/.test(h)){
     if (h !== 'welcome') startAt = h;
     history.replaceState(null, '', location.pathname + location.search + '#landing');
   }

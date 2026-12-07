@@ -29,6 +29,12 @@ locations. Misuse could lead to someone being identified, accused, followed or h
 | Fingerprint (SHA-256) of the email, with any warnings, when a banned, warned or reported account is deleted | database, no user can read it | stop bans and reports being shaken off | up to 24 months |
 | Date and version of the rules and terms accepted | database, with the account | evidence of agreement | until the account is deleted |
 | Appeals | database | fairness | 24 months |
+| Alert areas (name, rounded centre, radius) | database, only the owner | alerts the member asked for | until removed or account deleted |
+| Mobile number, confirmed by code | database; sent to Brevo to deliver texts | text alerts | until removed or account deleted |
+| Alert list (which request, which area, whether sent) | database, only the owner | show and limit alerts | 30 days |
+| Record of messages sent (scrambled address or number) | database, no user can read it | daily limits and spending cap | 2 days |
+| Feedback and support messages | database, moderators | support | 12 months |
+| Post figures with no member in them | database, moderators see totals | judge the pilot | 24 months |
 | Email fingerprint beside recent activity counts, for any deleted account | database, no user can read it | daily limits cannot be reset | about 2 days |
 | Settings, sign-in token, offline copy | the user's browser | the app working | until cleared |
 

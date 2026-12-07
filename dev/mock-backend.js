@@ -23,6 +23,32 @@ const BACKEND = (() => {
     signIn:() => Promise.resolve(), signOut:() => Promise.resolve(),
     listPosts:() => run(d => d.posts.filter(p => p.status === 'open' && !blocked(d, me(), p.author)).map(({author, ...p}) => ({...p, mine:author === me()}))),
     acceptTerms:() => Promise.resolve(),
+    // alerts and the pilot: just enough to try the screens. Nothing is sent
+    myAlerts:() => run(d => {
+      const x = d.alert || (d.alert = {}), a = x[me()] || (x[me()] = {areas:[], email:true, sms:false, phone:null, pending:false, seen:[]});
+      const far = (p, r) => 111320 * Math.hypot(p.lat - r.lat, (p.lng - r.lng) * .62);
+      const recent = d.posts.filter(p => p.kind === 'ask' && p.status === 'open' && p.author !== me()).map(p => { const r = a.areas.find(v => far(p, v) <= v.radius_m);
+        return r && {id:p.id, post_id:p.id, label:r.label, distance_m:Math.round(far(p, r)), seen:a.seen.includes(p.id), category:p.category, title:p.title, lat:p.lat, lng:p.lng, happened_at:p.happened_at}; }).filter(Boolean);
+      return {...a, recent, email_ready:true, sms_ready:true};
+    }),
+    alertsSeen:() => run(d => { d.alert[me()].seen = d.posts.map(p => p.id); }),
+    saveArea:(i, label, lat, lng, radius_m) => run(d => { const a = d.alert[me()], row = {id:i || id(), label, lat, lng, radius_m}; a.areas = i ? a.areas.map(r => r.id === i ? row : r) : [...a.areas, row]; return row.id; }),
+    deleteArea:i => run(d => { d.alert[me()].areas = d.alert[me()].areas.filter(r => r.id !== i); }),
+    setAlertChannels:(email, sms) => run(d => { const a = d.alert[me()]; if (email != null) a.email = email; if (sms != null) a.sms = sms && !!a.phone; }),
+    requestPhoneCode:phone => run(d => { Object.assign(d.alert[me()], {pending:true, number:phone}); }),
+    confirmPhoneCode:code => run(d => { const a = d.alert[me()]; if (code !== '123456') return false; Object.assign(a, {phone:'•••• ' + a.number.slice(-3), pending:false, sms:true}); return true; }),
+    removePhone:() => run(d => { Object.assign(d.alert[me()], {phone:null, sms:false, pending:false}); }),
+    stopAlerts:() => Promise.resolve(),
+    pilotInfo:() => run(d => { const p = d.pilot || {}; return {invite_required:!!p.invite_required, invited:!p.invite_required || me() === C || (p.in || []).includes(me()), area:p.lat ? {name:p.area_name} : null}; }),
+    redeemInvite:code => run(d => { const p = d.pilot || (d.pilot = {}), v = (p.invites || []).find(x => x.code === code.toUpperCase().trim() && x.uses < x.max_uses); if (!v) return false; v.uses++; (p.in = p.in || []).push(me()); return true; }),
+    sendFeedback:body => run(d => { (d.feedback = d.feedback || []).push({id:id(), body, created_at:now(), member:me().slice(0, 4), reply_to:'mock@example.test'}); }),
+    modPilot:() => run(d => { const p = d.pilot || {}; return {invite_required:!!p.invite_required, area_name:p.area_name || null, lat:p.lat ?? null, lng:p.lng ?? null, radius_m:p.radius_m ?? null, invites:p.invites || [],
+      requests:4, matched:3, median_minutes:42, members:6, invited:(p.in || []).length, watching:Object.keys(d.alert || {}).length, alerts:5, email_ready:true, sms_ready:false, emails_today:3, texts_today:0, safety_reports:d.reports.filter(r => r.status === 'open').length}; }),
+    modSetPilot:(invite_required, area_name, lat, lng, radius_m) => run(d => { d.pilot = {...d.pilot, invite_required, area_name, lat, lng, radius_m}; }),
+    modCreateInvite:(max_uses, note) => run(d => { const p = d.pilot || (d.pilot = {}), code = Math.random().toString(36).slice(2, 10).toUpperCase(); (p.invites = p.invites || []).unshift({code, note, uses:0, max_uses}); return code; }),
+    modRevokeInvite:code => run(d => { d.pilot.invites = d.pilot.invites.filter(x => x.code !== code); }),
+    modFeedback:() => run(d => d.feedback || []),
+    modFeedbackDone:i => run(d => { d.feedback = d.feedback.filter(x => x.id !== i); }),
     blockPoster:post => run(d => { d.blocks.push({by:me(), who:d.posts.find(p => p.id === post).author}); }),
     createPost:p => run(d => { if (d.banned.includes(me())) throw new Error('violates row-level security'); const row = {...p, id:id(), author:me(), status:'open', expires_at:new Date(Date.now() + 2592e6).toISOString()}; d.posts.push(row); return {...row, mine:true}; }),
     updatePost:(i, patch) => run(d => Object.assign(d.posts.find(p => p.id === i), patch)),

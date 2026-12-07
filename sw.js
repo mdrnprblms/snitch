@@ -1,9 +1,9 @@
 // Offline shell: the app's own files are kept on the device so it opens without a connection.
 // Network first, so a new version is used as soon as there is one. Only this site's files are ever stored:
 // nothing from the database, the map, footage or relays passes through here.
-const CACHE = 'snitch-shell-1';
+const CACHE = 'snitch-shell-2';
 const SHELL = ['./', 'index.html', 'styles.css', 'config.js', 'streets.js', 'policy.js', 'backend.js', 'app.js',
-  'footage.js', 'inbox.js', 'moderation.js', 'live.js', 'data.js', 'logo.webp', 'logo2.webp', 'logo3.webp', 'figure.webp', 'manifest.webmanifest', 'icon-192.png'];
+  'footage.js', 'inbox.js', 'moderation.js', 'live.js', 'data.js', 'alerts.js', 'pilot.js', 'logo.webp', 'logo2.webp', 'logo3.webp', 'figure.webp', 'manifest.webmanifest', 'icon-192.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

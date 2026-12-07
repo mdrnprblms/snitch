@@ -11,14 +11,14 @@ function dataRender(kind, body){
   };
   // everything SNITCH keeps in this browser: settings, sign-in and the offline copy of the app
   const clearDevice = async () => {
-    try { Object.keys(localStorage).filter(k => k === 'snitchState' || k.startsWith('sb-')).forEach(k => localStorage.removeItem(k)); sessionStorage.removeItem('snitchTerms'); } catch (e) {}
+    try { Object.keys(localStorage).filter(k => ['snitchState', 'snitchPost', 'snitchInvite'].includes(k) || k.startsWith('sb-')).forEach(k => localStorage.removeItem(k)); sessionStorage.removeItem('snitchTerms'); } catch (e) {}
     if (window.caches) await caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('snitch-')).map(k => caches.delete(k)))).catch(() => {});
   };
   const restart = () => { location.hash = 'landing'; location.reload(); };
 
   if (BACKEND.user()){
     head('Download');
-    note('A file with your account, posts, conversations, reports and warnings. Footage is not in it, because SNITCH never has it.');
+    note('A file with your account, posts, conversations, alert areas, feedback, reports and warnings. Footage is not in it, because SNITCH never has it.');
     const get = act('DOWNLOAD MY DATA', 'cta', () => {
       get.disabled = true;
       BACKEND.exportData().then(data => {
@@ -41,7 +41,7 @@ function dataRender(kind, body){
 
   if (BACKEND.user()){
     head('Delete your account');
-    note('This removes your sign-in, posts, conversations and messages for good, including for the people you were talking to. It cannot be undone.');
+    note('This removes your sign-in, posts, conversations, messages, alert areas and phone number for good, including for the people you were talking to. It cannot be undone.');
     note('Kept: reports (up to 12 months), the moderators’ log and, if the account is banned, warned or reported, a scrambled copy of your email address so that still applies (up to 24 months). A scrambled copy is also kept with your recent activity counts for about two days.');
     const [f, i] = field('Type DELETE to confirm', 6);
     i.autocapitalize = 'characters'; i.autocomplete = 'off';

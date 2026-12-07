@@ -105,6 +105,7 @@ function modRender(kind, body){
   if (!q){ note('Loading…'); loadQueue(); return true; }
   const done = (p, message) => p.then(() => { toast(message); return loadQueue(); }).catch(e => toast(modError(e)));
 
+  body.append(act('Pilot, figures and support inbox', 'row', () => location.hash = 'pilot'));
   LIVE.modSection(body);
   head('Reports (' + q.reports.length + ')');
   if (!q.reports.length) note('Nothing waiting.');

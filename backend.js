@@ -14,7 +14,11 @@ const BACKEND = (() => {
       myStatus:notReady('Accounts'), appeal:notReady('Appealing'), modQueue:notReady('Moderating'), modAct:notReady('Moderating'), modUnban:notReady('Moderating'), modUphold:notReady('Moderating'),
       streamStatus:notReady('Live streams'), askToStream:notReady('Live streams'), goLive:notReady('Live streams'), joinStream:notReady('Live streams'), streamBeat:notReady('Live streams'),
       leaveStream:notReady('Live streams'), endStream:notReady('Live streams'), kickViewer:notReady('Live streams'), modStreams:notReady('Moderating'), modStreamer:notReady('Moderating'),
-      exportData:notReady('Downloading your data'), deleteAccount:notReady('Deleting your account')
+      exportData:notReady('Downloading your data'), deleteAccount:notReady('Deleting your account'),
+      myAlerts:notReady('Alerts'), alertsSeen:notReady('Alerts'), saveArea:notReady('Alerts'), deleteArea:notReady('Alerts'), setAlertChannels:notReady('Alerts'),
+      requestPhoneCode:notReady('Alerts'), confirmPhoneCode:notReady('Alerts'), removePhone:notReady('Alerts'), stopAlerts:notReady('Alerts'),
+      pilotInfo:notReady('The pilot'), redeemInvite:notReady('Invite codes'), sendFeedback:notReady('Feedback'), modPilot:notReady('Moderating'), modSetPilot:notReady('Moderating'),
+      modCreateInvite:notReady('Moderating'), modRevokeInvite:notReady('Moderating'), modFeedback:notReady('Moderating'), modFeedbackDone:notReady('Moderating')
     };
   }
   let client = null, current = null; const listeners = [];
@@ -84,8 +88,27 @@ const BACKEND = (() => {
     exportData: async () => {
       await need();
       const data = ok(await client.rpc('export_my_data')), terms = await client.rpc('my_terms');
-      return terms.error ? data : { ...data, terms_accepted:terms.data };
+      const alerts = await client.rpc('my_alert_data');
+      return { ...data, ...(!terms.error && { terms_accepted:terms.data }), ...(!alerts.error && { alerts_and_pilot:alerts.data }) };
     },
+    myAlerts: async () => { await need(); return ok(await client.rpc('my_alerts')); },
+    alertsSeen: async () => { await need(); ok(await client.rpc('alerts_seen')); },
+    saveArea: async (area, label, lat, lng, radius_m) => { await need(); return ok(await client.rpc('save_area', { area, label, lat, lng, radius_m })); },
+    deleteArea: async area => { await need(); ok(await client.rpc('delete_area', { area })); },
+    setAlertChannels: async (by_email, by_sms) => { await need(); ok(await client.rpc('set_alert_channels', { by_email, by_sms })); },
+    requestPhoneCode: async phone => { await need(); ok(await client.rpc('request_phone_code', { phone })); },
+    confirmPhoneCode: async code => { await need(); return ok(await client.rpc('confirm_phone_code', { code })); },
+    removePhone: async () => { await need(); ok(await client.rpc('remove_phone')); },
+    stopAlerts: async token => { await ready; ok(await client.rpc('stop_alerts', { token })); },   // works signed out
+    pilotInfo: async () => { await need(); return ok(await client.rpc('pilot_info')); },
+    redeemInvite: async code => { await need(); return ok(await client.rpc('redeem_invite', { code })); },
+    sendFeedback: async body => { await need(); ok(await client.rpc('send_feedback', { body })); },
+    modPilot: async () => { await need(); return ok(await client.rpc('mod_pilot')); },
+    modSetPilot: async (invite_required, area_name, lat, lng, radius_m) => { await need(); ok(await client.rpc('mod_set_pilot', { invite_required, area_name, lat, lng, radius_m })); },
+    modCreateInvite: async (uses, note) => { await need(); return ok(await client.rpc('mod_create_invite', { uses, note })); },
+    modRevokeInvite: async code => { await need(); ok(await client.rpc('mod_revoke_invite', { code })); },
+    modFeedback: async () => { await need(); return ok(await client.rpc('mod_feedback')); },
+    modFeedbackDone: async item => { await need(); ok(await client.rpc('mod_feedback_done', { item })); },
     acceptTerms: async version => { await need(); ok(await client.rpc('accept_terms', { version })); },
     // the sign-in no longer exists afterwards, so only this browser's copy of it needs removing
     deleteAccount: async () => { await need(); ok(await client.rpc('delete_my_account', { confirm:'DELETE' })); await client.auth.signOut({ scope:'local' }).catch(() => {}); },

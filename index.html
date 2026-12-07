@@ -26,6 +26,7 @@
   <symbol id="city" viewBox="0 0 24 24"><path d="M4 21V9l6-3v15M10 21V4l10 4v13M2 21h20"/><path d="M14 11h2m-2 4h2" stroke-width="2"/></symbol>
   <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5h.01" stroke-width="3"/></symbol>
   <symbol id="train" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 21l2-4m4 4-2-4"/><path d="M9 14h.01M15 14h.01" stroke-width="3"/></symbol>
+  <symbol id="bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21h4"/></symbol>
   <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
   <symbol id="wallet" viewBox="0 0 24 24"><path d="M19 7V5H5a2 2 0 0 0 0 4h15v11H5a2 2 0 0 1-2-2V7"/><path d="M16 14.5h.01" stroke-width="3"/></symbol>
   <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
@@ -54,11 +55,11 @@
   </div></div>
   <div class="about">
     <h1>A UK map for requesting and sharing short videos and photos of places and incidents.</h1>
-    <p>Post what you want to see, or what you have filmed. Replies are private. Tips as rewards are coming soon.</p>
+    <p>Post what you want to see, or what you have filmed. Choose an area and be alerted when someone asks for footage there. Replies are private. Tips as rewards are coming soon.</p>
     <p class="s">In development.</p>
     <button class="cta" id="signUp" type="button">Sign up</button>
     <button class="ghost" id="asGuest" type="button">View the map as a guest</button>
-    <p class="s" id="guestNote">Guests see sample posts only.</p>
+    <p class="s" id="guestNote">Sign up to see real posts.</p>
   </div>
 </section>
 
@@ -103,6 +104,7 @@
 <section class="screen on" id="explore" aria-label="Explore the heat">
   <img class="abs figure" src="figure.webp" alt="">
   <img class="logo" src="logo.webp" alt="SNITCH">
+  <button class="abs round head" style="right:125px" id="alertsBtn" data-go="alerts" aria-label="Alerts"><svg class="i" aria-hidden="true"><use href="#bell"/></svg></button>
   <button class="abs round head" style="right:73px" data-go="account" aria-label="Account"><svg class="i"><use href="#user"/></svg></button>
   <button class="abs round head" style="right:21px" data-go="wallet" aria-label="Wallet"><svg class="i"><use href="#wallet"/></svg></button>
   <p class="abs nomap" id="nomap" role="status">Loading map…</p>
@@ -162,6 +164,17 @@
     <input id="time" type="range" min="0" max="23" step="1" value="23" aria-label="Hour of day">
     <div class="hrs" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div>
     <button class="go" id="liveBtn" hidden>Back to live</button>
+  </div>
+  <div class="abs areaRing" id="areaRing" aria-hidden="true" hidden></div>
+  <div class="abs sheet" id="areaSheet" role="dialog" aria-labelledby="areaTitle" tabindex="-1" hidden>
+    <button class="abs round shut" id="areaShut" aria-label="Cancel"><svg class="i" aria-hidden="true"><use href="#x"/></svg></button>
+    <p class="kind">ALERT AREA</p>
+    <h2 id="areaTitle">Where should we watch?</h2>
+    <p class="s">Drag the map to the middle of your area. Distance: <b id="areaRadiusName">Half a mile</b></p>
+    <input id="areaRadius" type="range" min="0" max="8" step="1" value="2" aria-label="Distance around the spot">
+    <label class="field">Name, only you see it<input id="areaName" maxlength="24" autocomplete="off"></label>
+    <button class="go" id="areaSave" type="button">SAVE AREA</button>
+    <button class="ghost block" id="areaRemove" type="button" hidden>Remove this area</button>
   </div>
   <div class="abs badge" id="badge" hidden>HIGH INTEREST</div>
   <button class="abs fab add" data-go="submit" aria-label="Submit a snitch"><svg class="shape" viewBox="0 0 62 57" aria-hidden="true"><path transform="matrix(-1 0 0 1 62 0)" d="M16 0H46C55 0 62 7 62 16V34C62 43 55 50 46 50H16L2 56.6Q0 57.4 0 55V16C0 7 7 0 16 0Z"/></svg><svg class="i"><use href="#plus"/></svg></button>
@@ -242,6 +255,8 @@
   <h1>Account</h1>
   <div class="who"><span class="ico"><svg class="i" aria-hidden="true"><use href="#user"/></svg></span><span>Your account<small id="acWho">Not signed in</small></span></div>
   <button class="row" data-go="signin"><span id="acSignin">Sign in<small>Accounts need the backend</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
+  <button class="row" data-go="alerts"><span>Alerts<small id="acAlerts">Be told when someone near you needs footage</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
+  <button class="row" data-go="invite" id="acInvite" hidden><span>Invite code<small>Needed to post during the pilot</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <button class="row" data-go="inbox"><span>Inbox<small id="acInbox">Replies and messages</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <button class="row" data-go="live" id="acLive" hidden><span>Live streams<small>Watch, or go live</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <button class="row" data-go="notices" id="acNotices" hidden><span>Account notices<small></small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
@@ -249,8 +264,8 @@
   <button class="row" data-go="saved"><span>Saved<small id="acSaved">Bubbles you have bookmarked</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <button class="row" data-go="mine"><span>My snitches<small id="acMine">Videos you have shared</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <button class="row" data-go="buys"><span>Received<small id="acBuys">Footage you have received</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
-  <button class="row" data-go="alerts"><span>Notifications<small>Alerts for busy areas</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <button class="row" data-go="settings"><span>Settings<small>Map and demo preferences</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
+  <button class="row" data-go="feedback"><span>Feedback and help<small>Tell us what is wrong or missing</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <button class="row" data-go="data"><span>Your data<small>Download it, clear this browser or delete your account</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <button class="row" data-go="rules"><span>Community rules<small>What is and is not allowed</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
   <button class="row" data-go="privacy"><span>Privacy notice<small>How your data is handled</small></span><svg class="i" aria-hidden="true"><use href="#right"/></svg></button>
@@ -288,5 +303,7 @@
 <script src="moderation.js"></script>
 <script src="live.js"></script>
 <script src="data.js"></script>
+<script src="alerts.js"></script>
+<script src="pilot.js"></script>
 </body>
 </html>
