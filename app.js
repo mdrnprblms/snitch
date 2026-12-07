@@ -1005,12 +1005,13 @@ $('#timerShut').addEventListener('click', closeTimer);
 addEventListener('keydown', e => { if (e.key === 'Escape') closeTimer(); });
 
 var next = 'explore';   // where the rules page leads
+var startAt = 'explore'; // where the visit was heading when it was opened
 var agreed = false;     // rules accepted (kept for the browser session where storage allows)
 function show(){
   const h = location.hash.slice(1);
   let seen = agreed; try { seen = seen || !!sessionStorage.getItem('snitchSeen'); } catch (e) {}
   const SUBS = ['saved','mine','buys','alerts','settings','results','activity','rules','privacy','terms','signin','inbox','thread','compose','blocked'];
-  const id = SUBS.includes(h) ? 'sub' : ['landing','welcome','explore','submit','find','account','wallet'].includes(h) ? h : seen ? 'explore' : 'landing';
+  const id = SUBS.includes(h) ? 'sub' : ['landing','welcome','explore','submit','find','account','wallet'].includes(h) ? h : 'landing';
   // nobody sees the map before accepting the rules, including from a shared or bookmarked link
   if (!seen && !['landing', 'welcome'].includes(id) && !['rules', 'privacy', 'terms'].includes(h)){
     next = h; location.replace('#welcome'); return;
@@ -1038,7 +1039,7 @@ const leaveLanding = to => {
   next = to; location.hash = ok ? to : 'welcome';
 };
 $('#signUp').addEventListener('click', () => leaveLanding('signin'));
-$('#asGuest').addEventListener('click', () => leaveLanding('explore'));
+$('#asGuest').addEventListener('click', () => { const to = startAt; startAt = 'explore'; leaveLanding(to); });
 BACKEND.ready.then(paintLanding).catch(() => {});
 $('#accept').addEventListener('change', () => {
   $('#accept').removeAttribute('aria-invalid');
@@ -1091,6 +1092,15 @@ $$('[data-toast]').forEach(b => b.addEventListener('click', () => toast(b.datase
 const q = /^([01]\d|2[0-3])(:|$)/.exec(new URLSearchParams(location.search).get('t') || '');
 if (q) $('#time').value = +q[1];
 const dq = Math.min(365, Math.max(0, +new URLSearchParams(location.search).get('d') || 0));   // ?d=3 opens three days back
+// Every visit opens on the landing page while the map loads behind it, even from a bookmark or shared link.
+// Only the app's own addresses are replaced: a sign-in link carries its token here and must be left alone.
+{
+  const h = location.hash.slice(1);
+  if (/^(welcome|explore|submit|find|account|wallet|saved|mine|buys|alerts|settings|results|activity|rules|privacy|terms|signin|inbox|thread|compose|blocked)$/.test(h)){
+    if (h !== 'welcome') startAt = h;
+    history.replaceState(null, '', location.pathname + location.search + '#landing');
+  }
+}
 show(); render(+$('#time').value, dq);
 {
   const dlId = new URLSearchParams(location.search).get('spot'), dl = dlId ? spotById(+dlId) : null;
