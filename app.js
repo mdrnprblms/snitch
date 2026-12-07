@@ -898,7 +898,7 @@ function loadGoogleMap(key){
       {elementType:'labels.text.stroke',stylers:[{color:'#08080a'}]},
       {elementType:'labels.icon',stylers:[{visibility:'off'}]},
       {featureType:'poi',stylers:[{visibility:'off'}]},
-      {featureType:'road',elementType:'geometry',stylers:[{color:'#25252a'}]},
+      {featureType:'road',elementType:'geometry',stylers:[{color:'#303036'}]},
       {featureType:'transit',stylers:[{visibility:'off'}]},
       {featureType:'water',elementType:'geometry',stylers:[{color:'#000000'}]}
     ];
@@ -1107,7 +1107,10 @@ function loadGoogleMap(key){
       void $('#gmap').offsetWidth; // so new bubbles fade in
       paint();
     };
-    overlay.onAdd = () => { overlay.getPanes().overlayLayer.append(canvas); overlay.getPanes().floatPane.append(badge); };
+    // Google gives no way to draw beneath its roads, so the heat's layer is blended with the map instead: it fills the dark
+    // ground while roads and names stay visible on top. It has to be the layer, not the canvas: a canvas only blends inside its layer
+    const underStreets = () => { const pane = overlay.getPanes()?.overlayLayer; if (pane) pane.style.mixBlendMode = store.prefs.light ? 'multiply' : 'screen'; };
+    overlay.onAdd = () => { overlay.getPanes().overlayLayer.append(canvas); overlay.getPanes().floatPane.append(badge); underStreets(); };
     overlay.onRemove = () => { cancelAnimationFrame(frame); shown.forEach(i => i.ask?.remove()); clusterEls.forEach(e => e.remove()); shown.clear(); canvas.remove(); badge.remove(); };
     overlay.setMap(map);
     map.addListener('idle', () => overlay.draw());
@@ -1130,6 +1133,7 @@ function loadGoogleMap(key){
       map.setOptions({styles:stylesNow(), backgroundColor:store.prefs.light ? '#e9e9ee' : '#08080a'});
       $('#explore').classList.toggle('light', !!store.prefs.light);
       $('#lightRow').setAttribute('aria-checked', !!store.prefs.light);
+      underStreets();
     };
     const zoomLook = () => $('#explore').classList.toggle('far', map.getZoom() < 15);
     map.addListener('zoom_changed', zoomLook); map.addListener('idle', zoomLook); zoomLook();
