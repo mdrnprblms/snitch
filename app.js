@@ -222,15 +222,32 @@ const kindOf = p => p.ring ? 'Ring doorbell' : p.meet ? 'Meet cute' : p.free ? (
 // which bubbles the filter chips and settings let through
 let filter = 'all';
 const visible = p => {
+  if (p.gone) return false;
   const q = p.sid != null ? SPOTS[p.sid] : p;
   if (store.prefs.noring && q.ring) return false;
   return filter === 'all' || (filter === 'ring' ? !!q.ring : filter === 'free' ? !!q.free : filter === 'sale' ? q.sale && !q.free : !q.sale && !q.free);
 };
 // 0 = quiet, otherwise how strong the spot is at that hour
-function heatAt(p, h){
+// dates: dayAgo is how many days back the map is looking (0 = today). Live is today at the last slider stop.
+const CATS = {bike_theft:'Bike theft', hit_and_run:'Hit and run', car_damage:'Car damage', lost_property:'Lost property', other:'Other'};
+const CRIME_CATS = ['bike_theft', 'hit_and_run', 'car_damage'];
+const isoDay = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const daysAgoOf = iso => { const d = new Date(iso + 'T00:00'); return isNaN(d) ? 0 : Math.max(0, Math.round((startOfDay(new Date()) - d) / 864e5)); };
+const dayDate = n => { const d = startOfDay(new Date()); d.setDate(d.getDate() - n); return d; };
+const fmtDay = n => dayDate(n).toLocaleDateString([], {weekday:'short', day:'numeric', month:'short'});
+const fmtStamp = d => d.toLocaleString([], {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+// real posts: live shows every open post; any other moment shows posts from within an hour and a half of it
+function realHeat(p, h, d){
+  if (d === 0 && h === 23) return p.exp > new Date() ? 1 : 0;
+  const t = dayDate(d); t.setHours(h, 0, 0, 0);
+  return Math.abs(p.at - t) <= 5400000 ? 1 : 0;
+}
+function heatAt(p, h, d = dayAgo){
+  if (p.real) return realHeat(p, h, d);
   const odds = p.chance * p.curve[h];
-  // one roll covers up to three hours, so spots linger rather than all changing at once
-  const roll = p.rolls[Math.floor((h + (p.sid ?? p.id)%3) / 3)];
+  // one roll covers up to three hours, so spots linger rather than all changing at once; each past day rolls differently
+  const roll = p.rolls[(Math.floor((h + (p.sid ?? p.id)%3) / 3) + d*5) % 24];
   return roll < odds ? (.45 + .55*(1 - roll/odds)) * (p.fall || 1) : 0;   // street spots share their lead's roll
 }
 
@@ -251,7 +268,7 @@ function heatAt(p, h){
   $('#welcome').style.setProperty('--grain', 'url(' + c2.toDataURL() + ')');
 }
 
-let hour = 23, refresh = () => {}, goTo = null, setTransport = null, transportOn = false;
+let hour = 23, dayAgo = 0, refresh = () => {}, goTo = null, setTransport = null, transportOn = false;
 let pendingFly = null, flyTo = (lat, lng, z) => { pendingFly = [lat, lng, z]; }, mapCentre = () => ({lat:CITIES[0].lat, lng:CITIES[0].lng}), redraw = () => {}, applyLook = () => {};
 let area = CITIES[0], replyTo = null;
 const setArea = c => { area = c; $$('.areaName').forEach(e => e.textContent = c.name); };
@@ -268,7 +285,7 @@ $('#layersShut').addEventListener('click', () => $('#mapOpts').hidden = true);
 addEventListener('keydown', e => { if (e.key === 'Escape') $('#mapOpts').hidden = true; });
 $('#demoRow').setAttribute('aria-checked', DEMO);
 $('#demoRow').addEventListener('click', () => { store.prefs.demo = !DEMO; persist(); location.reload(); });
-if (!DEMO) setTimeout(() => toast('No real posts yet. Turn on Demo data in Map options to preview.'), 900);
+if (!DEMO && BACKEND.mode === 'local') setTimeout(() => toast('No real posts yet. Turn on Demo data in Map options to preview.'), 900);
 $('#lightRow').addEventListener('click', () => { store.prefs.light = !store.prefs.light; persist(); applyLook(); });
 $('#transitRow').addEventListener('click', () => {
   if (!setTransport) return toast('The map is not ready yet');
@@ -344,13 +361,15 @@ function openSheet(p){
   $('#sheetTitle').textContent = p.story[0];
   $('#sheetText').textContent = p.story[1];
   $('#sheetLive').hidden = hour !== 23;
-  const time = String(hour).padStart(2,'0') + ':' + String((p.id * 17) % 60).padStart(2,'0');
-  $('#sheetMeta').textContent = p.meet ? 'Posted today at ' + time + ' · Free to reply' : p.free ? (p.sale ? 'Filmed ' : 'Asked ') + 'today at ' + time + ' · Free' : (p.sale ? 'Filmed ' : 'Asked ') + 'today at ' + time + ' · ' + (p.sale ? 'Price ' : 'Reward ') + '£' + p.price;
+  const time = String(hour).padStart(2,'0') + ':' + String((p.id * 17) % 60).padStart(2,'0'), when = dayAgo ? fmtDay(dayAgo) : 'today';
+  $('#sheetMeta').textContent = p.meet ? 'Posted ' + when + ' at ' + time + ' · Free to reply' : p.free ? (p.sale ? 'Filmed ' : 'Asked ') + when + ' at ' + time + ' · Free' : (p.sale ? 'Filmed ' : 'Asked ') + when + ' at ' + time + ' · ' + (p.sale ? 'Price ' : 'Reward ') + '£' + p.price;
+  if (p.real) $('#sheetMeta').textContent = (p.sale ? 'Filmed ' : 'Asked ') + fmtStamp(p.at) + ' · ' + (p.free ? 'Free' : (p.sale ? 'Price ' : 'Reward ') + '£' + p.price) + ' · Expires ' + p.exp.toLocaleDateString([], {day:'numeric', month:'short'}) + ' · Location approximate';
   if (p.broad) $('#sheetMeta').textContent += ' · Location approximate';
   $('#sheetGo').textContent = p.meet ? 'Reply with a selfie' : p.free ? (p.sale ? 'Get this snitch for free' : 'Send a snitch, no reward') : (p.sale ? (p.ring ? 'Buy this footage for £' : 'Buy this snitch for £') : (p.ring ? 'Send Ring footage and earn £' : 'Send a snitch and earn £')) + p.price;
   const done = store.done.includes(p.id);
   $('#sheetGo').disabled = done;
   if (done) $('#sheetGo').textContent = 'Done: see Activity';
+  if (p.real){ $('#sheetGo').disabled = true; $('#sheetGo').textContent = p.own ? 'Your post' : 'Replies are coming soon'; }
   $('#sheetSave').textContent = store.saved.includes(p.id) ? 'Saved' : 'Save';
   $('#sheetSave').setAttribute('aria-pressed', store.saved.includes(p.id));
   closeTimer(); closeCities();
@@ -442,21 +461,21 @@ $$('#filters button').forEach(b => b.addEventListener('click', () => {
 }));
 
 // jump to a bubble on the map from any list
-function openSpotOnMap(p, hr){
+function openSpotOnMap(p, hr, day){
   location.hash = 'explore';
-  if (hr != null) render(hr);
+  if (hr != null) render(hr, day ?? dayAgo);
   flyTo(p.lat, p.lng, 16);
   setTimeout(() => openSheet(p), 300);
 }
 
 // the lists behind Account, Wallet and Find
-function spotRow(p, note, hr){
+function spotRow(p, note, hr, day){
   const b = mk('button', 'row'); b.type = 'button';
   const t = mk('span', '', p.story[0]);
   t.append(mk('small', '', kindOf(p) + ' · ' + (p.free ? 'Free' : '£' + p.price) + (note ? ' · ' + note : '')));
   const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('class', 'i'); sv.setAttribute('aria-hidden', 'true'); sv.innerHTML = '<use href="#right"/>';
   b.append(t, sv);
-  b.addEventListener('click', () => openSpotOnMap(p, hr));
+  b.addEventListener('click', () => openSpotOnMap(p, hr, day));
   return b;
 }
 function renderSub(kind){
@@ -501,7 +520,9 @@ function renderSub(kind){
     if (l.length) l.forEach(p => body.append(spotRow(p))); else note('Nothing saved yet. Open a bubble on the map and tap Save.');
   } else if (kind === 'mine'){
     const l = store.mine.map(m => spotById(m.id)).filter(Boolean);
-    if (l.length) l.forEach(p => body.append(spotRow(p))); else note('You have not shared anything yet. Tap the plus button on the map.');
+    const real = SPOTS.filter(p => p.real && p.own && !p.gone);
+    real.forEach(p => body.append(ownRow(p)));
+    if (l.length) l.forEach(p => body.append(spotRow(p))); else if (!real.length) note('You have not shared anything yet. Tap the plus button on the map.');
   } else if (kind === 'buys'){
     const l = store.buys.map(b => [spotById(b.id), b]).filter(x => x[0]);
     if (l.length) l.forEach(([p, b]) => body.append(spotRow(p, b.price ? 'paid ' + money(b.price) : 'free'))); else note('No purchases yet. Open a for-sale bubble to buy a snitch.');
@@ -514,10 +535,10 @@ function renderSub(kind){
       body.append(r);
     });
   } else if (kind === 'results'){
-    const h = renderSub.hour ?? 23, B = area.box, found = SPOTS.filter(p => p.bubble && p.lat > B.south && p.lat < B.north && p.lng > B.west && p.lng < B.east && visible(p))
-      .map(p => [p, heatAt(p, h)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 15);
-    note(found.length ? 'The busiest ' + found.length + ' in ' + area.name + (h === 23 ? ' right now.' : ' at ' + String(h).padStart(2, '0') + ':00.') : 'Nothing was happening in ' + area.name + ' then. Try another time.');
-    found.forEach(([p]) => body.append(spotRow(p, null, h)));
+    const h = renderSub.hour ?? 23, d = renderSub.day ?? 0, B = area.box, found = SPOTS.filter(p => p.bubble && p.lat > B.south && p.lat < B.north && p.lng > B.west && p.lng < B.east && visible(p))
+      .map(p => [p, heatAt(p, h, d)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 15);
+    note(found.length ? 'The busiest ' + found.length + ' in ' + area.name + (h === 23 && !d ? ' right now.' : ' on ' + fmtDay(d) + ' at ' + String(h).padStart(2, '0') + ':00.') : 'Nothing was happening in ' + area.name + ' then. Try another time.');
+    found.forEach(([p]) => body.append(spotRow(p, null, h, d)));
   } else if (kind === 'alerts'){
     toggle('Busy area alerts', 'Tell me when heat rises near me', () => store.alerts.busy, v => store.alerts.busy = v);
     toggle('Replies to my snitches', 'When someone answers or buys', () => store.alerts.replies, v => store.alerts.replies = v);
@@ -568,6 +589,60 @@ function renderSubmit(){
     $('#replyBanner').append(mk('small', '', replyTo.price ? 'Reward ' + money(replyTo.price) + ', paid when you share' : 'No reward, a free favour'));
   }
 }
+// real posts from the database (only when signed in): one spot per post, ids kept above the demo ids
+const realSpot = r => {
+  const me = BACKEND.user(), own = !!me && r.author === me.id;
+  return {id:1000000 + parseInt(r.id.slice(0, 7), 16), uid:r.id, lat:r.lat, lng:r.lng, bubble:true, real:true, own, size:.6, chance:1, curve:NIGHT, rolls:Array(24).fill(0),
+    sale:r.kind !== 'ask', free:r.kind === 'free', gift:r.kind === 'free', price:Math.round(r.price_pence / 100), at:new Date(r.happened_at), exp:new Date(r.expires_at),
+    story:[r.title, CATS[r.category] + (own ? ' · Your post' : '')]};
+};
+const friendly = e => {
+  const m = String((e && e.message) || e);
+  return /crime_ref_needed/.test(m) ? 'That crime reference number is not valid'
+    : /posts_title_check/.test(m) ? 'Titles need 3 to 60 characters'
+    : /posts_lat_check|posts_lng_check/.test(m) ? 'Posts must be in the UK'
+    : /row-level security|permission denied/.test(m) ? 'You cannot do that right now'
+    : m;
+};
+// your own real posts, with edit, done and delete
+function ownRow(p){
+  const wrap = mk('div', 'stack'), acts = mk('div', 'seg');
+  const act = (t, f) => { const b = mk('button', '', t); b.type = 'button'; b.addEventListener('click', f); acts.append(b); };
+  const gone = () => { p.gone = true; refresh(); redraw(); renderSub('mine'); };
+  act('Edit title', () => {
+    const f = mk('label', 'field wide', 'Title'), i = mk('input'); i.value = p.story[0]; i.maxLength = 60; f.append(i);
+    const s = mk('button', 'go', 'SAVE'); s.type = 'button';
+    s.addEventListener('click', () => {
+      const t = i.value.trim(); if (t.length < 3) return toast('Titles need at least 3 characters');
+      BACKEND.updatePost(p.uid, {title:t}).then(() => { p.story[0] = t; refresh(); redraw(); renderSub('mine'); toast('Saved'); }).catch(e => toast(friendly(e)));
+    });
+    wrap.replaceChildren(f, s); i.focus();
+  });
+  act('Mark done', () => BACKEND.updatePost(p.uid, {status:'fulfilled'}).then(() => { toast('Marked as done'); gone(); }).catch(e => toast(friendly(e))));
+  act('Delete', () => { if (!confirm('Delete this post? This cannot be undone.')) return; BACKEND.deletePost(p.uid).then(() => { toast('Deleted'); gone(); }).catch(e => toast(friendly(e))); });
+  wrap.append(spotRow(p, 'your post'), acts);
+  return wrap;
+}
+BACKEND.ready.then(async () => {
+  if (BACKEND.mode !== 'supabase') return;
+  const was = BACKEND.user() ? BACKEND.user().id : null;
+  BACKEND.onAuth(u => { if ((u ? u.id : null) !== was) location.reload(); });   // signing in or out reloads, so the map matches
+  if (!was){ if (!DEMO) toast('Sign in to see and post real snitches'); return; }
+  const rows = await BACKEND.listPosts();
+  rows.forEach(r => SPOTS.push(realSpot(r)));
+  if (!rows.length && !DEMO) toast('No real posts yet. Be the first to post one.');
+  refresh(); redraw();
+}).catch(e => toast(friendly(e)));
+
+// submit and find start on today, and cannot be set in the future
+{
+  const now = new Date(), today = isoDay(now), hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  const sd = $('input[aria-label="Date filmed"]'), st = $('input[aria-label="Time filmed"]'), fd = $('input[aria-label="Date to find"]'), ft = $('input[aria-label="Time to find"]');
+  [sd, fd].forEach(i => { i.value = today; i.max = today; i.min = isoDay(dayDate(365)); });
+  st.value = hm; ft.value = hm;
+  const crime = () => { const c = CRIME_CATS.includes($('#postCat').value); $('#crimeRefField').hidden = !c; $('#policeNote').hidden = !c; };
+  $('#postCat').addEventListener('change', crime); crime();
+}
 $('#shareBtn').addEventListener('click', () => {
   if (replyTo){
     const p = replyTo; replyTo = null;
@@ -579,6 +654,21 @@ $('#shareBtn').addEventListener('click', () => {
   const title = $('#postTitle').value.trim();
   if (!title){ toast('Add a short title first'); $('#postTitle').focus(); return; }
   const free = postKind === 'free', price = free ? 0 : Math.min(500, Math.max(1, Math.round(+$('#postPrice').value) || 10));
+  if (BACKEND.mode === 'supabase'){
+    if (!BACKEND.user()){ toast('Sign in to post a real snitch'); location.hash = 'signin'; return; }
+    const cat = $('#postCat').value, ref = $('#crimeRef').value.trim(), crime = CRIME_CATS.includes(cat);
+    if (crime && !/^[A-Za-z0-9/-]{6,20}$/.test(ref)){ toast('Add the police crime reference number first'); $('#crimeRef').focus(); return; }
+    const when = new Date($('input[aria-label="Date filmed"]').value + 'T' + ($('input[aria-label="Time filmed"]').value || '00:00'));
+    if (isNaN(when) || when > new Date()){ toast('Choose a date and time that has already happened'); return; }
+    const c0 = mapCentre(), btn = $('#shareBtn'); btn.disabled = true;
+    BACKEND.createPost({kind:postKind, category:cat, title, price_pence:price * 100, lat:c0.lat, lng:c0.lng, happened_at:when.toISOString(), crime_ref:crime ? ref : null})
+      .then(r => {
+        const p = realSpot(r); SPOTS.push(p); $('#postTitle').value = ''; $('#crimeRef').value = '';
+        logAct('Posted: ' + title, 0); redraw(); toast('Posted. Your location is rounded to about 100 m');
+        openSpotOnMap(p, when.getHours(), daysAgoOf(isoDay(when)));
+      }).catch(e => toast(friendly(e))).finally(() => { btn.disabled = false; });
+    return;
+  }
   const c = mapCentre(), jitter = (store.mine.length % 7) * .0004;
   const m = {id:100000 + store.mine.length, lat:c.lat + jitter, lng:c.lng - jitter, sale:postKind === 'sale', free, price, title, city:cityAt(c.lat, c.lng).name};
   store.mine.push(m); logAct('Posted: ' + title, 0); persist();
@@ -590,6 +680,7 @@ $('#shareBtn').addEventListener('click', () => {
 $('#findBtn').addEventListener('click', () => {
   const live = $('#find .option.sel .hit').getAttribute('aria-label') === 'Live';
   renderSub.hour = live ? 23 : (+$('#find input[type=time]').value.slice(0, 2) || 23);
+  renderSub.day = live ? 0 : daysAgoOf($('#find input[type=date]').value);
   location.hash = 'results';
 });
 
@@ -793,24 +884,28 @@ function loadGoogleMap(key){
   document.head.append(tag);
 }
 
-function render(h){
+function render(h, d = dayAgo){
   closeSheet();
-  hour = h;
-  const live = h === 23, t = String(h).padStart(2,'0') + ':00';
+  hour = h; dayAgo = d;
+  const live = h === 23 && d === 0, t = String(h).padStart(2,'0') + ':00', dayWord = d ? fmtDay(d) : 'Today';
+  $('#day').value = isoDay(dayDate(d));
   $('#time').value = h;
   $('#time').style.setProperty('--p', (h/23*100) + '%');
   $('#time').setAttribute('aria-valuetext', live ? 'Live, ' + t : t);
-  $('#timerTitle').textContent = live ? 'Live now' : 'Today at ' + t;
-  $('#clockCap').textContent = live ? 'LIVE' : t;
+  $('#timerTitle').textContent = live ? 'Live now' : dayWord + ' at ' + t;
+  $('#clockCap').textContent = live ? 'LIVE' : (d ? dayDate(d).toLocaleDateString([], {day:'numeric', month:'short'}) + ' ' : '') + t;
   $('#clockCap').classList.toggle('live', live);
   $('#liveBtn').hidden = live;
-  $('#clockBtn').setAttribute('aria-label', 'Choose a time, currently ' + (live ? 'live' : t));
+  $('#clockBtn').setAttribute('aria-label', 'Choose a time, currently ' + (live ? 'live' : dayWord + ' ' + t));
   $('#explore').classList.toggle('live-now', live);
   refresh();
 }
 $('#time').addEventListener('input', e => render(+e.target.value));
+// any day up to a year back, never the future
+$('#day').max = isoDay(new Date()); $('#day').min = isoDay(dayDate(365));
+$('#day').addEventListener('change', e => { if (e.target.value) render(hour, daysAgoOf(e.target.value)); });
 // Back to live jumps to the right-hand end of the slider
-$('#liveBtn').addEventListener('click', () => { render(23); $('#time').focus({preventScroll:true}); });
+$('#liveBtn').addEventListener('click', () => { render(23, 0); $('#time').focus({preventScroll:true}); });
 
 // the time overlay: opened by the clock, closed by its X, Escape or a tap on the map
 function openTimer(){
@@ -892,7 +987,8 @@ $$('[data-toast]').forEach(b => b.addEventListener('click', () => toast(b.datase
 // ?t=18:00 opens the timeline at that hour
 const q = /^([01]\d|2[0-3])(:|$)/.exec(new URLSearchParams(location.search).get('t') || '');
 if (q) $('#time').value = +q[1];
-show(); render(+$('#time').value);
+const dq = Math.min(365, Math.max(0, +new URLSearchParams(location.search).get('d') || 0));   // ?d=3 opens three days back
+show(); render(+$('#time').value, dq);
 {
   const dlId = new URLSearchParams(location.search).get('spot'), dl = dlId ? spotById(+dlId) : null;
   if (dl){ flyTo(dl.lat, dl.lng, 16); setTimeout(() => openSheet(dl), 400); }

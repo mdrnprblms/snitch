@@ -49,10 +49,10 @@ Standing gate for every review: Apple HIG basics (44px targets, 11px minimum tex
 
 ## M3 Real posts
 
-- [ ] Create, edit, expire and delete requests, offers and free posts
-- [ ] Map shows real posts, demo posts only when demo is on
-- [ ] Crime reference validation: format check, required for crime categories
-- [ ] Locations rounded for privacy until a match is accepted
+- [~] Create, edit (title), mark done, delete and 30-day expiry of posts: code written, needs a live test while signed in
+- [~] Map shows real posts when signed in, demo posts only when Demo data is on; day and time picker now reaches back a year
+- [~] Crime reference check on the page and in the database (bike theft, hit and run, car damage)
+- [~] Locations rounded to about 100 m by the database; exact location is never stored
 - Review gate: a post by one account shows on another account's map; reference rule enforced on the server
 
 ## M4 Replies and matching

@@ -8,7 +8,7 @@ const BACKEND = (() => {
     return {
       mode:'local', ready:Promise.resolve(), user:() => null, onAuth:() => {},
       signIn:notReady('Signing in'), signOut:() => Promise.resolve(),
-      listPosts:() => Promise.resolve([]), createPost:notReady('Posting'),
+      listPosts:() => Promise.resolve([]), createPost:notReady('Posting'), updatePost:notReady('Editing'), deletePost:notReady('Deleting'),
       report:notReady('Reporting'), block:notReady('Blocking')
     };
   }
@@ -34,10 +34,12 @@ const BACKEND = (() => {
     signOut: async () => { await ready; await client.auth.signOut(); },
     listPosts: async () => {
       await ready;
-      const { data, error } = await client.from('posts').select('id,kind,category,title,price_pence,lat,lng,happened_at,status,author').eq('status', 'open').gt('expires_at', new Date().toISOString());
+      const { data, error } = await client.from('posts').select('id,kind,category,title,price_pence,lat,lng,happened_at,expires_at,status,author').eq('status', 'open').gt('expires_at', new Date().toISOString());
       if (error) throw error; return data;
     },
     createPost: async p => { await need(); const { data, error } = await client.from('posts').insert({ ...p, author:current.id }).select().single(); if (error) throw error; return data; },
+    updatePost: async (id, patch) => { await need(); const { data, error } = await client.from('posts').update(patch).eq('id', id).select().single(); if (error) throw error; return data; },
+    deletePost: async id => { await need(); const { error } = await client.from('posts').delete().eq('id', id); if (error) throw error; },
     report: async r => { await need(); const { error } = await client.from('reports').insert({ ...r, reporter:current.id }); if (error) throw error; },
     block: async id => { await need(); const { error } = await client.from('blocks').insert({ blocker:current.id, blocked:id }); if (error) throw error; }
   };

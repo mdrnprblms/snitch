@@ -123,8 +123,9 @@
   </div>
   <div class="abs sheet timer" id="timer" role="dialog" aria-labelledby="timerTitle" tabindex="-1" hidden>
     <button class="abs round shut" id="timerShut" aria-label="Close time picker"><svg class="i"><use href="#x"/></svg></button>
-    <p class="kind">TIME OF DAY</p>
+    <p class="kind">DAY AND TIME</p>
     <h2 id="timerTitle">Live now</h2>
+    <label class="field" id="dayField">Day<input id="day" type="date" aria-label="Day to look at"></label>
     <input id="time" type="range" min="0" max="23" step="1" value="23" aria-label="Hour of day">
     <div class="hrs" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div>
     <button class="go" id="liveBtn" hidden>Back to live</button>
@@ -162,6 +163,9 @@
       <button type="button" data-kind="free" aria-pressed="false">Free</button>
     </div>
     <div class="fields">
+      <label class="field wide">What happened<select id="postCat" aria-label="What happened">
+        <option value="bike_theft">Bike theft</option><option value="hit_and_run">Hit and run</option><option value="car_damage">Car damage</option><option value="lost_property">Lost property</option><option value="other">Other</option>
+      </select></label>
       <label class="field wide">Title<input id="postTitle" maxlength="60" placeholder="What happened, or what do you need?"></label>
       <label class="field" id="priceField">Price (£)<input id="postPrice" type="number" min="1" max="500" value="10" inputmode="numeric"></label>
       <label class="field wide" id="crimeRefField">Crime reference number<input id="crimeRef" maxlength="20" placeholder="From the police, e.g. 1234567/26"></label>
