@@ -21,7 +21,7 @@ const POLICY = {
     parts: [
       ['What we collect', 'Your email address, the posts you create (title, category, time, approximate location and any crime reference number), messages between you and other users, and reports made about you or by you.'],
       ['What we do not collect', 'Footage. Videos and photos are sent directly from one person to another and are not stored on our servers. We do not sell your data.'],
-      ['Location', 'Your posts are placed on the map using an approximate location. Exact locations are not shown to other people.'],
+      ['Location', 'Your posts are placed on the map using an approximate location. Exact locations are not shown to other people. If you allow it, your browser tells SNITCH where you are so the map can open on your area. We do not save that location. A new post is placed where the map is centred.'],
       ['Why we use it', 'To run your account, show posts, match people, keep the service safe and meet our legal duties. Our legal bases are providing the service you asked for, our legitimate interest in keeping people safe, and legal obligations.'],
       ['Crime reference numbers', 'We keep these with the post so the police can be pointed to the right report. We do not check or store details of the crime itself.'],
       ['Who sees your data', 'Other users see your posts and display name. Moderators see reports. Our service providers host the app for us. We share data with the police only where the law requires it or where it is needed to prevent serious harm.'],

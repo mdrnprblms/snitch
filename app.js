@@ -297,6 +297,23 @@ $('#transitRow').addEventListener('click', () => {
   $('#transitRow').setAttribute('aria-checked', transportOn); syncLayers();
   toast(transportOn ? 'Public transport on: tube lines and main bus routes' : 'Public transport off');
 });
+// The first time the map opens, ask for the person's location and show their area. Says nothing if they decline.
+var askedWhere = false, foundMe = null, touchedMap = false;
+function findMeOnce(){
+  if (askedWhere || !navigator.geolocation) return;
+  askedWhere = true;
+  $('#explore').addEventListener('pointerdown', () => touchedMap = true, {once:true});
+  navigator.geolocation.getCurrentPosition(({coords}) => {
+    foundMe = [coords.latitude, coords.longitude];
+    if (goTo) showFoundMe();
+  }, () => {}, {timeout:20000, maximumAge:60000});
+}
+// leave the view alone if they have already started using the map, or came from a link to one post
+function showFoundMe(){
+  if (!foundMe) return;
+  goTo(...foundMe, touchedMap || new URLSearchParams(location.search).has('spot'));
+  foundMe = null;
+}
 $('#locate').addEventListener('click', () => {
   if (!goTo || !navigator.geolocation) return toast('Location is not available in this browser');
   toast('Finding you…');
@@ -930,12 +947,14 @@ function loadGoogleMap(key){
       overlay.getPanes().floatPane.append(me);
     };
     map.addListener('idle', placeMe);
-    goTo = (lat, lng) => {
+    goTo = (lat, lng, stay) => {
       if (!inUK(lat, lng))
         return toast('SNITCH only covers the UK for now');
       here = {lat, lng};
-      map.panTo(here); placeMe();
+      if (!stay) map.panTo(here);
+      placeMe();
     };
+    showFoundMe();
   };
   window.gm_authFailure = fail;
   const tag = document.createElement('script');
@@ -986,11 +1005,17 @@ $('#timerShut').addEventListener('click', closeTimer);
 addEventListener('keydown', e => { if (e.key === 'Escape') closeTimer(); });
 
 var next = 'explore';   // where the rules page leads
+var agreed = false;     // rules accepted (kept for the browser session where storage allows)
 function show(){
   const h = location.hash.slice(1);
-  let seen = false; try { seen = !!sessionStorage.getItem('snitchSeen'); } catch (e) {}
+  let seen = agreed; try { seen = seen || !!sessionStorage.getItem('snitchSeen'); } catch (e) {}
   const SUBS = ['saved','mine','buys','alerts','settings','results','activity','rules','privacy','terms','signin','inbox','thread','compose','blocked'];
   const id = SUBS.includes(h) ? 'sub' : ['landing','welcome','explore','submit','find','account','wallet'].includes(h) ? h : seen ? 'explore' : 'landing';
+  // nobody sees the map before accepting the rules, including from a shared or bookmarked link
+  if (!seen && !['landing', 'welcome'].includes(id) && !['rules', 'privacy', 'terms'].includes(h)){
+    next = h; location.replace('#welcome'); return;
+  }
+  if (id === 'explore') findMeOnce();
   // the landing and rules pages cover the map, so the map still loads behind them
   $$('.screen').forEach(s => s.classList.toggle('on', s.id === id || (s.id === 'explore' && (id === 'welcome' || id === 'landing'))));
   $('#accept').checked = seen;
@@ -1009,7 +1034,7 @@ function paintLanding(){
   $('#asGuest').textContent = member ? 'Open the map' : 'View the map as a guest';
 }
 const leaveLanding = to => {
-  let ok = false; try { ok = !!sessionStorage.getItem('snitchSeen'); } catch (e) {}
+  let ok = agreed; try { ok = ok || !!sessionStorage.getItem('snitchSeen'); } catch (e) {}
   next = to; location.hash = ok ? to : 'welcome';
 };
 $('#signUp').addEventListener('click', () => leaveLanding('signin'));
@@ -1029,6 +1054,7 @@ $('#enter').addEventListener('click', () => {
     $('#accept').focus({preventScroll:true});
     return;
   }
+  agreed = true;
   try { sessionStorage.setItem('snitchSeen', '1'); } catch (e) {}
   const to = next; next = 'explore';
   location.hash = to;
