@@ -19,10 +19,11 @@ const BACKEND = (() => {
   const endIt = (d, i, by) => { const s = streams(d).find(x => x.id === i); if (s && s.status === 'live'){ s.status = 'ended'; s.by = by; } };
   const tidy = d => streams(d).forEach(s => { if (s.status === 'live' && (Date.parse(s.ends_at) < Date.now() || s.seen < Date.now() - 30000)){ s.status = 'ended'; s.by = 'lost'; } });
   return {
-    mode:'supabase', ready:Promise.resolve(), user:() => ({id:me(), email:'mock@example.test'}), onAuth:() => {},
+    mode:'supabase', ready:Promise.resolve(), user:() => me() === 'guest' ? null : {id:me(), email:'mock@example.test'}, onAuth:() => {},
     signIn:() => Promise.resolve(), signOut:() => Promise.resolve(),
     listPosts:() => run(d => d.posts.filter(p => p.status === 'open' && !blocked(d, me(), p.author)).map(({author, ...p}) => ({...p, mine:author === me()}))),
     acceptTerms:() => Promise.resolve(),
+    alertChannels:() => Promise.resolve({email:true, sms:true}),
     // alerts and the pilot: just enough to try the screens. Nothing is sent
     myAlerts:() => run(d => {
       const x = d.alert || (d.alert = {}), a = x[me()] || (x[me()] = {areas:[], email:true, sms:false, phone:null, pending:false, seen:[]});

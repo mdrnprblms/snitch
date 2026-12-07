@@ -16,7 +16,7 @@ const BACKEND = (() => {
       leaveStream:notReady('Live streams'), endStream:notReady('Live streams'), kickViewer:notReady('Live streams'), modStreams:notReady('Moderating'), modStreamer:notReady('Moderating'),
       exportData:notReady('Downloading your data'), deleteAccount:notReady('Deleting your account'),
       myAlerts:notReady('Alerts'), alertsSeen:notReady('Alerts'), saveArea:notReady('Alerts'), deleteArea:notReady('Alerts'), setAlertChannels:notReady('Alerts'),
-      requestPhoneCode:notReady('Alerts'), confirmPhoneCode:notReady('Alerts'), removePhone:notReady('Alerts'), stopAlerts:notReady('Alerts'),
+      alertChannels:notReady('Alerts'), requestPhoneCode:notReady('Alerts'), confirmPhoneCode:notReady('Alerts'), removePhone:notReady('Alerts'), stopAlerts:notReady('Alerts'),
       pilotInfo:notReady('The pilot'), redeemInvite:notReady('Invite codes'), sendFeedback:notReady('Feedback'), modPilot:notReady('Moderating'), modSetPilot:notReady('Moderating'),
       modCreateInvite:notReady('Moderating'), modRevokeInvite:notReady('Moderating'), modFeedback:notReady('Moderating'), modFeedbackDone:notReady('Moderating')
     };
@@ -92,6 +92,7 @@ const BACKEND = (() => {
       return { ...data, ...(!terms.error && { terms_accepted:terms.data }), ...(!alerts.error && { alerts_and_pilot:alerts.data }) };
     },
     myAlerts: async () => { await need(); return ok(await client.rpc('my_alerts')); },
+    alertChannels: async () => { await ready; return ok(await client.rpc('alert_channels')); },
     alertsSeen: async () => { await need(); ok(await client.rpc('alerts_seen')); },
     saveArea: async (area, label, lat, lng, radius_m) => { await need(); return ok(await client.rpc('save_area', { area, label, lat, lng, radius_m })); },
     deleteArea: async area => { await need(); ok(await client.rpc('delete_area', { area })); },

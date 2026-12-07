@@ -353,7 +353,7 @@ try {
   await allowed('moderator can rejoin despite the block', MM, `select public.join_stream('${ws.id}')`);
 
   // smaller ones
-  await refused('post dated in the future', W1, ins(W1, 'Tomorrow never', ', happened_at', ", now() + interval '3 days'"), 'post_time');
+  await refused('post dated far in the future', W1, ins(W1, 'Tomorrow never', ', happened_at', ", now() + interval '200 days'"), 'post_time');
   await refused('display name cannot be set', W1, `update public.profiles set display_name = 'Police' where id = '${W1}'`, 'permission denied');
   const op = (await as(W1, ins(W1, 'Offer holder post'))).rows[0].id;
   const orr = (await as(V1, `insert into public.replies (post_id, sender, message) values ('${op}', '${V1}', 'have it') returning id`)).rows[0].id;
@@ -556,6 +556,20 @@ try {
   check('and can mark it done', (await one(MD, 'public.mod_feedback()')).length === 0);
   for (let i = 0; i < 4; i++) await one(W, "public.send_feedback('more words')");
   await refused('five messages a day', W, "select public.send_feedback('one too many')", 'rate_limited');
+  }
+  { // ---------- past and future ----------
+    const F = 'f8888888-0000-0000-0000-000000000000';
+    await db.exec(`reset role; insert into auth.users (id, email) values ('${F}', 'al-f@example.test')`);
+    const at = (title, kind, offset, category = 'other', ref = 'null') => `insert into public.posts (author, kind, category, title, lat, lng, happened_at, crime_ref)
+      values ('${F}', '${kind}', '${category}', '${title}', 51.5, -0.1, now() + interval '${offset}', ${ref}) returning expires_at`;
+    await allowed('footage can be wanted for a coming event', F, at('Parade on Saturday', 'ask', '5 days'));
+    const late = (await allowed('up to 90 days ahead', F, at('Fireworks night', 'free', '80 days'))).rows[0];
+    check('and it stays up until after the date', late && new Date(late.expires_at) - Date.now() > 86 * 864e5);
+    await refused('not further than that', F, at('Next year', 'ask', '120 days'), 'post_time');
+    await refused('nobody has footage of the future', F, at('From tomorrow', 'sale', '3 days'), 'post_time');
+    await refused('a crime cannot be in the future', F, at('Bike will be taken', 'ask', '3 days', 'bike_theft', "'1234567/26'"), 'future_crime');
+    const ch = (await allowed('anyone can ask whether emails and texts are switched on', null, 'select public.alert_channels() as r')).rows[0];
+    check('and learns only that', ch && Object.keys(ch.r).sort().join() === 'email,sms');
   }
 } catch (e) { check('test run', false, e.message); }
 

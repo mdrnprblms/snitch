@@ -42,6 +42,17 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .ask.sale{background:#3b3a45;color:#fff;border-color:#fff}
 .ask.sale::after{border-color:#fff}
 .ask.free{background:#ffa3c2;color:#0b0a12;border-color:#ffa3c2}
+/* when: blue for the past, green for the future, deeper the further away. Now keeps the colours above */
+[data-when=past1]{--w:#b9d6ff;--wt:#0b0a12}
+[data-when=past2]{--w:#6fa8ff;--wt:#0b0a12}
+[data-when=past3]{--w:#2f6fe0;--wt:#fff}
+[data-when=next1]{--w:#c4f2cf;--wt:#0b0a12}
+[data-when=next2]{--w:#7ddc93;--wt:#0b0a12}
+[data-when=next3]{--w:#14803f;--wt:#fff}
+.ask[data-when],.ask[data-when]::after{border-color:var(--w)}
+.ask[data-when]{background:var(--w);color:var(--wt)}
+.ask[data-when] .on-air{display:flex;background:var(--w);color:var(--wt);box-shadow:0 0 0 1px #0008}
+.ask[data-when] .on-air svg{display:none}
 .ask>svg{width:12px;height:10px;fill:currentColor}
 .badge[hidden]{display:none}
 .gm-style .badge{position:absolute;z-index:2;margin:-42px 0 0 -56px;white-space:nowrap}
@@ -56,6 +67,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .kind{display:flex;gap:8px;align-items:center;font-size:10px;font-weight:700;letter-spacing:.8px;color:var(--grey)}
 .onair{padding:2px 6px;border-radius:4px;background:#d12c00;color:#fff}
 .onair[hidden]{display:none}
+.onair[data-when]{background:var(--w);color:var(--wt)}
 .sheet h2{font-size:21px;line-height:26px;letter-spacing:-.4px;margin:10px 34px 8px 0}
 .about{font-size:13px;line-height:19px;color:#cfced6}
 .meta{font-size:11px;color:var(--grey);margin:12px 0 16px}
@@ -306,7 +318,7 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
 #areaSheet input[type=range]{width:100%;height:44px;accent-color:#0a84ff}
 #areaSheet .field{margin-bottom:.6rem}
 #areaSheet .go{background:#007aff;color:#fff}
-#explore.picking>.fab,#explore.picking>.head,#explore.picking>.info,#explore.picking>.transit,#explore.picking>#cityBtn,#explore.picking>.livetag,#explore.picking>.livecount,#explore.picking>.cap,#explore.picking>.badge{display:none}
+#explore.picking>.nudge,#explore.picking>.fab,#explore.picking>.head,#explore.picking>.info,#explore.picking>.transit,#explore.picking>#cityBtn,#explore.picking>.livetag,#explore.picking>.livecount,#explore.picking>.cap,#explore.picking>.badge{display:none}
 a.row{text-decoration:none;color:inherit}
 .head.news::after{content:"";position:absolute;right:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#ff4a24;border:2px solid #14131b}
 .field textarea{width:100%;font:inherit;font-size:1rem;font-weight:500;color:var(--ink);background:none;border:0;resize:vertical;min-height:3rem}
@@ -398,3 +410,14 @@ h1[tabindex="-1"]:focus{outline:none}
 .storenote a{color:inherit;display:flex;align-items:center;width:max-content;min-height:44px}
 .check[hidden],.tick[hidden]{display:none}
 .law a{color:inherit;text-decoration:underline}
+
+.badge.tall{margin-top:-58px}
+.gm-style .badge.tall{margin-top:-74px}
+.whenbar{display:block;width:100%;height:12px;border-radius:6px;background:linear-gradient(90deg,#2f6fe0,#6fa8ff,#b9d6ff,#f2f2f2,#c4f2cf,#7ddc93,#14803f)}
+
+.nudge{left:20px;bottom:38px;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:24px;background:#007aff;color:#fff;font-size:15px;font-weight:600;box-shadow:0 6px 20px #0009}
+.nudge[hidden]{display:none}
+.nudge .i{width:20px;height:20px}
+#areaIntro[hidden],#areaNameField[hidden],#areaMore[hidden],#areaMore [hidden]{display:none}
+#areaMore{margin-top:8px}
+#subBody>.banner{margin-top:.75rem}

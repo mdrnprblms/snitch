@@ -18,6 +18,7 @@ const alertError = e => {
 };
 
 function paintBell(){
+  if (typeof paintNudge === 'function') paintNudge();
   const b = $('#alertsBtn');
   b.classList.toggle('news', ALERTS.unseen > 0);
   b.setAttribute('aria-label', ALERTS.unseen ? 'Alerts, ' + ALERTS.unseen + ' new' : 'Alerts');
@@ -32,10 +33,10 @@ async function loadAlerts(){
     if (ALERTS.unseen > had && location.hash !== '#alerts') toast('New request in one of your alert areas');
     paintBell();
     // leave the screen alone while someone is typing in it
-    if (location.hash === '#alerts' && JSON.stringify(ALERTS.data) !== before && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) renderSub('alerts');
+    if (['#alerts', '#setup'].includes(location.hash) && JSON.stringify(ALERTS.data) !== before && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) renderSub(location.hash.slice(1));
   } catch (e) {
     ALERTS.error = alertError(e);
-    if (location.hash === '#alerts') renderSub('alerts');
+    if (['#alerts', '#setup'].includes(location.hash)) renderSub(location.hash.slice(1));
   }
 }
 
@@ -66,23 +67,30 @@ function showRadius(){
   $('#areaRadius').setAttribute('aria-valuetext', RADII[i][1]);
   $('#areaRadius').style.setProperty('--p', (i / (RADII.length - 1) * 100) + '%');
 }
-function startPick(area){
-  const count = ALERTS.data ? ALERTS.data.areas.length : 0;
-  ALERTS.picking = {id:area ? area.id : null, radius:area ? area.radius_m : 800};
+// intro: the first step of the setup (tutorial.js), where the distance comes first and nothing else is asked
+function startPick(area, intro){
+  const count = ALERTS.data ? ALERTS.data.areas.length : 0, waiting = intro ? pendingArea() : null;
+  ALERTS.picking = {id:area ? area.id : null, radius:area ? area.radius_m : waiting ? waiting.radius : intro ? 1600 : 800, intro:!!intro};
   location.hash = 'explore';
   setTimeout(() => {
     if (!ALERTS.picking) return;
     if (!theMap){ ALERTS.picking = null; return toast('The map is not ready yet. Try again in a moment'); }
     closeSheet(); closeTimer(); closeCities(); $('#mapOpts').hidden = true;
-    touchedMap = true;   // finding your location must not move the map away from what you are choosing
+    if (!intro) touchedMap = true;   // finding your location must not move the map away from what you are choosing
     $('#explore').classList.add('picking');
     $('#areaSheet').hidden = false;
-    $('#areaTitle').textContent = area ? 'Change this area' : 'Where should we watch?';
+    $('#areaKind').textContent = intro ? 'STEP 1 · ALERTS' : 'ALERT AREA';
+    $('#areaTitle').textContent = intro ? 'Set it and forget it' : area ? 'Change this area' : 'Where should we watch?';
     $('#areaName').value = area ? area.label : ['Home', 'Work', 'Other'][count] || 'Other';
+    $('#areaIntro').hidden = !intro; $('#areaMore').hidden = !intro; $('#areaNameField').hidden = !!intro;
+    $('#areaHave').hidden = !!BACKEND.user();
+    $('#areaHow').textContent = intro ? 'Drag the map to your home.' : 'Drag the map to the middle of your area.';
+    $('#areaSave').textContent = intro ? 'WATCH THIS AREA' : 'SAVE AREA';
+    $('#areaShut').setAttribute('aria-label', intro ? 'Not now' : 'Cancel');
     $('#areaRemove').hidden = !area;
     $('#areaRadius').value = Math.max(0, RADII.findIndex(r => r[0] >= ALERTS.picking.radius));
     showRadius();
-    if (area) flyTo(area.lat, area.lng, 15);
+    if (area || waiting) flyTo((area || waiting).lat, (area || waiting).lng, 15);
     setTimeout(fitRing, 150);
     $('#areaSheet').focus({preventScroll:true});
   }, 60);
@@ -94,11 +102,14 @@ function endPick(){
 }
 $('#areaRadius').max = RADII.length - 1;
 $('#areaRadius').addEventListener('input', () => { showRadius(); fitRing(); });
-$('#areaShut').addEventListener('click', () => { endPick(); location.hash = 'alerts'; });
+$('#areaShut').addEventListener('click', () => { if (ALERTS.picking.intro) return skipSetup(); endPick(); location.hash = 'alerts'; });
+$('#areaLater').addEventListener('click', () => skipSetup());
+$('#areaHave').addEventListener('click', () => { TUTORIAL.later = true; endPick(); location.hash = 'signin'; });   // asked again once signed in, if there is no area
 $('#areaSave').addEventListener('click', () => {
   const p = ALERTS.picking, name = $('#areaName').value.trim(), c = mapCentre(), b = $('#areaSave');
-  if (!name) return toast('Give the area a name, such as Home');
+  if (!name && !p.intro) return toast('Give the area a name, such as Home');
   if (!inUK(c.lat, c.lng)) return toast('SNITCH only covers the UK for now');
+  if (p.intro) return chooseFirstArea(c.lat, c.lng, p.radius);
   b.disabled = true;
   recordTerms();
   BACKEND.saveArea(p.id, name, c.lat, c.lng, p.radius)
@@ -117,7 +128,7 @@ async function openRequest(uid){
   let p = SPOTS.find(s => s.uid === uid && !s.gone);
   if (!p){ addReal(await BACKEND.listPosts()); p = SPOTS.find(s => s.uid === uid && !s.gone); }
   if (!p) return toast('That request has been closed or removed');
-  openSpotOnMap(p, p.at.getHours(), daysAgoOf(isoDay(p.at)));
+  openSpotOnMap(p, 23, 0);
 }
 
 // ---------- the Alerts page ----------
@@ -142,7 +153,12 @@ function alertsRender(kind, body){
 
   $('#subTitle').textContent = 'Alerts'; $('#subClose').dataset.go = 'account';
   note('Pick a place. When someone asks for footage there, SNITCH tells you, so you do not need to keep checking the map.');
-  if (!BACKEND.user()){ note('Alerts need an account.'); body.append(act('SIGN UP OR SIGN IN', 'cta', () => location.hash = 'signin')); return true; }
+  if (!BACKEND.user()){
+    note('Choose your distance first, then add your email.');
+    body.append(act(pendingArea() ? 'FINISH SETTING UP' : 'CHOOSE MY DISTANCE', 'cta', () => pendingArea() ? location.hash = 'setup' : startPick(null, true)),
+      act('I already have an account', 'row', () => location.hash = 'signin'));
+    return true;
+  }
   const d = ALERTS.data;
   if (!d){ note(ALERTS.error || 'Loading…'); if (!ALERTS.error) loadAlerts(); else body.append(act('Try again', 'row', () => { ALERTS.error = null; renderSub('alerts'); })); return true; }
 
@@ -190,7 +206,7 @@ function alertsRender(kind, body){
   head('Recent');
   if (!d.recent.length) note(d.areas.length ? 'No requests in your areas yet.' : 'Nothing yet. Choose an area first.');
   d.recent.forEach(a => body.append(row((a.seen ? '' : 'New · ') + a.title,
-    CATS[a.category] + ' · ' + awayName(a.distance_m) + ' from ' + a.label + ' · happened ' + fmtStamp(new Date(a.happened_at)),
+    CATS[a.category] + ' · ' + awayName(a.distance_m) + ' from ' + a.label + ' · for ' + fmtStamp(new Date(a.happened_at)),
     () => openRequest(a.post_id).catch(e => toast(alertError(e))))));
   if (ALERTS.unseen){ ALERTS.unseen = 0; d.recent.forEach(a => { a.seen = true; }); paintBell(); BACKEND.alertsSeen().catch(() => {}); }
   return true;

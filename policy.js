@@ -49,6 +49,7 @@ const POLICY = {
       ['Rules and terms accepted', 'A note that you have accepted the rules and Terms of use. Forgotten when you close the browser. If you have an account, we also record the date with it.'],
       ['Your sign-in', 'If you sign in, a token that keeps you signed in until you sign out.'],
       ['Links you opened', 'If you open a link to a request or an invite before signing in, it is remembered so it still works afterwards.'],
+      ['An alert area chosen before signing in', 'The place and distance, kept for up to a week so that they can be saved to your account when you sign in.'],
       ['Offline copy', 'A copy of the app’s own pages and pictures, so it opens quickly and without a connection. No messages, footage or map data.'],
       ['Other companies', 'Your browser fetches the map from Google Maps, fonts from Google Fonts and, when accounts are on, a code library from jsDelivr. Public transport routes come from Transport for London when you turn them on. Each of them sees your internet (IP) address, and Google may store its own data under its privacy policy. Footage and live streams use the services named in the privacy notice.'],
       ['Clearing it', 'Account, then Your data, then Clear this browser. Or clear this site’s data in your browser settings.']

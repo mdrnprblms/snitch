@@ -16,7 +16,12 @@ function paintInvite(){
   const i = PILOT.info;
   $('#acInvite').hidden = !(i && i.invite_required && !i.invited);
 }
-async function refreshPilot(){
+let checkingPilot = null;
+function refreshPilot(){
+  checkingPilot ||= checkPilot().finally(() => { checkingPilot = null; });
+  return checkingPilot;
+}
+async function checkPilot(){
   if (!BACKEND.user()) return;
   try {
     PILOT.info = await BACKEND.pilotInfo();
@@ -49,7 +54,7 @@ function pilotRender(kind, body){
     const [f, i] = field('Invite code', 12);
     i.autocapitalize = 'characters'; i.autocomplete = 'off';
     body.append(f, act('JOIN', 'cta', () => BACKEND.redeemInvite(i.value)
-      .then(ok => { if (!ok) return toast('That code does not work. Check it and try again'); toast('You are in'); i.blur(); location.hash = 'explore'; return refreshPilot(); })
+      .then(ok => { if (!ok) return toast('That code does not work. Check it and try again'); toast('You are in'); i.blur(); location.hash = 'explore'; return refreshPilot().then(() => { if (typeof applyPendingArea === 'function') applyPendingArea(); }); })
       .catch(e => toast(pilotError(e)))));
     return true;
   }

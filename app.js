@@ -236,7 +236,9 @@ const CATS = {bike_theft:'Bike theft', hit_and_run:'Hit and run', car_damage:'Ca
 const CRIME_CATS = ['bike_theft', 'hit_and_run', 'car_damage'];
 const isoDay = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-const daysAgoOf = iso => { const d = new Date(iso + 'T00:00'); return isNaN(d) ? 0 : Math.max(0, Math.round((startOfDay(new Date()) - d) / 864e5)); };
+const AHEAD_DAYS = 90;   // how far ahead footage can be asked for (m11.sql allows the same)
+// negative means days ahead
+const daysAgoOf = iso => { const d = new Date(iso + 'T00:00'); return isNaN(d) ? 0 : Math.max(-AHEAD_DAYS, Math.round((startOfDay(new Date()) - d) / 864e5)); };
 const dayDate = n => { const d = startOfDay(new Date()); d.setDate(d.getDate() - n); return d; };
 const fmtDay = n => dayDate(n).toLocaleDateString([], {weekday:'short', day:'numeric', month:'short'});
 const fmtStamp = d => d.toLocaleString([], {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
@@ -246,11 +248,31 @@ function realHeat(p, h, d){
   const t = dayDate(d); t.setHours(h, 0, 0, 0);
   return Math.abs(p.at - t) <= 5400000 ? 1 : 0;
 }
+// past is blue and the future green, deeper the further away. Within three hours counts as now
+function whenLook(at){
+  const ms = at - Date.now(), a = Math.abs(ms), hr = 36e5, day = 864e5;
+  if (a <= 3 * hr) return {tone:'', dir:'', level:0, label:'LIVE'};
+  const dir = ms < 0 ? 'past' : 'next', level = a <= 2 * day ? 1 : a <= 14 * day ? 2 : 3;
+  const n = a < 2 * day ? Math.round(a / hr) + 'h' : a < 14 * day ? Math.round(a / day) + 'd' : a < 70 * day ? Math.round(a / (7 * day)) + 'w' : a < 730 * day ? Math.round(a / (30.4 * day)) + 'mo' : Math.round(a / (365 * day)) + 'y';
+  return {tone:dir + level, dir, level, label:ms < 0 ? n + ' ago' : 'in ' + n};
+}
+// the demo bubbles are made up, so in the live view some are placed before and after now to show the colours
+const DEMO_SHIFTS = [0, 0, 0, 0, 0, 0, 0, 0, -7, -30, -5*24, -30*24, 9, 3*24, 20*24, -9*24];
+function timeOf(p){
+  if (p.real) return p.at;
+  if (hour === 23 && !dayAgo){
+    let shift = p.mine ? 0 : DEMO_SHIFTS[(p.sid ?? p.id) % DEMO_SHIFTS.length];
+    if (shift > 0 && (p.sale || p.meet)) shift = -shift;   // nobody has footage of something that has not happened
+    return new Date(Date.now() + shift * 36e5);
+  }
+  const t = dayDate(dayAgo); t.setHours(hour, 0, 0, 0); return t;
+}
 function heatAt(p, h, d = dayAgo){
   if (p.real) return realHeat(p, h, d);
+  if (d < 0 && (p.sale || p.meet)) return 0;
   const odds = p.chance * p.curve[h];
   // one roll covers up to three hours, so spots linger rather than all changing at once; each past day rolls differently
-  const roll = p.rolls[(Math.floor((h + (p.sid ?? p.id)%3) / 3) + d*5) % 24];
+  const roll = p.rolls[((Math.floor((h + (p.sid ?? p.id)%3) / 3) + d*5) % 24 + 24) % 24];
   return roll < odds ? (.45 + .55*(1 - roll/odds)) * (p.fall || 1) : 0;   // street spots share their lead's roll
 }
 
@@ -383,7 +405,9 @@ function findMeOnce(){
 // leave the view alone if they have already started using the map, or came from a link to one post
 function showFoundMe(){
   if (!foundMe) return;
-  goTo(...foundMe, touchedMap || new URLSearchParams(location.search).has('spot'));
+  // during the alert setup, only dragging the map counts as having chosen a place
+  const intro = typeof ALERTS !== 'undefined' && ALERTS.picking && ALERTS.picking.intro;
+  goTo(...foundMe, intro ? !!ALERTS.picking.dragged : touchedMap || new URLSearchParams(location.search).has('spot'));
   foundMe = null;
 }
 $('#locate').addEventListener('click', () => {
@@ -457,10 +481,14 @@ function openSheet(p){
   $('#sheetKind').textContent = (p.ring ? 'RING DOORBELL · ' : '') + (p.meet ? 'MEET CUTE · FREE' : p.free ? (p.sale ? 'FREE FOOTAGE' : 'FREE FAVOUR') : p.sale ? 'HAS FOOTAGE' : 'SNITCH WANTED');
   $('#sheetTitle').textContent = p.story[0];
   $('#sheetText').textContent = p.story[1];
-  $('#sheetLive').hidden = hour !== 23;
+  const at = timeOf(p), w = whenLook(at), tag = $('#sheetLive');
+  tag.hidden = !w.tone && (hour !== 23 || !!dayAgo);
+  tag.textContent = w.label;
+  if (w.tone) tag.dataset.when = w.tone; else delete tag.dataset.when;
   const time = String(hour).padStart(2,'0') + ':' + String((p.id * 17) % 60).padStart(2,'0'), when = dayAgo ? fmtDay(dayAgo) : 'today';
   $('#sheetMeta').textContent = p.meet ? 'Posted ' + when + ' at ' + time + ' · Free to reply' : p.free ? (p.sale ? 'Filmed ' : 'Asked ') + when + ' at ' + time + ' · Free' : (p.sale ? 'Filmed ' : 'Asked ') + when + ' at ' + time + ' · ' + (p.sale ? 'Tip ' : 'Reward ') + '£' + p.price + ' (coming soon)';
-  if (p.real) $('#sheetMeta').textContent = (p.sale ? 'Filmed ' : 'Asked ') + fmtStamp(p.at) + ' · ' + (p.free ? 'Free' : (p.sale ? 'Tip ' : 'Reward ') + '£' + p.price + ' (coming soon)') + ' · Expires ' + p.exp.toLocaleDateString([], {day:'numeric', month:'short'}) + ' · Location approximate';
+  if (!p.real && !p.meet && w.tone && hour === 23 && !dayAgo) $('#sheetMeta').textContent = (w.dir === 'next' ? 'For ' : p.sale ? 'Filmed ' : 'Asked ') + fmtStamp(at) + ' · ' + (p.free ? 'Free' : (p.sale ? 'Tip ' : 'Reward ') + '£' + p.price + ' (coming soon)');
+  if (p.real) $('#sheetMeta').textContent = (p.sale ? 'Filmed ' : 'For ') + fmtStamp(p.at) + ' · ' + (p.free ? 'Free' : (p.sale ? 'Tip ' : 'Reward ') + '£' + p.price + ' (coming soon)') + ' · Expires ' + p.exp.toLocaleDateString([], {day:'numeric', month:'short'}) + ' · Location approximate';
   if (p.broad) $('#sheetMeta').textContent += ' · Location approximate';
   $('#sheetGo').textContent = p.meet ? 'Reply with a selfie' : p.free ? (p.sale ? 'Get this snitch for free' : 'Send a snitch, no reward') : p.sale ? 'Tip £' + p.price + (p.ring ? ' for this footage' : ' for this snitch') : (p.ring ? 'Send Ring footage for a £' : 'Send a snitch for a £') + p.price + ' tip';
   const done = store.done.includes(p.id);
@@ -607,6 +635,7 @@ function renderSub(kind){
   if (typeof dataRender === 'function' && dataRender(kind, body)) return;
   if (typeof alertsRender === 'function' && alertsRender(kind, body)) return;
   if (typeof pilotRender === 'function' && pilotRender(kind, body)) return;
+  if (typeof setupRender === 'function' && setupRender(kind, body)) return;
   const titles = {saved:'Saved', mine:'My snitches', buys:'Received', settings:'Settings', results:'Results', activity:'Activity'};
   if (POLICY[kind]) titles[kind] = POLICY[kind].title;
   titles.signin = BACKEND.user() ? 'Your account' : 'Sign up or sign in';
@@ -703,7 +732,18 @@ $$('#postCard [data-kind]').forEach(b => b.addEventListener('click', () => {
   postKind = b.dataset.kind;
   $$('#postCard [data-kind]').forEach(c => c.setAttribute('aria-pressed', c === b));
   $('#priceField').hidden = postKind === 'free';
+  syncWhen();
 }));
+// footage you already have is from the past; footage you want can be of something still to come
+function syncWhen(){
+  const ahead = postKind !== 'sale', date = $('input[aria-label="Date filmed"]'), card = date.closest('.option');
+  date.max = isoDay(dayDate(ahead ? -AHEAD_DAYS : 0));
+  if (date.value > date.max) date.value = date.max;
+  const title = ahead ? 'Pick the date and time' : 'Submit a video';
+  card.querySelector('.t').textContent = title;
+  card.querySelector('.s').textContent = ahead ? 'When it happened, or when it will' : 'Filmed earlier. You send it later, privately';
+  card.querySelector('.hit').setAttribute('aria-label', title);
+}
 function renderSubmit(){
   $('#postCard').hidden = !!replyTo;
   $('#replyBanner').hidden = !replyTo;
@@ -728,7 +768,8 @@ const friendly = e => {
     : /outside_pilot/.test(m) ? 'The pilot only covers ' + ((typeof PILOT !== 'undefined' && PILOT.info && PILOT.info.area && PILOT.info.area.name) || 'one area') + ' for now'
     : /duplicate_post/.test(m) ? 'You already have a post with that title'
     : /posts_title_check/.test(m) ? 'Titles need 3 to 60 characters'
-    : /post_time/.test(m) ? 'Choose a date in the last five years'
+    : /future_crime/.test(m) ? 'A crime report must be about something that has already happened'
+    : /post_time/.test(m) ? 'Choose a date from the last five years to the next 90 days'
     : /posts_lat_check|posts_lng_check/.test(m) ? 'Posts must be in the UK'
     : /row-level security|permission denied/.test(m) ? (typeof MOD !== 'undefined' && MOD.status.banned ? 'Your account is banned. See Account notices' : 'You cannot do that right now')
     : m;
@@ -783,11 +824,12 @@ BACKEND.ready.then(async () => {
   if (!rows.length && !DEMO) toast('No real posts yet. Be the first to post one.');
 }).catch(e => toast(friendly(e)));
 
-// submit and find start on today, and cannot be set in the future
+// submit and find start on today
 {
   const now = new Date(), today = isoDay(now), hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
   const sd = $('input[aria-label="Date filmed"]'), st = $('input[aria-label="Time filmed"]'), fd = $('input[aria-label="Date to find"]'), ft = $('input[aria-label="Time to find"]');
-  [sd, fd].forEach(i => { i.value = today; i.max = today; i.min = isoDay(dayDate(365)); });
+  [sd, fd].forEach(i => { i.value = today; i.min = isoDay(dayDate(365)); });
+  sd.max = today; fd.max = isoDay(dayDate(-AHEAD_DAYS));
   st.value = hm; ft.value = hm;
   const crime = () => { const c = CRIME_CATS.includes($('#postCat').value); $('#crimeRefField').hidden = !c; $('#policeNote').hidden = !c; $('#crimeSwearRow').hidden = !c; };
   $('#crimeRef').addEventListener('input', () => { $('#crimeSwear').checked = false; });
@@ -809,15 +851,20 @@ $('#shareBtn').addEventListener('click', () => {
     const cat = $('#postCat').value, ref = $('#crimeRef').value.trim(), crime = CRIME_CATS.includes(cat);
     if (crime && !/^[A-Za-z0-9/-]{6,20}$/.test(ref)){ toast('Add the police crime reference number first'); $('#crimeRef').focus(); return; }
     if (crime && !$('#crimeSwear').checked){ toast('Tick the box to confirm the reference number is genuine'); $('#crimeSwear').focus(); return; }
-    const when = new Date($('input[aria-label="Date filmed"]').value + 'T' + ($('input[aria-label="Time filmed"]').value || '00:00'));
-    if (isNaN(when) || when > new Date()){ toast('Choose a date and time that has already happened'); return; }
+    const filming = $('#submit .option.sel .hit').getAttribute('aria-label') === 'Start filming';
+    const when = filming ? new Date() : new Date($('input[aria-label="Date filmed"]').value + 'T' + ($('input[aria-label="Time filmed"]').value || '00:00'));
+    if (isNaN(when)){ toast('Choose a date and time'); return; }
+    const ahead = when - Date.now();
+    if (ahead > 0 && postKind === 'sale'){ toast('Footage you have must be of something that has already happened'); return; }
+    if (ahead > AHEAD_DAYS * 864e5){ toast('Choose a date within the next 90 days'); return; }
+    if (ahead > 0 && crime){ toast('A crime report must be about something that has already happened'); return; }
     if (!checkIdentifying(title)) return;
     const c0 = mapCentre(), btn = $('#shareBtn'); btn.disabled = true;
     BACKEND.createPost({kind:postKind, category:cat, title, price_pence:price * 100, lat:c0.lat, lng:c0.lng, happened_at:when.toISOString(), crime_ref:crime ? ref : null})
       .then(r => {
         const p = realSpot(r); SPOTS.push(p); $('#postTitle').value = ''; $('#crimeRef').value = ''; $('#crimeSwear').checked = false;
         logAct('Posted: ' + title, 0); redraw(); toast('Posted. Your location is rounded to about 100 m');
-        openSpotOnMap(p, when.getHours(), daysAgoOf(isoDay(when)));
+        openSpotOnMap(p, 23, 0);   // the live view shows every open post, past or coming up
       }).catch(e => toast(friendly(e))).finally(() => { btn.disabled = false; });
     return;
   }
@@ -934,7 +981,8 @@ function loadGoogleMap(key){
       if (p.free){ ask.classList.add('free'); ask.lastElementChild.textContent = 'FREE'; }
       else if (p.sale) ask.classList.add('sale');
       const what = p.meet ? 'Free meet-cute' : p.free ? (p.sale ? 'Free footage' : 'Free favour') : p.sale ? 'Has footage' : 'Wanted';
-      ask.setAttribute('aria-label', `${p.broad ? 'Approximate area, ' : ''}${p.ring ? 'Ring doorbell, ' : ''}${what}, ${p.free ? 'free' : '£' + p.price}: ${p.story[0]}`);
+      ask.dataset.name = `${p.broad ? 'Approximate area, ' : ''}${p.ring ? 'Ring doorbell, ' : ''}${what}, ${p.free ? 'free' : '£' + p.price}: ${p.story[0]}`;
+      ask.setAttribute('aria-label', ask.dataset.name);
       ask.addEventListener('click', () => openSheet(p));
       google.maps.OverlayView.preventMapHitsFrom(ask);
       overlay.getPanes().floatPane.append(ask);
@@ -960,7 +1008,21 @@ function loadGoogleMap(key){
       items.forEach(i => { const k = lookOf(i.p), n = (seen.get(k) || 0) + 1; seen.set(k, n); if (n > most){ most = n; best = i.p; } });
       return best;
     };
-    const dress = (el, p, count) => {
+    // colour and tag for when it is; only written when it changes
+    const tint = (ask, w) => {
+      if (ask.dataset.label === w.label) return;
+      ask.dataset.label = w.label;
+      if (w.tone) ask.dataset.when = w.tone; else delete ask.dataset.when;
+      ask.querySelector('.on-air').lastChild.textContent = w.label;
+      ask.setAttribute('aria-label', ask.dataset.name + (w.tone ? ', ' + w.label : ''));
+    };
+    // a cluster is only coloured when everything in it is on the same side of now
+    const toneOfMany = items => {
+      const all = items.map(i => whenLook(timeOf(i.p)));
+      return all[0].dir && all.every(w => w.dir === all[0].dir) ? all[0].dir + Math.min(...all.map(w => w.level)) : '';
+    };
+    const dress = (el, p, count, tone) => {
+      if (tone) el.dataset.when = tone; else delete el.dataset.when;
       const key = lookOf(p) + ':' + count;
       if (el.dataset.look === key) return;
       el.dataset.look = key;
@@ -994,6 +1056,7 @@ function loadGoogleMap(key){
         if (g.items.length === 1){
           const item = g.items[0], p = item.p, ask = item.ask || ensureAsk(item);
           Object.assign(ask.style, {left:item.px + 'px', top:item.py + 'px'});
+          tint(ask, whenLook(timeOf(p)));
           ask.classList.add('on');
           // keep the label away from the screen edges
           const y = overlay.getProjection().fromLatLngToContainerPixel(new google.maps.LatLng(p.lat, p.lng)).y;
@@ -1005,8 +1068,9 @@ function loadGoogleMap(key){
         } else {
           const n = g.items.length, el = clusterEls[used++] || makeCluster(), lead = commonest(g.items);
           g.items.forEach(i => { if (i.ask) i.ask.classList.remove('on'); });
-          dress(el, lead, fmtN(n)); el.dataset.lat = g.lat / n; el.dataset.lng = g.lng / n;
-          el.setAttribute('aria-label', n + ' snitches here. Tap to zoom in');
+          const tone = toneOfMany(g.items);
+          dress(el, lead, fmtN(n), tone); el.dataset.lat = g.lat / n; el.dataset.lng = g.lng / n;
+          el.setAttribute('aria-label', n + ' snitches here' + (tone ? (tone.startsWith('past') ? ', all in the past' : ', all coming up') : '') + '. Tap to zoom in');
           Object.assign(el.style, {left:(g.sx / n) + 'px', top:(g.sy / n) + 'px', display:''});
         }
       });
@@ -1014,6 +1078,7 @@ function loadGoogleMap(key){
       animate();
       badge.hidden = !top;
       if (top){
+        badge.classList.toggle('tall', !!whenLook(timeOf(top.p)).tone);
         const px = overlay.getProjection().fromLatLngToDivPixel(new google.maps.LatLng(top.p.lat, top.p.lng));
         Object.assign(badge.style, {left:px.x+'px', top:px.y+'px'});
       }
@@ -1071,6 +1136,7 @@ function loadGoogleMap(key){
     applyLook();
     if (pendingFly){ flyTo(...pendingFly); pendingFly = null; }
     map.addListener('dragstart', closeSheet);
+    map.addListener('dragstart', () => { if (typeof ALERTS !== 'undefined' && ALERTS.picking) ALERTS.picking.dragged = true; });
     const me = Object.assign(document.createElement('div'), {className:'me'});
     let here = null;
     const placeMe = () => {
@@ -1113,8 +1179,8 @@ function render(h, d = dayAgo){
   refresh();
 }
 $('#time').addEventListener('input', e => render(+e.target.value));
-// any day up to a year back, never the future
-$('#day').max = isoDay(new Date()); $('#day').min = isoDay(dayDate(365));
+// a year back, and as far ahead as footage can be asked for
+$('#day').max = isoDay(dayDate(-AHEAD_DAYS)); $('#day').min = isoDay(dayDate(365));
 $('#day').addEventListener('change', e => { if (e.target.value) render(hour, daysAgoOf(e.target.value)); });
 // Back to live jumps to the right-hand end of the slider
 $('#liveBtn').addEventListener('click', () => { render(23, 0); $('#time').focus({preventScroll:true}); });
@@ -1144,10 +1210,10 @@ var lastRoute = null;
 function show(){
   const h = location.hash.slice(1);
   let seen = agreed; try { seen = seen || sessionStorage.getItem('snitchTerms') === TERMS_VERSION; } catch (e) {}
-  const SUBS = ['saved','mine','buys','alerts','settings','results','activity','rules','privacy','terms','signin','inbox','thread','compose','blocked','report','moderate','notices','live','golive','watch','data','storage','invite','feedback','pilot','stop'];
+  const SUBS = ['saved','mine','buys','alerts','settings','results','activity','rules','privacy','terms','signin','inbox','thread','compose','blocked','report','moderate','notices','live','golive','watch','data','storage','invite','feedback','pilot','stop','setup'];
   const id = SUBS.includes(h) ? 'sub' : ['landing','welcome','explore','submit','find','account','wallet'].includes(h) ? h : 'landing';
   // nobody sees the map before accepting the rules, including from a shared or bookmarked link
-  if (!seen && !['landing', 'welcome'].includes(id) && !['rules', 'privacy', 'terms', 'storage', 'stop'].includes(h)){
+  if (!seen && !['landing', 'welcome'].includes(id) && !['rules', 'privacy', 'terms', 'storage', 'stop', 'setup'].includes(h)){
     next = h; location.replace('#welcome'); return;
   }
   if (id === 'explore') findMeOnce();
@@ -1180,7 +1246,8 @@ const leaveLanding = to => {
   let ok = agreed; try { ok = ok || sessionStorage.getItem('snitchTerms') === TERMS_VERSION; } catch (e) {}
   next = to; location.hash = ok ? to : 'welcome';
 };
-$('#signUp').addEventListener('click', () => leaveLanding('signin'));
+// someone new sets their alert area first, and gives their email as part of that
+$('#signUp').addEventListener('click', () => leaveLanding(typeof wantsSetup === 'function' && wantsSetup() ? 'explore' : 'signin'));
 $('#asGuest').addEventListener('click', () => { const to = startAt; startAt = 'explore'; leaveLanding(to); });
 BACKEND.ready.then(paintLanding).catch(() => {});
 $('#accept').addEventListener('change', () => {

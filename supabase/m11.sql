@@ -266,10 +266,10 @@ begin
        and (select count(*) from public.outbound o where o.user_id = r.user_id and o.channel = 'email' and o.kind = 'alert' and o.at > now() - interval '1 day') < 10 then
       subject := 'SNITCH: ' || lower(what) || ' request near ' || r.label;
       plain := 'Someone is asking for footage.' || E'\n\n' || what || ', about ' || near_text || ' from "' || r.label || '".' || E'\n'
-        || 'It happened: ' || happened || E'\n\nSee it: ' || link || E'\n\nStop these emails: ' || stop_link;
+        || 'When: ' || happened || E'\n\nSee it: ' || link || E'\n\nStop these emails: ' || stop_link;
       by_email := private.send('email', 'alert', r.user_id, (select u.email from auth.users u where u.id = r.user_id), subject, plain,
         '<p>Someone is asking for footage.</p><p><b>' || what || '</b>, about ' || near_text || ' from "' || private.html_escape(r.label)
-        || '".<br>It happened: ' || happened || '</p><p><a href="' || link || '">See the request</a></p><p style="font-size:12px"><a href="'
+        || '".<br>When: ' || happened || '</p><p><a href="' || link || '">See the request</a></p><p style="font-size:12px"><a href="'
         || stop_link || '">Stop these emails</a></p>');
     end if;
     if (select sms and phone is not null from public.alert_prefs where user_id = r.user_id)
@@ -580,6 +580,30 @@ do $$ begin
   perform cron.schedule('snitch-purge', '17 3 * * *', 'select private.purge_m11()');
 exception when others then raise notice 'pg_cron not available: old data is removed when the app is used';
 end $$;
+
+-- ---------- requests for things that have not happened yet ----------
+-- Replaces the check from m10.sql (so run this file again if m10.sql is ever re-run). "I want footage" and free posts
+-- can be up to 90 days ahead; footage someone already has cannot. A future post stays up until a week after its date.
+create or replace function public.sane_post_time() returns trigger language plpgsql as $$
+begin
+  if new.happened_at < now() - interval '5 years'
+     or new.happened_at > now() + (case when new.kind = 'sale' then interval '1 day' else interval '91 days' end) then
+    raise exception 'post_time';
+  end if;
+  if new.happened_at > now() + interval '1 day' and new.category in ('bike_theft', 'hit_and_run', 'car_damage') then
+    raise exception 'future_crime';
+  end if;
+  new.expires_at := greatest(new.expires_at, new.happened_at + interval '7 days');
+  return new;
+end $$;
+
+-- so the setup screens can say truthfully whether emails and texts will arrive, before anyone has signed in
+create or replace function public.alert_channels() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('email', private.channel_ready('email'), 'sms', private.channel_ready('sms'))
+$$;
+revoke execute on function public.alert_channels() from public;
+grant execute on function public.alert_channels() to anon, authenticated;
 
 -- ---------- who may call what ----------
 do $$

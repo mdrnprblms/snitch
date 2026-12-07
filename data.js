@@ -11,7 +11,7 @@ function dataRender(kind, body){
   };
   // everything SNITCH keeps in this browser: settings, sign-in and the offline copy of the app
   const clearDevice = async () => {
-    try { Object.keys(localStorage).filter(k => ['snitchState', 'snitchPost', 'snitchInvite'].includes(k) || k.startsWith('sb-')).forEach(k => localStorage.removeItem(k)); sessionStorage.removeItem('snitchTerms'); } catch (e) {}
+    try { Object.keys(localStorage).filter(k => ['snitchState', 'snitchPost', 'snitchInvite', 'snitchArea'].includes(k) || k.startsWith('sb-')).forEach(k => localStorage.removeItem(k)); sessionStorage.removeItem('snitchTerms'); } catch (e) {}
     if (window.caches) await caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('snitch-')).map(k => caches.delete(k)))).catch(() => {});
   };
   const restart = () => { location.hash = 'landing'; location.reload(); };
