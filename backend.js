@@ -9,10 +9,14 @@ const BACKEND = (() => {
       mode:'local', ready:Promise.resolve(), user:() => null, onAuth:() => {},
       signIn:notReady('Signing in'), signOut:() => Promise.resolve(),
       listPosts:() => Promise.resolve([]), createPost:notReady('Posting'), updatePost:notReady('Editing'), deletePost:notReady('Deleting'),
-      report:notReady('Reporting'), block:notReady('Blocking')
+      report:notReady('Reporting'), block:notReady('Blocking'), unblock:notReady('Blocking'), mute:notReady('Muting'), unmute:notReady('Muting'),
+      loadInbox:() => Promise.resolve({replies:[], messages:[], mutes:[], blocks:[]}), sendReply:notReady('Replying'), setReply:notReady('Replying'), sendMessage:notReady('Messaging')
     };
   }
   let client = null, current = null; const listeners = [];
+  // crime reference numbers are deliberately not readable, so columns are always named
+  const POST = 'id,kind,category,title,price_pence,lat,lng,happened_at,expires_at,status,author';
+  const ok = ({ data, error }) => { if (error) throw error; return data; };
   const ready = new Promise((resolve, reject) => {
     const s = document.createElement('script');
     s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
@@ -34,13 +38,30 @@ const BACKEND = (() => {
     signOut: async () => { await ready; await client.auth.signOut(); },
     listPosts: async () => {
       await ready;
-      const { data, error } = await client.from('posts').select('id,kind,category,title,price_pence,lat,lng,happened_at,expires_at,status,author').eq('status', 'open').gt('expires_at', new Date().toISOString());
+      const { data, error } = await client.from('posts').select(POST).eq('status', 'open').gt('expires_at', new Date().toISOString());
       if (error) throw error; return data;
     },
-    createPost: async p => { await need(); const { data, error } = await client.from('posts').insert({ ...p, author:current.id }).select().single(); if (error) throw error; return data; },
-    updatePost: async (id, patch) => { await need(); const { data, error } = await client.from('posts').update(patch).eq('id', id).select().single(); if (error) throw error; return data; },
+    createPost: async p => { await need(); const { data, error } = await client.from('posts').insert({ ...p, author:current.id }).select(POST).single(); if (error) throw error; return data; },
+    updatePost: async (id, patch) => { await need(); const { data, error } = await client.from('posts').update(patch).eq('id', id).select(POST).single(); if (error) throw error; return data; },
     deletePost: async id => { await need(); const { error } = await client.from('posts').delete().eq('id', id); if (error) throw error; },
     report: async r => { await need(); const { error } = await client.from('reports').insert({ ...r, reporter:current.id }); if (error) throw error; },
-    block: async id => { await need(); const { error } = await client.from('blocks').insert({ blocker:current.id, blocked:id }); if (error) throw error; }
+    block: async id => { await need(); ok(await client.from('blocks').upsert({ blocker:current.id, blocked:id }, { ignoreDuplicates:true })); },
+    unblock: async id => { await need(); ok(await client.from('blocks').delete().eq('blocker', current.id).eq('blocked', id)); },
+    mute: async id => { await need(); ok(await client.from('mutes').upsert({ muter:current.id, muted:id }, { ignoreDuplicates:true })); },
+    unmute: async id => { await need(); ok(await client.from('mutes').delete().eq('muter', current.id).eq('muted', id)); },
+    // everything the inbox shows; the database only returns rows that involve you
+    loadInbox: async () => {
+      await need();
+      const [r, m, mu, bl] = await Promise.all([
+        client.from('replies').select('id,post_id,sender,owner,message,status,created_at,updated_at,posts(title)').order('created_at', { ascending:false }).limit(100),
+        client.from('messages').select('id,reply_id,sender,body,created_at').order('created_at', { ascending:false }).limit(500),
+        client.from('mutes').select('muted'),
+        client.from('blocks').select('blocked')
+      ]);
+      return { replies:ok(r), messages:ok(m).reverse(), mutes:ok(mu).map(x => x.muted), blocks:ok(bl).map(x => x.blocked) };
+    },
+    sendReply: async (post_id, message) => { await need(); ok(await client.from('replies').insert({ post_id, message, sender:current.id })); },
+    setReply: async (id, status) => { await need(); ok(await client.from('replies').update({ status }).eq('id', id).select('id').single()); },
+    sendMessage: async (reply_id, body) => { await need(); ok(await client.from('messages').insert({ reply_id, body, sender:current.id })); }
   };
 })();

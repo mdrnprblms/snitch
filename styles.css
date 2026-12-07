@@ -292,3 +292,14 @@ h1.sm{line-height:1.06;letter-spacing:-.04em}
 /* submit: even space between the cards */
 #submit .pagecard>.card,#submit .pagecard>.place,#submit .pagecard>.banner{margin-top:.75rem}
 #submit #policeNote{margin-top:.5rem}
+
+/* M4: inbox, conversation and the unread dot */
+.head.news::after{content:"";position:absolute;right:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#ff4a24;border:2px solid #14131b}
+.field textarea{width:100%;font:inherit;font-size:1rem;font-weight:500;color:var(--ink);background:none;border:0;resize:vertical;min-height:3rem}
+.msg{max-width:85%;margin:.5rem 0 0;padding:.6rem .85rem;border-radius:16px;background:var(--surface);overflow-wrap:anywhere;white-space:pre-wrap;align-self:flex-start}
+.msg.mine{margin-left:auto;align-self:flex-end;border:1px solid var(--line)}
+.msg small{display:block;margin-top:.25rem;font-size:.6875rem;color:var(--grey)}
+#subBody>.field,#subBody>.cta,#subBody>.row{margin-top:.75rem}
+.row.danger{color:#ff8a70}
+.ghost.block{width:100%;margin-top:8px}
+.ghost.block[hidden]{display:none}

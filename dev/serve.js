@@ -18,6 +18,7 @@ const types = {".css":"text/css", ".js":"text/javascript", ".webp":"image/webp",
 http.createServer((q, r) => {
   const path = decodeURIComponent(q.url.split("?")[0]);
   if (path === "/config.js") return r.end("");
+  if (path === "/backend.js" && /[?&]mock=1/.test(q.headers.referer || "")) { r.setHeader("content-type", "text/javascript"); r.setHeader("cache-control", "no-store"); return r.end(fs.readFileSync(require("path").join(__dirname, "mock-backend.js"))); }
   const name = path === "/" ? "index.html" : path.slice(1);
   const file = require("path").join(dir, name);
   if (!file.startsWith(require("path").join(dir)) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { r.statusCode = 404; return r.end("not found"); }

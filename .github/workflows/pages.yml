@@ -34,7 +34,7 @@ jobs:
             exit 1
           fi
           mkdir _site
-          cp index.html styles.css app.js streets.js policy.js backend.js logo.webp figure.webp _site/
+          cp index.html styles.css app.js streets.js policy.js backend.js inbox.js logo.webp figure.webp _site/
           node -e 'const e=process.env;process.stdout.write("window.SNITCH_MAPS_KEY = " + JSON.stringify(e.GOOGLE_MAPS_KEY.trim()) + ";\nwindow.SNITCH_SUPABASE = " + JSON.stringify({url:e.SUPABASE_URL, anonKey:e.SUPABASE_ANON_KEY}) + ";\n")' > _site/config.js
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

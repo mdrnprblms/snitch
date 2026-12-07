@@ -372,7 +372,8 @@ function openSheet(p){
   const done = store.done.includes(p.id);
   $('#sheetGo').disabled = done;
   if (done) $('#sheetGo').textContent = 'Done: see Activity';
-  if (p.real){ $('#sheetGo').disabled = true; $('#sheetGo').textContent = p.own ? 'Your post' : 'Replies are coming soon'; }
+  $('#sheetBlock').hidden = !(p.real && !p.own);
+  if (p.real && typeof inboxSheet === 'function') inboxSheet(p);
   $('#sheetSave').textContent = store.saved.includes(p.id) ? 'Saved' : 'Save';
   $('#sheetSave').setAttribute('aria-pressed', store.saved.includes(p.id));
   closeTimer(); closeCities();
@@ -394,6 +395,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 $('#sheetGo').addEventListener('click', () => {
   const spot = openSpot;
   if (!spot) return;
+  if (spot.real) return inboxGo(spot);
   const title = spot.story[0];
   if (spot.meet){
     store.done.push(spot.id); logAct('Replied with a selfie: ' + title, 0);
@@ -483,6 +485,7 @@ function spotRow(p, note, hr, day){
 }
 function renderSub(kind){
   const body = $('#subBody'); body.replaceChildren();
+  if (typeof inboxRender === 'function' && inboxRender(kind, body)) return;
   const titles = {saved:'Saved', mine:'My snitches', buys:'Purchases', alerts:'Notifications', settings:'Settings', results:'Results', activity:'Activity'};
   if (POLICY[kind]) titles[kind] = POLICY[kind].title;
   titles.signin = BACKEND.user() ? 'Your account' : 'Sign in';
@@ -595,7 +598,7 @@ function renderSubmit(){
 // real posts from the database (only when signed in): one spot per post, ids kept above the demo ids
 const realSpot = r => {
   const me = BACKEND.user(), own = !!me && r.author === me.id;
-  return {id:1000000 + parseInt(r.id.slice(0, 7), 16), uid:r.id, lat:r.lat, lng:r.lng, bubble:true, real:true, own, size:.6, chance:1, curve:NIGHT, rolls:Array(24).fill(0),
+  return {id:1000000 + parseInt(r.id.slice(0, 7), 16), uid:r.id, author:r.author, lat:r.lat, lng:r.lng, bubble:true, real:true, own, size:.6, chance:1, curve:NIGHT, rolls:Array(24).fill(0),
     sale:r.kind !== 'ask', free:r.kind === 'free', gift:r.kind === 'free', price:Math.round(r.price_pence / 100), at:new Date(r.happened_at), exp:new Date(r.expires_at),
     story:[r.title, CATS[r.category] + (own ? ' · Your post' : '')]};
 };
@@ -985,7 +988,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closeTimer(); });
 function show(){
   const h = location.hash.slice(1);
   let seen = false; try { seen = !!sessionStorage.getItem('snitchSeen'); } catch (e) {}
-  const SUBS = ['saved','mine','buys','alerts','settings','results','activity','rules','privacy','terms','signin'];
+  const SUBS = ['saved','mine','buys','alerts','settings','results','activity','rules','privacy','terms','signin','inbox','thread','compose','blocked'];
   const id = SUBS.includes(h) ? 'sub' : ['welcome','explore','submit','find','account','wallet'].includes(h) ? h : seen ? 'explore' : 'welcome';
   // the landing page is a cover over the map, so the map still loads behind it
   $$('.screen').forEach(s => s.classList.toggle('on', s.id === id || (s.id === 'explore' && id === 'welcome')));

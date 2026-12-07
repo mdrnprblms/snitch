@@ -57,9 +57,10 @@ Standing gate for every review: Apple HIG basics (44px targets, 11px minimum tex
 
 ## M4 Replies and matching
 
-- [ ] Reply to a post, requester accepts or declines
-- [ ] In-app inbox; web push notifications
-- [ ] Block and mute
+- [~] Reply to a post, accept or decline, chat once accepted: built (inbox.js, supabase/m4.sql); needs m4.sql run and a live test
+- [~] In-app inbox with unread dot, checked every 20 seconds while the app is open: built, needs live test
+- [ ] Web push notifications (when the app is closed): needs an Edge Function in Supabase and, on iPhone, the installed app from M9. Owner decision
+- [~] Block (both directions) and mute: built, needs live test
 - Review gate: no way to message someone you have blocked; no contact details leak before acceptance
 
 ## M5 Private peer-to-peer footage transfer
