@@ -165,6 +165,9 @@ function alertsRender(kind, body){
       body.append(act('Remove my number', 'row', () => BACKEND.removePhone().then(loadAlerts).catch(e => toast(alertError(e)))));
     } else if (!d.sms_ready){
       note('Text messages are not switched on yet.');
+    } else if (!d.can_text){
+      note('Text alerts are for invited members for now.');
+      body.append(act('Enter an invite code', 'row', () => location.hash = 'invite'));
     } else {
       const [f, i] = field('Your UK mobile number, for texts', 20);
       i.type = 'tel'; i.autocomplete = 'tel'; i.inputMode = 'tel';
@@ -209,10 +212,12 @@ function alertsRender(kind, body){
 function pendingRequest(){
   try { const p = JSON.parse(localStorage.getItem('snitchPost')); return p && Date.now() - p.at < 36e5 ? p.id : null; } catch (e) { return null; }
 }
+let askedToSignIn = false;
 function openPending(){
   const id = pendingRequest();
   if (!id || location.hash !== '#explore') return;
-  if (!BACKEND.user()){ toast('Sign in to see that request'); location.hash = 'signin'; return; }
+  // ask once; after that a guest can still look at the map, and the link opens when they do sign in
+  if (!BACKEND.user()){ if (!askedToSignIn){ askedToSignIn = true; toast('Sign in to see that request'); location.hash = 'signin'; } return; }
   try { localStorage.removeItem('snitchPost'); } catch (e) {}
   openRequest(id).catch(e => toast(alertError(e)));
 }

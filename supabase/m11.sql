@@ -18,6 +18,7 @@ create table if not exists public.app_settings (
   email_daily_cap integer not null default 280,   -- Brevo's free allowance is about 300 a day
   sms_daily_cap integer not null default 50       -- texts cost money: this is the most that can be sent in a day
 );
+alter table public.app_settings add column if not exists code_daily_cap integer not null default 20;   -- of which confirmation codes
 insert into public.app_settings (only_row) values (true) on conflict do nothing;
 alter table public.app_settings enable row level security;
 revoke all on public.app_settings from anon, authenticated;
@@ -241,16 +242,18 @@ begin
          and private.metres(x.lat, x.lng, p.lat, p.lng) <= x.radius_m
          and not exists (select 1 from public.blocks b where (b.blocker = x.user_id and b.blocked = p.author) or (b.blocker = p.author and b.blocked = x.user_id))
        order by x.user_id, private.metres(x.lat, x.lng, p.lat, p.lng)
-    ) near_by order by distance limit 500
+    ) near_by order by distance limit 200
   loop
-    -- no more than 20 alerts a day, and no more than 3 caused by the same person
-    continue when (select count(*) from public.alerts al where al.user_id = r.user_id and al.created_at > now() - interval '1 day') >= 20;
-    continue when (select count(*) from public.alerts al join public.posts o on o.id = al.post_id
-                    where al.user_id = r.user_id and o.author = p.author and al.created_at > now() - interval '1 day') >= 3;
+    -- no more than 20 alerts a day, and no more than 3 caused by the same person. Counted where deleting a post or
+    -- an account does not clear it: rows belong to the poster and follow them if they sign up again (m10.sql)
+    perform pg_advisory_xact_lock(hashtext('alerted ' || r.user_id::text));
+    continue when (select count(*) from public.rate_events e where e.kind = 'alerted:' || r.user_id and e.at > now() - interval '1 day') >= 20;
+    continue when (select count(*) from public.rate_events e where e.user_id = p.author and e.kind = 'alerted:' || r.user_id and e.at > now() - interval '1 day') >= 3;
     a := null;
     insert into public.alerts (user_id, post_id, label, distance_m) values (r.user_id, p.id, r.label, r.distance)
       on conflict do nothing returning id into a;
     continue when a is null;
+    insert into public.rate_events (user_id, kind) values (p.author, 'alerted:' || r.user_id);
     insert into public.alert_prefs (user_id) values (r.user_id) on conflict do nothing;
     near_text := case when r.distance < 1000 then greatest(100, round(r.distance / 100.0) * 100)::int || ' m'
                       else round(r.distance / 1609.34, 1) || ' miles' end;
@@ -283,7 +286,7 @@ language plpgsql security definer set search_path = public as $$
 begin
   perform private.send_alerts(new.id);
   return null;
-exception when others then
+exception when query_canceled or others then
   raise warning 'alerts failed: %', sqlerrm;   -- a problem with alerts must never stop someone posting
   return null;
 end $$;
@@ -295,7 +298,7 @@ language plpgsql security definer set search_path = public as $$
 declare me uuid := auth.uid(); pr public.alert_prefs;
 begin
   if me is null then raise exception 'not_allowed'; end if;
-  delete from public.alerts where user_id = me and created_at < now() - interval '30 days';
+  perform private.purge_m11();
   select * into pr from public.alert_prefs where user_id = me;
   return jsonb_build_object(
     'areas', coalesce((select jsonb_agg(jsonb_build_object('id', id, 'label', label, 'lat', lat, 'lng', lng, 'radius_m', radius_m) order by created_at)
@@ -304,6 +307,7 @@ begin
     'phone', case when pr.phone is not null then '•••• ' || right(pr.phone, 3) end,
     'pending', pr.pending_phone is not null and pr.code_expires > now(),
     'email_ready', private.channel_ready('email'), 'sms_ready', private.channel_ready('sms'),
+    'can_text', exists (select 1 from public.profiles where id = me and (invited or is_moderator)),
     'recent', coalesce((select jsonb_agg(x order by x.created_at desc) from (
         select a.id, a.post_id, a.label, a.distance_m, a.seen, a.created_at, p.category, p.title, p.lat, p.lng, p.happened_at
           from public.alerts a join public.posts p on p.id = a.post_id
@@ -360,12 +364,17 @@ language plpgsql security definer set search_path = public as $$
 declare me uuid := auth.uid(); num text := regexp_replace(coalesce(phone, ''), '[^0-9+]', '', 'g'); code text; h text;
 begin
   if me is null or not public.is_active_user() then raise exception 'not_allowed'; end if;
-  if not private.is_in(me) then raise exception 'invite_needed'; end if;
+  -- texts are for invited members even when the pilot is open, so throwaway accounts cannot spend them
+  if not exists (select 1 from public.profiles where id = me and (invited or is_moderator)) then raise exception 'invite_needed'; end if;
   if num ~ '^07' then num := '+44' || substr(num, 2); elsif num ~ '^447' then num := '+' || num; end if;
   if num !~ '^\+447[1-57-9][0-9]{8}$' then raise exception 'phone_number'; end if;
   if not private.channel_ready('sms') then raise exception 'sms_off'; end if;
   perform pg_advisory_xact_lock(hashtext(me::text || 'code'));
   h := encode(sha256(convert_to(num, 'UTF8')), 'hex');
+  perform pg_advisory_xact_lock(hashtext('code ' || h));   -- one at a time for each number, whoever asks
+  perform pg_advisory_xact_lock(hashtext('all codes'));
+  if (select count(*) from public.outbound o where o.kind = 'code' and o.at > now() - interval '1 day')
+     >= (select code_daily_cap from public.app_settings) then raise exception 'sms_failed'; end if;
   if (select count(*) from public.rate_events e where e.user_id = me and e.kind = 'code' and e.at > now() - interval '1 day') >= 3
      or (select count(*) from public.outbound o where o.channel = 'sms' and o.kind = 'code' and o.target = h and o.at > now() - interval '1 day') >= 3 then
     raise exception 'rate_limited';
@@ -413,7 +422,7 @@ create or replace function public.my_alert_data() returns jsonb
 language sql stable security definer set search_path = public as $$
   select jsonb_build_object(
     'areas', coalesce((select jsonb_agg(jsonb_build_object('name', label, 'lat', lat, 'lng', lng, 'radius_m', radius_m, 'created_at', created_at)) from public.alert_areas where user_id = auth.uid()), '[]'::jsonb),
-    'settings', (select jsonb_build_object('email', email, 'texts', sms, 'phone', phone) from public.alert_prefs where user_id = auth.uid()),
+    'settings', (select jsonb_build_object('email', email, 'texts', sms, 'phone', phone, 'unconfirmed_phone', pending_phone) from public.alert_prefs where user_id = auth.uid()),
     'alerts', coalesce((select jsonb_agg(jsonb_build_object('post_id', post_id, 'area', label, 'emailed', emailed, 'texted', texted, 'at', created_at)) from public.alerts where user_id = auth.uid()), '[]'::jsonb),
     'feedback', coalesce((select jsonb_agg(jsonb_build_object('body', body, 'at', created_at)) from public.feedback where user_id = auth.uid()), '[]'::jsonb),
     'invited', (select invited from public.profiles where id = auth.uid()))
@@ -456,7 +465,7 @@ language plpgsql security definer set search_path = public as $$
 declare s public.app_settings;
 begin
   if not public.is_moderator() then raise exception 'not_moderator'; end if;
-  delete from public.post_stats where created_at < now() - interval '24 months';
+  perform private.purge_m11();
   select * into s from public.app_settings;
   return jsonb_build_object(
     'invite_required', s.invite_required, 'area_name', s.pilot_name, 'lat', s.pilot_lat, 'lng', s.pilot_lng, 'radius_m', s.pilot_radius_m,
@@ -529,7 +538,7 @@ create or replace function public.mod_feedback() returns jsonb
 language plpgsql security definer set search_path = public as $$
 begin
   if not public.is_moderator() then raise exception 'not_moderator'; end if;
-  delete from public.feedback where created_at < now() - interval '12 months';
+  perform private.purge_m11();
   return coalesce((select jsonb_agg(x order by x.created_at) from (
       select f.id, f.body, f.created_at, left(f.user_id::text, 4) as member, u.email as reply_to
         from public.feedback f left join auth.users u on u.id = f.user_id where not f.done order by f.created_at limit 50) x), '[]'::jsonb);
@@ -540,6 +549,31 @@ language plpgsql security definer set search_path = public as $$
 begin
   if not public.is_moderator() then raise exception 'not_moderator'; end if;
   update public.feedback set done = true where id = item;
+end $$;
+
+-- ---------- old data ----------
+-- what the privacy notice promises. Runs when anyone posts or opens the screens that hold it, and daily if pg_cron is on
+create or replace function private.purge_m11() returns void
+language sql security definer set search_path = public as $$
+  delete from public.alerts where created_at < now() - interval '30 days';
+  delete from public.feedback where created_at < now() - interval '12 months';
+  delete from public.post_stats where created_at < now() - interval '24 months';
+  delete from public.outbound where at < now() - interval '2 days';
+  update public.alert_prefs set pending_phone = null, code_hash = null, code_expires = null where code_expires < now();
+$$;
+revoke execute on function private.purge_m11() from public, anon, authenticated;
+create or replace function public.purge_alerts() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  perform private.purge_m11();
+  return null;
+end $$;
+drop trigger if exists posts_purge_alerts on public.posts;
+create trigger posts_purge_alerts after insert on public.posts for each statement execute function public.purge_alerts();
+do $$ begin
+  create extension if not exists pg_cron;
+  perform cron.schedule('snitch-purge', '17 3 * * *', 'select private.purge_m11()');
+exception when others then raise notice 'pg_cron not available: old data is removed when the app is used';
 end $$;
 
 -- ---------- who may call what ----------

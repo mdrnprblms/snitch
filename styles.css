@@ -116,6 +116,7 @@ h1{font-size:2.75rem;line-height:1.02;letter-spacing:-.12rem;margin-bottom:.75re
 .cta{width:100%;min-height:3.75rem;border-radius:2rem;background:var(--pink);color:var(--on-pink);display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;font-size:1.0625rem;font-weight:600}
 .row,.who{display:flex;align-items:center;justify-content:space-between;width:100%;padding:.9rem 1rem;border:1px solid var(--line);border-radius:16px;font-size:.9375rem;font-weight:600;text-align:left}
 .who{justify-content:flex-start;gap:.9rem;background:var(--blush)}
+.row[hidden]{display:none}
 .row small,.who small{display:block;font-size:.8125rem;font-weight:400;color:var(--grey);margin-top:.2rem}
 .balance{font-size:2.4rem;font-weight:700;line-height:1.2}
 

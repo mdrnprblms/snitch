@@ -460,11 +460,17 @@ try {
   await as(P, wanted(P)); await as(P, wanted(P));
   check('one person can cause three alerts a day, no more', (await one(W, 'public.my_alerts()')).recent.length === 3);
 
+  await as(P, 'delete from public.posts');   // the row rules limit this to your own
+  await as(P, wanted(P));
+  check('deleting posts does not reset that limit', (await one(W, 'public.my_alerts()')).recent.length === 0);
+
   const token = (await sys(`select stop_token from public.alert_prefs where user_id = '${W}'`))[0].stop_token;
   await allowed('the stop link works signed out', null, `select public.stop_alerts('${token}')`);
   check('and turns email off', (await one(W, 'public.my_alerts()')).email === false);
 
   // ---------- texts ----------
+  await refused('texts are only for invited members', K, "select public.request_phone_code('07700 900300')", 'invite_needed');
+  await db.exec(`reset role; update public.profiles set invited = true where id in ('${W}', '${X}')`);
   await refused('no code while texts are not set up', W, "select public.request_phone_code('07700 900123')", 'sms_off');
   await db.exec("reset role; insert into vault.decrypted_secrets values ('sms_sender', 'SNITCH'); delete from net.sent");
   for (const bad of ['07012 345678', '+1 202 555 0100', '020 7946 0000', '0770090012'])
@@ -490,6 +496,15 @@ try {
   await db.exec('reset role; update public.app_settings set sms_daily_cap = 0');
   await refused('the daily spending limit stops texts', X, "select public.request_phone_code('07700 900200')", 'sms_failed');
   await db.exec('reset role; update public.app_settings set sms_daily_cap = 50');
+  await db.exec('reset role; update public.app_settings set code_daily_cap = 0');
+  await refused('confirmation texts have their own daily limit', X, "select public.request_phone_code('07700 900201')", 'sms_failed');
+  await db.exec(`reset role; update public.app_settings set code_daily_cap = 20;
+    update public.alert_prefs set pending_phone = '+447700900999', code_expires = now() - interval '1 minute' where user_id = '${W}';
+    update public.alerts set created_at = now() - interval '31 days'`);
+  await as(MD, wanted(MD, 51.52, -0.3));
+  check('old alerts and unconfirmed numbers are removed without anyone opening them', (await sys(`select (select count(*) from public.alerts where created_at < now() - interval '30 days')
+    + (select count(*) from public.alert_prefs where pending_phone = '+447700900999') as n`))[0].n == 0);
+  await refused('members cannot run the clean-up', W, 'select private.purge_m11()', 'permission denied');
   check('your data download has your areas', (await one(W, 'public.my_alert_data()')).areas.length === 3);
   await allowed('deleting the account', X, "select public.delete_my_account('DELETE')");
   check('removes the areas and settings', (await sys(`select (select count(*) from public.alert_areas where user_id = '${X}') + (select count(*) from public.alert_prefs where user_id = '${X}') as n`))[0].n == 0);

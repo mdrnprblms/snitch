@@ -126,7 +126,7 @@ function pilotRender(kind, body){
   PILOT.feedback.forEach(m => {
     const card = mk('article', 'case');
     card.append(mk('p', 's', (m.member ? 'Member ' + m.member.toUpperCase() : 'Deleted account') + ' · ' + fmtStamp(new Date(m.created_at))), mk('div', 'msg', m.body));
-    if (m.reply_to){ const a = mk('a', 'row', 'Reply by email'); a.href = 'mailto:' + m.reply_to + '?subject=' + encodeURIComponent('Your message to SNITCH'); card.append(a); }
+    if (m.reply_to){ const a = mk('a', 'row', 'Reply by email'); a.href = 'mailto:' + encodeURIComponent(m.reply_to).replace('%40', '@') + '?subject=' + encodeURIComponent('Your message to SNITCH'); card.append(a); }
     card.append(act('Done', 'row', () => done(BACKEND.modFeedbackDone(m.id), 'Marked as done')));
     body.append(card);
   });

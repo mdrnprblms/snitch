@@ -29,7 +29,7 @@ const BACKEND = (() => {
       const far = (p, r) => 111320 * Math.hypot(p.lat - r.lat, (p.lng - r.lng) * .62);
       const recent = d.posts.filter(p => p.kind === 'ask' && p.status === 'open' && p.author !== me()).map(p => { const r = a.areas.find(v => far(p, v) <= v.radius_m);
         return r && {id:p.id, post_id:p.id, label:r.label, distance_m:Math.round(far(p, r)), seen:a.seen.includes(p.id), category:p.category, title:p.title, lat:p.lat, lng:p.lng, happened_at:p.happened_at}; }).filter(Boolean);
-      return {...a, recent, email_ready:true, sms_ready:true};
+      return {...a, recent, email_ready:true, sms_ready:true, can_text:true};
     }),
     alertsSeen:() => run(d => { d.alert[me()].seen = d.posts.map(p => p.id); }),
     saveArea:(i, label, lat, lng, radius_m) => run(d => { const a = d.alert[me()], row = {id:i || id(), label, lat, lng, radius_m}; a.areas = i ? a.areas.map(r => r.id === i ? row : r) : [...a.areas, row]; return row.id; }),

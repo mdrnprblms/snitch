@@ -29,7 +29,8 @@ Texts need credit bought in Brevo (a few pence each; check the UK price there). 
 
     select vault.create_secret('SNITCH', 'sms_sender');
 
-At most 50 texts are sent in a day, including confirmation codes, and 5 alert texts to one person.
+At most 50 texts are sent in a day, of which no more than 20 are confirmation codes, and 5 alert texts go to one
+person. Only members who used an invite code (and moderators) can add a number.
 To change the daily limit:
 
     update public.app_settings set sms_daily_cap = 20;
