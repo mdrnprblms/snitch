@@ -1,6 +1,6 @@
 // M4: replying to posts, the inbox, accept or decline, chat once accepted, block and mute.
 // Everything people type is shown with textContent (through mk), never as HTML.
-const INBOX = {replies:[], messages:[], mutes:[], blocks:[], loaded:false, ready:true, thread:null, composeFor:null};
+const INBOX = {replies:[], messages:[], mutes:[], blocks:[], offers:[], loaded:false, ready:true, thread:null, composeFor:null};
 const INBOX_ROUTES = ['inbox', 'thread', 'compose', 'blocked'];
 const CONTACTS = /(@|https?:\/\/|www\.|\d([ ().-]*\d){8,})/i;   // same rule as the database
 store.seen = store.seen || {};
@@ -18,6 +18,7 @@ const newsAt = r => {
   if (r.owner === myId()) t = Date.parse(r.created_at);
   else if (r.status !== 'pending' && r.status !== 'withdrawn') t = Date.parse(r.updated_at);
   chatOf(r).forEach(m => { if (m.sender !== myId()) t = Math.max(t, Date.parse(m.created_at)); });
+  (INBOX.offers || []).forEach(o => { if (o.reply_id === r.id && o.sender !== myId()) t = Math.max(t, Date.parse(o.created_at)); });
   return t;
 };
 const unread = r => !INBOX.mutes.includes(otherOf(r)) && newsAt(r) > (store.seen[r.id] || 0);
@@ -45,7 +46,7 @@ async function refreshInbox(announce){
   inboxBusy = true;
   try {
     const before = unreadCount(), data = await BACKEND.loadInbox();
-    const changed = JSON.stringify(data) !== JSON.stringify({replies:INBOX.replies, messages:INBOX.messages, mutes:INBOX.mutes, blocks:INBOX.blocks});
+    const changed = JSON.stringify(data) !== JSON.stringify({replies:INBOX.replies, messages:INBOX.messages, mutes:INBOX.mutes, blocks:INBOX.blocks, offers:INBOX.offers});
     Object.assign(INBOX, data, {loaded:true, ready:true});
     paintNews();
     if (announce && unreadCount() > before) toast('Something new in your inbox');
@@ -77,6 +78,7 @@ function threadRow(r){
 function blockPerson(id, after){
   if (!confirm('Block ' + who(id) + '? You will not see each other’s posts or messages.')) return;
   BACKEND.block(id).then(() => {
+    INBOX.replies.forEach(r => { if (otherOf(r) === id) FOOTAGE.drop(r.id); });
     SPOTS.forEach(p => { if (p.real && p.author === id) p.gone = true; });
     refresh(); redraw(); toast('Blocked'); return refreshInbox();
   }).then(after).catch(e => toast(inboxError(e)));
@@ -139,7 +141,9 @@ function inboxRender(kind, body){
   const change = (status, done) => BACKEND.setReply(r.id, status).then(() => refreshInbox()).then(() => { toast(done); renderSub('thread'); }).catch(e => toast(inboxError(e)));
   if (r.status === 'pending' && iOwn) body.append(act('ACCEPT', 'cta', () => change('accepted', 'Accepted')), act('Decline', 'row', () => change('declined', 'Declined')));
   if (r.status === 'pending' && !iOwn) body.append(act('Withdraw my reply', 'row', () => change('withdrawn', 'Withdrawn')));
+  if (r.status !== 'accepted') FOOTAGE.drop(r.id);
   if (r.status === 'accepted'){
+    body.append(FOOTAGE.panel(r));
     const [f, i] = field('Message', 500, 2);
     body.append(f, act('SEND', 'cta', () => {
       const text = i.value.trim(); if (!text) return;
@@ -171,6 +175,7 @@ BACKEND.ready.then(() => {
   if (!myId()) return;
   refreshInbox();
   setInterval(() => { if (!document.hidden) refreshInbox(true); }, 20000);
+  setInterval(() => { if (!document.hidden && location.hash === '#thread') refreshInbox(true); }, 4000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshInbox(true); });
 }).catch(() => {});
 if (INBOX_ROUTES.includes(location.hash.slice(1))) show();

@@ -10,7 +10,8 @@ const BACKEND = (() => {
       signIn:notReady('Signing in'), signOut:() => Promise.resolve(),
       listPosts:() => Promise.resolve([]), createPost:notReady('Posting'), updatePost:notReady('Editing'), deletePost:notReady('Deleting'),
       report:notReady('Reporting'), block:notReady('Blocking'), unblock:notReady('Blocking'), mute:notReady('Muting'), unmute:notReady('Muting'),
-      loadInbox:() => Promise.resolve({replies:[], messages:[], mutes:[], blocks:[]}), sendReply:notReady('Replying'), setReply:notReady('Replying'), sendMessage:notReady('Messaging')
+      loadInbox:() => Promise.resolve({replies:[], messages:[], mutes:[], blocks:[]}), sendReply:notReady('Replying'), setReply:notReady('Replying'), sendMessage:notReady('Messaging'),
+      createOffer:notReady('Sending footage'), setOffer:notReady('Sending footage'), offerOpen:notReady('Sending footage'), signal:notReady('Sending footage')
     };
   }
   let client = null, current = null; const listeners = [];
@@ -52,16 +53,32 @@ const BACKEND = (() => {
     // everything the inbox shows; the database only returns rows that involve you
     loadInbox: async () => {
       await need();
-      const [r, m, mu, bl] = await Promise.all([
-        client.from('replies').select('id,post_id,sender,owner,message,status,created_at,updated_at,posts(title)').order('created_at', { ascending:false }).limit(100),
+      const [r, m, mu, bl, of] = await Promise.all([
+        client.from('replies').select('id,post_id,sender,owner,message,status,created_at,updated_at,posts(title,kind,category)').order('created_at', { ascending:false }).limit(100),
         client.from('messages').select('id,reply_id,sender,body,created_at').order('created_at', { ascending:false }).limit(500),
         client.from('mutes').select('muted'),
-        client.from('blocks').select('blocked')
+        client.from('blocks').select('blocked'),
+        client.from('footage_offers').select('id,reply_id,sender,media,bytes,shows_crime,status,created_at,expires_at').order('created_at', { ascending:false }).limit(50)
       ]);
-      return { replies:ok(r), messages:ok(m).reverse(), mutes:ok(mu).map(x => x.muted), blocks:ok(bl).map(x => x.blocked) };
+      return { replies:ok(r), messages:ok(m).reverse(), mutes:ok(mu).map(x => x.muted), blocks:ok(bl).map(x => x.blocked), offers:of.error ? [] : of.data };
     },
     sendReply: async (post_id, message) => { await need(); ok(await client.from('replies').insert({ post_id, message, sender:current.id })); },
     setReply: async (id, status) => { await need(); ok(await client.from('replies').update({ status }).eq('id', id).select('id').single()); },
-    sendMessage: async (reply_id, body) => { await need(); ok(await client.from('messages').insert({ reply_id, body, sender:current.id })); }
+    sendMessage: async (reply_id, body) => { await need(); ok(await client.from('messages').insert({ reply_id, body, sender:current.id })); },
+    createOffer: async o => { await need(); return ok(await client.from('footage_offers').insert({ ...o, sender:current.id }).select('id,expires_at').single()); },
+    setOffer: async (id, status) => { await need(); ok(await client.from('footage_offers').update({ status }).eq('id', id)); },
+    offerOpen: async id => { await need(); return ok(await client.from('footage_offers').select('id').eq('id', id).eq('status', 'open').gt('expires_at', new Date().toISOString())).length > 0; },
+    // the connection handshake for footage: a live channel that stores nothing. Its name is the offer's random id,
+    // which the database only shows to the two people in the conversation
+    signal: async (topic, onMessage) => {
+      await need();
+      const channel = client.channel(topic);
+      channel.on('broadcast', { event:'rtc' }, ({ payload }) => onMessage(payload));
+      await new Promise((resolve, reject) => channel.subscribe(s => {
+        if (s === 'SUBSCRIBED') resolve();
+        else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') reject(new Error('Could not reach the connection service'));
+      }));
+      return { send:payload => channel.send({ type:'broadcast', event:'rtc', payload }), close:() => client.removeChannel(channel) };
+    }
   };
 })();

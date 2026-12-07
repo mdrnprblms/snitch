@@ -1,0 +1,83 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>SNITCH database rules test</title>
+<!-- DEV ONLY (never deployed). Run `node dev/serve.js`, then open http://127.0.0.1:8766/dev/db-test.html
+     Loads schema.sql, m4.sql and m5.sql into a throwaway Postgres in the browser (PGlite) and tries to break the rules.
+     It stands in for Supabase's auth schema and roles, so it is close to the real thing but not identical. -->
+<body style="font:14px/1.5 monospace;white-space:pre-wrap">Running…
+<script type="module">
+import {PGlite} from 'https://cdn.jsdelivr.net/npm/@electric-sql/pglite@0.2.17/dist/index.js';
+const db = new PGlite(), results = [];
+const [A, B, C] = ['a', 'b', 'c'].map(c => c.repeat(8) + '-0000-0000-0000-000000000000');
+const sql = async name => (await (await fetch('/supabase/' + name)).text()).replace('create extension if not exists pgcrypto;', '');
+const as = async (who, query) => {
+  await db.exec(`reset role; set app.uid = '${who || ''}'; set role ${who ? 'authenticated' : 'anon'}`);
+  try { return await db.query(query); } finally { await db.exec('reset role'); }
+};
+const check = (name, pass, detail = '') => results.push({name, pass, detail});
+const allowed = async (name, who, query) => { try { const r = await as(who, query); check(name, true); return r; } catch (e) { check(name, false, e.message); return {rows:[]}; } };
+const refused = async (name, who, query, why) => {
+  try { const r = await as(who, query); check(name, !why && !r.rows.length && !r.affectedRows, 'was not refused'); }
+  catch (e) { check(name, !why || e.message.includes(why), e.message); }
+};
+const count = async (who, table) => (await as(who, `select id from public.${table}`)).rows.length;
+
+try {
+  await db.exec(`create role anon nologin; create role authenticated nologin;
+    create schema auth; create table auth.users (id uuid primary key);
+    create function auth.uid() returns uuid language sql stable as $f$ select nullif(current_setting('app.uid', true), '')::uuid $f$;
+    grant usage on schema auth, public to anon, authenticated;`);
+  for (const f of ['schema.sql', 'm4.sql', 'm5.sql']) { await db.exec(await sql(f)); check('runs: ' + f, true); }
+  for (const f of ['m4.sql', 'm5.sql']) { await db.exec(await sql(f)); check('runs a second time: ' + f, true); }
+  await db.exec(`insert into auth.users values ('${A}'), ('${B}'), ('${C}')`);
+
+  const post = async (kind, category, ref) => (await as(A, `insert into public.posts (author, kind, category, title, lat, lng, crime_ref)
+    values ('${A}', '${kind}', '${category}', 'A test post', 51.51312, -0.13329, ${ref ? `'${ref}'` : 'null'}) returning id, lat`)).rows[0];
+  const ask = await post('ask', 'other'), sale = await post('sale', 'other'), crime = await post('ask', 'bike_theft', '1234567/26');
+  check('location is rounded to about 100 m', String(ask.lat) === '51.513', String(ask.lat));
+  await refused('crime post without a reference', A, `insert into public.posts (author, kind, category, title, lat, lng) values ('${A}', 'ask', 'hit_and_run', 'No ref here', 51.5, -0.1)`, 'crime_ref_needed');
+  await refused('reference numbers cannot be read back', B, 'select crime_ref from public.posts', 'permission denied');
+  await refused('guests see nothing', null, 'select id from public.posts', 'permission denied');
+
+  const reply = async p => (await as(B, `insert into public.replies (post_id, sender, message) values ('${p.id}', '${B}', 'I have it') returning id`)).rows[0].id;
+  const r1 = await reply(ask), r2 = await reply(sale), r3 = await reply(crime);
+  const offer = (who, r, shows = false, ref = null) => `insert into public.footage_offers (reply_id, sender, media, bytes, shows_crime, crime_ref)
+    values ('${r}', '${who}', 'video', 1000, ${shows}, ${ref ? `'${ref}'` : 'null'}) returning id`;
+  const msg = (who, r) => `insert into public.messages (reply_id, sender, body) values ('${r}', '${who}', 'hello')`;
+  await refused('reply with a phone number', C, `insert into public.replies (post_id, sender, message) values ('${ask.id}', '${C}', 'ring 07700 900123')`, 'reply_no_contacts');
+  await refused('chat before acceptance', B, msg(B, r1));
+  await refused('footage before acceptance', B, offer(B, r1), 'footage_not_accepted');
+  await refused('replier cannot accept their own reply', B, `update public.replies set status = 'accepted' where id = '${r1}'`);
+  for (const r of [r1, r2, r3]) await allowed('owner accepts a reply', A, `update public.replies set status = 'accepted' where id = '${r}'`);
+  await allowed('chat after acceptance', B, msg(B, r1));
+
+  const o1 = (await allowed('wanted post: the replier can offer footage', B, offer(B, r1))).rows[0];
+  await refused('wanted post: the poster cannot', A, offer(A, r1), 'footage_wrong_person');
+  await allowed('footage post: the poster can offer', A, offer(A, r2));
+  await refused('footage post: the replier cannot', B, offer(B, r2), 'footage_wrong_person');
+  await refused('shows a crime, no reference', B, offer(B, r1, true), 'footage_ref_needed');
+  await allowed('shows a crime, with reference', B, offer(B, r1, true, '7654321/26'));
+  const o3 = (await allowed('crime post needs no second reference', B, offer(B, r3))).rows[0];
+  check('crime post marks the offer as showing a crime', (await as(A, `select shows_crime from public.footage_offers where id = '${o3 && o3.id}'`)).rows[0]?.shows_crime === true);
+  await refused('offer reference cannot be read back', A, 'select crime_ref from public.footage_offers', 'permission denied');
+  await refused('offer in someone else’s name', A, offer(B, r1));
+  await refused('outsider cannot offer into a conversation', C, offer(C, r1));
+  check('outsider sees no offers', await count(C, 'footage_offers') === 0);
+  await refused('outsider cannot change an offer', C, `update public.footage_offers set status = 'cancelled' where id = '${o1 && o1.id}'`);
+  await refused('offer size cannot be changed', B, `update public.footage_offers set bytes = 5 where id = '${o1 && o1.id}'`, 'permission denied');
+  await allowed('receiver or sender can close an offer', A, `update public.footage_offers set status = 'sent' where id = '${o1 && o1.id}'`);
+  await refused('a closed offer stays closed', B, `update public.footage_offers set status = 'open' where id = '${o1 && o1.id}'`, 'footage_offer_closed');
+
+  await allowed('A blocks B', A, `insert into public.blocks (blocker, blocked) values ('${A}', '${B}')`);
+  check('after a block, B sees no offers', await count(B, 'footage_offers') === 0);
+  check('after a block, A sees no offers from B', await count(A, 'footage_offers') === 0);
+  check('after a block, B sees no posts by A', await count(B, 'posts') === 0);
+  await refused('after a block, B cannot message', B, msg(B, r1));
+  await refused('after a block, A cannot message', A, msg(A, r1));
+  await refused('after a block, B cannot offer footage', B, offer(B, r1));
+} catch (e) { check('test run', false, e.message); }
+
+const bad = results.filter(r => !r.pass);
+window.RESULTS = {total:results.length, failed:bad};
+document.body.textContent = `${results.length - bad.length} of ${results.length} passed\n\n` + results.map(r => (r.pass ? 'PASS ' : 'FAIL ') + r.name + (r.pass ? '' : '  → ' + r.detail)).join('\n');
+</script>
