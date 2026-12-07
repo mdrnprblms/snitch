@@ -169,6 +169,7 @@ function alertsRender(kind, body){
   if (d.areas.length){
     head('How we tell you');
     note('In the app: always. At most 10 emails and 5 texts a day.');
+    pushControl(body);
     const toggle = (label, sub, on, set) => {
       const b = row(label, sub, () => set(!on).then(loadAlerts).catch(e => toast(alertError(e))));
       b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', on);

@@ -664,7 +664,7 @@ function renderSub(kind){
       const b = mk('button', 'cta', 'Email me a link'); b.type = 'button';
       b.addEventListener('click', () => {
         if (!i.checkValidity() || !i.value) return toast('Enter a valid email address');
-        BACKEND.signIn(i.value.trim()).then(() => toast('Check your email for the sign-in link')).catch(e => toast(e.message));
+        BACKEND.signIn(i.value.trim()).then(() => { toast('Check your email for the sign-in link'); codeEntry(body, i.value.trim()); }).catch(e => toast(e.message));
       });
       body.append(f, b);
     }

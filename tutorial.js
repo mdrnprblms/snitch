@@ -76,6 +76,7 @@ function setupRender(kind, body){
       const p = mk('p', 'banner', 'Check your email');
       p.append(mk('small', '', 'We sent a link to ' + TUTORIAL.sentTo + '. Open it in this browser to switch your alerts on.'));
       body.append(p);
+      codeEntry(body, TUTORIAL.sentTo);
     }
     const [f, i] = field('Email', 120);
     i.type = 'email'; i.autocomplete = 'email'; i.placeholder = 'you@example.com';
@@ -108,11 +109,12 @@ function setupRender(kind, body){
   }
   $('#subTitle').textContent = 'You’re set';
   if (!d){ note(ALERTS.error || 'Loading…'); if (!ALERTS.error) loadAlerts(); return true; }
-  const a = d.areas[0], byEmail = d.email && d.email_ready, byText = d.sms && d.sms_ready;
+  const a = d.areas[0], byEmail = d.email && d.email_ready, byText = d.sms && d.sms_ready, byPush = PUSH.on;
   note('SNITCH is watching ' + radiusName(a.radius_m) + ' around ' + a.label + '. You can close it now.');
-  note(byEmail || byText ? 'When someone asks for footage there, we ' + [byEmail && 'email ' + u.email, byText && 'text ' + d.phone].filter(Boolean).join(' and ') + '. Nothing to check.'
+  note(byEmail || byText || byPush ? 'When someone asks for footage there, we ' + [byPush && 'notify this phone', byEmail && 'email ' + u.email, byText && 'text ' + d.phone].filter(Boolean).join(' and ') + '. Nothing to check.'
     : d.email_ready ? 'Alert emails are off, so requests only show when you open SNITCH.'
     : 'Alert emails are not switched on yet. Until they are, requests in your area show under the bell when you open SNITCH.');
+  pushControl(body, true);
   const email = row('Email me', u.email, () => BACKEND.setAlertChannels(!d.email, null).then(loadAlerts).catch(e => toast(alertError(e))));
   email.setAttribute('role', 'switch'); email.setAttribute('aria-checked', d.email);
   const pill = mk('span', 'pill'); pill.setAttribute('aria-hidden', 'true'); email.append(pill);

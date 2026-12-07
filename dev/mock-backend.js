@@ -24,6 +24,8 @@ const BACKEND = (() => {
     listPosts:() => run(d => d.posts.filter(p => p.status === 'open' && !blocked(d, me(), p.author)).map(({author, ...p}) => ({...p, mine:author === me()}))),
     acceptTerms:() => Promise.resolve(),
     alertChannels:() => Promise.resolve({email:true, sms:true}),
+    pushKey:() => Promise.resolve('BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM'),
+    savePush:() => Promise.resolve(), deletePush:() => Promise.resolve(), verifyCode:() => Promise.resolve(),
     // alerts and the pilot: just enough to try the screens. Nothing is sent
     myAlerts:() => run(d => {
       const x = d.alert || (d.alert = {}), a = x[me()] || (x[me()] = {areas:[], email:true, sms:false, phone:null, pending:false, seen:[]});

@@ -324,11 +324,77 @@ alter table public.alert_prefs enable row level security;
 alter table public.alerts      enable row level security;
 revoke all on public.alert_areas, public.alert_prefs, public.alerts from anon, authenticated;
 
+-- ---------- push notifications ----------
+-- The database queues them; the Edge Function supabase/functions/push sends them (docs/PUSH.md). The function makes
+-- its own key pair on first use, so nobody has to handle one.
+create table if not exists public.push_subs (       -- one for each phone or browser that said yes
+  endpoint text primary key,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  p256dh text not null,
+  auth_key text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists push_subs_user_idx on public.push_subs (user_id);
+create table if not exists public.push_queue (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  title text not null,
+  body text not null,
+  url text not null,
+  created_at timestamptz not null default now()
+);
+create table if not exists public.push_keys (
+  one boolean primary key default true check (one),
+  public_key text not null,
+  private_key text not null
+);
+alter table public.push_subs  enable row level security;
+alter table public.push_queue enable row level security;
+alter table public.push_keys  enable row level security;
+revoke all on public.push_subs, public.push_queue, public.push_keys from anon, authenticated;
+do $$ begin
+  grant select, delete on public.push_subs, public.push_queue to service_role;
+  grant select, insert on public.push_keys to service_role;
+exception when undefined_object then raise notice 'no service_role here';
+end $$;
+
+create or replace function public.save_push(endpoint text, p256dh text, auth_key text) returns void
+language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid();
+begin
+  if me is null or not public.is_active_user() then raise exception 'not_allowed'; end if;
+  -- only the browser makers' own delivery services, so the sender cannot be pointed anywhere else
+  if coalesce(save_push.endpoint, '') !~ '^https://(fcm\.googleapis\.com|([a-z0-9-]+\.)+push\.apple\.com|updates\.push\.services\.mozilla\.com|([a-z0-9-]+\.)+notify\.windows\.com)/[A-Za-z0-9_.:%=?&+/-]+$'
+     or char_length(save_push.endpoint) > 1000
+     or coalesce(save_push.p256dh, '') !~ '^[A-Za-z0-9_+/=-]{16,200}$' or coalesce(save_push.auth_key, '') !~ '^[A-Za-z0-9_+/=-]{16,200}$' then
+    raise exception 'push_address';
+  end if;
+  insert into public.push_subs as s (endpoint, user_id, p256dh, auth_key) values (save_push.endpoint, me, save_push.p256dh, save_push.auth_key)
+    on conflict on constraint push_subs_pkey do update set user_id = me, p256dh = excluded.p256dh, auth_key = excluded.auth_key, created_at = now();
+  delete from public.push_subs s where s.user_id = me and s.endpoint not in (
+    select k.endpoint from public.push_subs k where k.user_id = me order by k.created_at desc, k.endpoint = save_push.endpoint desc limit 5);
+end $$;
+create or replace function public.delete_push(endpoint text) returns void
+language sql security definer set search_path = public as $$
+  delete from public.push_subs s where s.endpoint = delete_push.endpoint and s.user_id = auth.uid()
+$$;
+
+-- asks the function to send what is queued. The request leaves only once the post is saved
+create or replace function private.flush_push() returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  execute 'select net.http_post(url := $1, body := $2, headers := $3)'
+    using 'https://chcstlftjwhcbqkuohmp.supabase.co/functions/v1/push', '{}'::jsonb, '{"Content-Type": "application/json"}'::jsonb;
+exception when others then
+  raise warning 'could not ask for notifications: %', sqlerrm;
+end $$;
+revoke execute on function private.flush_push() from public, anon, authenticated;
+
 -- tell everyone whose area a new request falls in. One alert per person per request.
 create or replace function private.send_alerts(post uuid) returns void
 language plpgsql security definer set search_path = public as $$
 declare p public.posts; r record; what text; happened text; near_text text; link text; stop_link text; subject text; plain text; a uuid;
-  by_email boolean; by_text boolean; plain_label text;
+  by_email boolean; by_text boolean; plain_label text; queued boolean := false;
 begin
   select * into p from public.posts where id = post;
   if p.id is null or p.kind <> 'ask' or p.status <> 'open' then return; end if;
@@ -378,8 +444,14 @@ begin
       by_text := private.send('sms', 'alert', r.user_id, (select phone from public.alert_prefs where user_id = r.user_id), null,
         'SNITCH: ' || lower(what) || ' near ' || coalesce(nullif(plain_label, ''), 'your area') || ', ' || happened || '. ' || link);
     end if;
+    if exists (select 1 from public.push_subs s where s.user_id = r.user_id) then
+      insert into public.push_queue (user_id, title, body, url)
+      values (r.user_id, what || ' request near ' || r.label, 'About ' || near_text || ' away. ' || happened, link);
+      queued := true;
+    end if;
     update public.alerts set emailed = by_email, texted = by_text where id = a;
   end loop;
+  if queued then perform private.flush_push(); end if;
 end $$;
 revoke execute on function private.send_alerts(uuid) from public, anon, authenticated;
 
@@ -516,7 +588,8 @@ $$;
 -- the "stop these emails" link works without signing in
 create or replace function public.stop_alerts(token uuid) returns void
 language sql security definer set search_path = public as $$
-  update public.alert_prefs set email = false, sms = false where stop_token = token
+  with stopped as (update public.alert_prefs set email = false, sms = false where stop_token = token returning user_id)
+  delete from public.push_subs where user_id in (select user_id from stopped)
 $$;
 
 -- for "download my data"
@@ -527,6 +600,7 @@ language sql stable security definer set search_path = public as $$
     'settings', (select jsonb_build_object('email', email, 'texts', sms, 'phone', phone, 'unconfirmed_phone', pending_phone) from public.alert_prefs where user_id = auth.uid()),
     'alerts', coalesce((select jsonb_agg(jsonb_build_object('post_id', post_id, 'area', label, 'emailed', emailed, 'texted', texted, 'at', created_at)) from public.alerts where user_id = auth.uid()), '[]'::jsonb),
     'feedback', coalesce((select jsonb_agg(jsonb_build_object('body', body, 'at', created_at)) from public.feedback where user_id = auth.uid()), '[]'::jsonb),
+    'notification_devices', coalesce((select jsonb_agg(jsonb_build_object('address', endpoint, 'since', created_at)) from public.push_subs where user_id = auth.uid()), '[]'::jsonb),
     'invited', (select invited from public.profiles where id = auth.uid()))
 $$;
 
@@ -661,6 +735,7 @@ language sql security definer set search_path = public as $$
   delete from public.feedback where created_at < now() - interval '12 months';
   delete from public.post_stats where created_at < now() - interval '24 months';
   delete from public.outbound where at < now() - interval '2 days';
+  delete from public.push_queue where created_at < now() - interval '1 day';
   update public.alert_prefs set pending_phone = null, code_hash = null, code_expires = null where code_expires < now();
 $$;
 revoke execute on function private.purge_m11() from public, anon, authenticated;
@@ -713,7 +788,7 @@ begin
     'save_area(uuid, text, double precision, double precision, integer)', 'delete_area(uuid)', 'set_alert_channels(boolean, boolean)',
     'request_phone_code(text)', 'confirm_phone_code(text)', 'remove_phone()', 'my_alert_data()', 'mod_pilot()',
     'mod_set_pilot(boolean, text, double precision, double precision, integer)', 'mod_create_invite(integer, text)', 'mod_revoke_invite(text)',
-    'send_feedback(text)', 'mod_feedback()', 'mod_feedback_done(uuid)'] loop
+    'send_feedback(text)', 'mod_feedback()', 'mod_feedback_done(uuid)', 'save_push(text, text, text)', 'delete_push(text)'] loop
     execute 'revoke execute on function public.' || f || ' from public, anon';
     execute 'grant execute on function public.' || f || ' to authenticated';
   end loop;

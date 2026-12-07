@@ -11,7 +11,8 @@ select step, result from (
   union all select 4, 'Alert areas saved', (select count(*) || ' areas, for ' || count(distinct user_id) || ' accounts' from public.alert_areas)
   union all select 5, '"I want footage" requests in the last day', (select count(*)::text from public.posts where kind = 'ask' and created_at > now() - interval '1 day')
   union all select 6, 'Alerts made in the last day', (select count(*) || ', of which ' || count(*) filter (where emailed) || ' handed to email' from public.alerts where created_at > now() - interval '1 day')
-  union all select 7, 'Brevo replies', coalesce((select string_agg(line, ' | ') from (
+  union all select 7, 'Replies to what was sent (Brevo, and the notification sender)', coalesce((select string_agg(line, ' | ') from (
       select coalesce(status_code::text, 'no reply') || ' ' || left(coalesce(content, error_msg, ''), 200) as line
         from net._http_response order by created desc limit 5) latest), 'none: nothing was sent in the last six hours')
+  union all select 8, 'Phones and browsers with notifications on', (select count(*) || ', for ' || count(distinct user_id) || ' accounts' from public.push_subs)
 ) checks order by n;

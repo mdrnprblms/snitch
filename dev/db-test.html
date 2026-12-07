@@ -597,7 +597,30 @@ try {
     await refused('a street cannot be moved afterwards', S, "update public.posts set path = null where title = 'Anyone on this road'", 'permission denied');
     await db.exec('reset role');
     const rows = (await db.query(await sql('check-alerts.sql'))).rows;
-    check('the email check runs', rows.length === 7);
+    check('the email check runs', rows.length === 8);
+
+    // ---------- push notifications ----------
+    const keyA = 'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM', keyB = 'tBHItJI5svbpez7KI4CCXg';
+    const save = url => `select public.save_push('${url}', '${keyA}', '${keyB}')`;
+    await allowed('a phone can be registered', W, save('https://web.push.apple.com/QHabc123'));
+    await refused('only the browser makers\' services', W, save('https://evil.example.com/x'), 'push_address');
+    await refused('not an address that only looks like one', W, save('https://fcm.googleapis.com.evil.example/x'), 'push_address');
+    await refused('the list of phones cannot be read', W, 'select * from public.push_subs', 'permission denied');
+    await refused('nor the keys', W, 'select * from public.push_keys', 'permission denied');
+    await refused('guests cannot register one', null, save('https://web.push.apple.com/QHguest'), 'permission denied');
+    for (let i = 1; i <= 6; i++) await allowed('register another', W, save('https://fcm.googleapis.com/fcm/send/dev' + i + ':x_y-z'));
+    await db.exec('reset role');
+    check('five phones at most', (await db.query(`select count(*)::int n from public.push_subs where user_id = '${W}'`)).rows[0].n === 5);
+    await db.exec('reset role; delete from net.sent');
+    await allowed('a request nearby', S, ask('Second van on this road', line));
+    await db.exec('reset role');
+    const q = (await db.query(`select * from public.push_queue where user_id = '${W}'`)).rows;
+    check('is queued as a notification without the poster\'s words', q.length === 1 && /near End/.test(q[0].title) && !/van/i.test(q[0].title + q[0].body));
+    check('and the sender is asked once', (await db.query("select count(*)::int n from net.sent where url like '%/functions/v1/push'")).rows[0].n === 1);
+    const token = (await db.query(`select stop_token from public.alert_prefs where user_id = '${W}'`)).rows[0].stop_token;
+    await allowed('the stop link', null, `select public.stop_alerts('${token}')`);
+    await db.exec('reset role');
+    check('stops notifications too', (await db.query(`select count(*)::int n from public.push_subs where user_id = '${W}'`)).rows[0].n === 0);
   }
 } catch (e) { check('test run', false, e.message); }
 

@@ -16,7 +16,7 @@ const BACKEND = (() => {
       leaveStream:notReady('Live streams'), endStream:notReady('Live streams'), kickViewer:notReady('Live streams'), modStreams:notReady('Moderating'), modStreamer:notReady('Moderating'),
       exportData:notReady('Downloading your data'), deleteAccount:notReady('Deleting your account'),
       myAlerts:notReady('Alerts'), alertsSeen:notReady('Alerts'), saveArea:notReady('Alerts'), deleteArea:notReady('Alerts'), setAlertChannels:notReady('Alerts'),
-      alertChannels:notReady('Alerts'), requestPhoneCode:notReady('Alerts'), confirmPhoneCode:notReady('Alerts'), removePhone:notReady('Alerts'), stopAlerts:notReady('Alerts'),
+      pushKey:notReady('Notifications'), savePush:notReady('Notifications'), deletePush:notReady('Notifications'), verifyCode:notReady('Signing in'), alertChannels:notReady('Alerts'), requestPhoneCode:notReady('Alerts'), confirmPhoneCode:notReady('Alerts'), removePhone:notReady('Alerts'), stopAlerts:notReady('Alerts'),
       pilotInfo:notReady('The pilot'), redeemInvite:notReady('Invite codes'), sendFeedback:notReady('Feedback'), modPilot:notReady('Moderating'), modSetPilot:notReady('Moderating'),
       modCreateInvite:notReady('Moderating'), modRevokeInvite:notReady('Moderating'), modFeedback:notReady('Moderating'), modFeedbackDone:notReady('Moderating')
     };
@@ -41,11 +41,24 @@ const BACKEND = (() => {
     document.head.append(s);
   });
   const need = async () => { await ready; if (!current) throw new Error('Sign in first'); };
+  const forgetPush = async () => {
+    try {
+      const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription();
+      if (!sub) return;
+      await client.rpc('delete_push', { endpoint:sub.endpoint });
+      await sub.unsubscribe();
+    } catch (e) {}   // no notifications on this browser
+  };
   return {
     mode:'supabase', ready, user:() => current, onAuth:f => listeners.push(f),
     // emails a one-time sign-in link: no passwords stored
     signIn: async email => { await ready; const { error } = await client.auth.signInWithOtp({ email, options:{ emailRedirectTo:location.origin + location.pathname } }); if (error) throw error; },
-    signOut: async () => { await ready; await client.auth.signOut(); },
+    verifyCode: async (email, token) => { await ready; const { error } = await client.auth.verifyOtp({ email, token, type:'email' }); if (error) throw error; },
+    // signing out also stops this phone being notified, so the next person to use it gets nothing of yours
+    signOut: async () => { await ready; await forgetPush(); await client.auth.signOut(); },
+    pushKey: async () => { const r = await fetch(cfg.url + '/functions/v1/push'); if (!r.ok) throw new Error('push_off'); return (await r.json()).key; },
+    savePush: async s => { await need(); ok(await client.rpc('save_push', { endpoint:s.endpoint, p256dh:s.keys.p256dh, auth_key:s.keys.auth })); },
+    deletePush: async endpoint => { await need(); ok(await client.rpc('delete_push', { endpoint })); },
     listPosts: async () => {
       await ready;
       const { data, error } = await client.rpc('map_posts');
@@ -112,7 +125,7 @@ const BACKEND = (() => {
     modFeedbackDone: async item => { await need(); ok(await client.rpc('mod_feedback_done', { item })); },
     acceptTerms: async version => { await need(); ok(await client.rpc('accept_terms', { version })); },
     // the sign-in no longer exists afterwards, so only this browser's copy of it needs removing
-    deleteAccount: async () => { await need(); ok(await client.rpc('delete_my_account', { confirm:'DELETE' })); await client.auth.signOut({ scope:'local' }).catch(() => {}); },
+    deleteAccount: async () => { await need(); ok(await client.rpc('delete_my_account', { confirm:'DELETE' })); await forgetPush(); await client.auth.signOut({ scope:'local' }).catch(() => {}); },
     streamStatus: async () => { await need(); return ok(await client.rpc('stream_status')); },
     askToStream: async note => { await need(); ok(await client.rpc('ask_to_stream', { note })); },
     goLive: async (title, lat, lng) => { await need(); return ok(await client.rpc('go_live', { title, lat, lng })); },
